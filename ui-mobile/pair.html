@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>配对手机 · QQ Agent</title>
+  <link rel="icon" type="image/png" href="/m/icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #EDEDED; --card: #fff; --text: #191919; --text2: #6B6B72; --text3: #A0A0A8;
+      --line: #E5E5E5; --accent: #07C160; --accent-soft: rgba(7,193,96,.10);
+      --green: #07C160; --green-soft: rgba(7,193,96,.12); --red: #FA5151;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#111111; --card:#191919; --text:#D6D6D6; --text2:#9E9EA6; --text3:#6E6E76;
+        --line:#2A2A2A; --accent:#3EB575; --accent-soft: rgba(62,181,117,.16);
+        --green:#3EB575; --green-soft: rgba(62,181,117,.16); --red:#E05656; }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 32px 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { width: 100%; max-width: 560px; }
+    .logo {
+      width: 52px; height: 52px; border-radius: 12px; margin-bottom: 18px;
+      background: #07C160;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: none;
+    }
+    h1 { font-size: 26px; letter-spacing: -.03em; margin: 0 0 6px; }
+    .lead { color: var(--text2); font-size: 14.5px; line-height: 1.6; margin: 0 0 24px; }
+    .card {
+      background: var(--card); border-radius: 8px; padding: 22px;
+      
+      margin-bottom: 14px;
+    }
+    .label { font-size: 12px; color: var(--text2); font-weight: 600; letter-spacing: .04em; margin-bottom: 8px; }
+    .code {
+      font-size: 44px; font-weight: 700; letter-spacing: .18em; font-variant-numeric: tabular-nums;
+      color: var(--accent); margin: 4px 0 6px; padding-left: .18em;
+    }
+    .code.expired { color: var(--text3); }
+    .hint { font-size: 12.5px; color: var(--text3); }
+    .addr {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 4px; background: var(--accent-soft);
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px;
+      color: var(--accent); margin-bottom: 8px; cursor: pointer; border: 0; width: 100%; text-align: left;
+    }
+    .addr:active { opacity: .7; }
+    .addr small { font-family: inherit; font-size: 11px; opacity: .7; }
+    .addr .tag { font-size: 11px; opacity: .75; white-space: nowrap; }
+    .row { display: flex; gap: 10px; margin-top: 14px; }
+    button.btn {
+      flex: 1; height: 42px; border-radius: 4px; border: 0; cursor: pointer;
+      font-size: 14px; font-weight: 600; font-family: inherit;
+      background: var(--accent); color: #fff;
+    }
+    button.btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--line); }
+    button.btn:disabled { opacity: .5; cursor: default; }
+    ol { margin: 0; padding-left: 18px; color: var(--text2); font-size: 13.5px; line-height: 1.9; }
+    ol b { color: var(--text); }
+    .foot { font-size: 12px; color: var(--text3); text-align: center; margin-top: 22px; line-height: 1.7; }
+    .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text2); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .dot.off { background: var(--red); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12c1.8 0 1.8-4 3.6-4s1.8 8 3.6 8 1.8-8 3.6-8 1.8 8 3.6 8 1.8-4 3.6-4"/>
+      </svg>
+    </div>
+
+    <h1>配对手机</h1>
+    <p class="lead">用 iPhone 连上这台电脑上的 QQ Agent。<br>配对一次就行，之后手机会记住。</p>
+
+    <div class="card">
+      <div class="label">在手机上打开这个地址</div>
+      <div id="addrs"></div>
+      <div class="hint">手机和电脑连同一个 WiFi 时用局域网地址；出门在外用公网地址。</div>
+    </div>
+
+    <div class="card">
+      <div class="label">配对码</div>
+      <div class="code" id="code">······</div>
+      <div class="hint" id="code-hint">5 分钟内有效，用过一次就作废</div>
+      <div class="row">
+        <button class="btn" id="refresh">换一个</button>
+        <button class="btn ghost" id="copy">复制地址</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">手机上的操作</div>
+      <ol>
+        <li>Safari 打开上面那个地址</li>
+        <li>填地址（通常已经自动填好）+ 输入 6 位配对码</li>
+        <li>点「连接」</li>
+        <li>连上后点分享 → <b>添加到主屏幕</b>，就有独立图标了</li>
+      </ol>
+    </div>
+
+    <div class="foot">
+      <span class="status"><span class="dot" id="dot"></span><span id="state">正在读取…</span></span>
+    </div>
+  </div>
+  <script src="/m/pair.js"></script>
+</body>
+</html>

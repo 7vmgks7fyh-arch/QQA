@@ -20,6 +20,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { getConfig } from '../../src/config.js';
 
 const DAY = 86400000;
 const SEEN_KEEP = 800; // 每个会话最多记住多少条"已处理"消息，防重复计分
@@ -40,7 +41,7 @@ const DEFAULTS = {
   announceLevelUp: true,
   allowReset: false,
   botQq: '',
-  ownerQq: '1942434405',
+  ownerQq: '',            // 留空 = 用全局「主人 QQ」（设置页 ownerQQ）；以前写死了一个别人的号
   ownerScore: 9999,
   levelThresholds: '50,200,500,1000'
 };
@@ -693,12 +694,21 @@ export function applyDecay(rec, now, s) {
 // ───────────────────────────── 主人 ─────────────────────────────
 
 /** 主人 QQ 号列表（支持逗号分隔多个） */
+// 旧版本写死的默认值（不是任何使用者的号）。已经被存进配置的也一律当作「没填」。
+const LEGACY_DEFAULT_OWNER = '1942434405';
+
 export function ownerList(s) {
-  const raw = String(s?.ownerQq ?? '');
-  return raw
+  const parse = (raw) => String(raw ?? '')
     .split(/[,，\s]+/)
     .map((x) => x.replace(/[^\d]/g, ''))
-    .filter(Boolean);
+    .filter((x) => x && x !== LEGACY_DEFAULT_OWNER);
+  const own = parse(s?.ownerQq);
+  if (own.length) return own;
+  // 插件里没填：退回全局主人 QQ（与 app.js / remote-api 的取法一致）
+  try {
+    const cfg = getConfig();
+    return parse(cfg?.ownerQQ || cfg?.skills?.['emotion-life']?.ownerQQ || '');
+  } catch { return []; }
 }
 
 function isOwner(userId, s) {

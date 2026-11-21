@@ -22,9 +22,19 @@ import { fileURLToPath } from 'node:url';
 
 // lib/ 的上一级是技能根，再上一级是 app 根（skills/ 就在 app 下）
 const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const DATA_DIR = path.join(APP_ROOT, 'data');
+const DATA_DIR = process.env.QQ_AGENT_DATA_DIR || path.join(APP_ROOT, 'data');   // 跟随核心数据目录（安装版 / 多实例）
 const FILE = path.join(DATA_DIR, 'kurobbs-tokens.json');
 const TMP = `${FILE}.tmp`;
+
+// 以前写死 <程序目录>/data，安装版的真实数据目录在 exe 旁边。新位置还没有文件、
+// 旧位置有的话搬一份过来（只复制不删除），免得已经绑定的人全部"丢失"。
+try {
+  const legacy = path.join(APP_ROOT, 'data', 'kurobbs-tokens.json');
+  if (legacy !== FILE && !fs.existsSync(FILE) && fs.existsSync(legacy)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.copyFileSync(legacy, FILE);
+  }
+} catch { /* 搬不了就按空的来，不影响启动 */ }
 
 const MAX_USERS = 500;
 

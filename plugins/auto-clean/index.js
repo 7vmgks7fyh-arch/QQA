@@ -348,7 +348,7 @@ function collectTargets(conf, opts = {}) {
   let files = [];
   try {
     files = fs.readdirSync(MESSAGES_DIR).filter((f) => CHAT_FILE_RE.test(f));
-  } catch { return { targets: [], scanned: 0, skipped: {} }; }
+  } catch { return { targets: [], scanned: 0, skipped: {}, state }; }   // 新装时 messages/ 还不存在：也要带上 state，调用方会累加 state.stats
 
   const targets = [];
   const skipped = { young: 0, busy: 0, protected: 0, filtered: 0, throttled: 0, empty: 0 };

@@ -470,7 +470,8 @@ async function loadSkillRoot(rootDir, { log = console.log, label = 'skill' } = {
     return { loaded: [], failed: [], missing: true, rootDir };
   }
   const dirs = fs.readdirSync(rootDir, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
+    // 点开头的目录不是扩展（安装暂存 .installing-*、.git 等），别当扩展加载
+    .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
     .map((e) => path.join(rootDir, e.name));
   if (!dirs.length) {
     log(`[${label}] ${path.basename(rootDir)}/ 为空：${rootDir}`);
@@ -538,6 +539,24 @@ export async function loadPlugins({ log = console.log, roots = null } = {}) {
  * 因此整体重新扫描；但**不会**清空工具注册表 —— 逐个 Skill 注册时会覆盖同 id，
  * 旧 Skill 若已删除则需要显式清理，所以先按现存目录对比出被删除的 id。
  */
+/**
+ * 热重载要忽略的变化：扩展运行时自己写的数据 / 缓存 / 日志 / 临时文件。
+ * 监听是递归的，任何一个扩展往自己目录写文件都会触发**全部**扩展重载
+ * （重启定时器、重跑 setup、有的还会重新调模型），所以这些路径必须排除。
+ * 代码（.js/.mjs/.cjs）和清单（plugin.json / skill.json）的变化照常触发。
+ */
+export function isIgnoredChange(filename) {
+  if (!filename) return false;
+  const segs = String(filename).split(/[\\/]+/).filter(Boolean);
+  if (!segs.length) return false;
+  const base = segs[segs.length - 1].toLowerCase();
+  // 点开头的目录/文件（.git、安装暂存目录 .installing-*、编辑器临时文件）
+  if (segs.some((seg) => seg.startsWith('.'))) return true;
+  if (segs.some((seg) => /^(data|cache|caches|logs?|tmp|temp|node_modules|output|outputs)$/i.test(seg))) return true;
+  if (/\.(tmp|log|pid|lock|bak|swp)$/i.test(base) || /\.bak[-.]/i.test(base) || /\.tmp[-.]/i.test(base) || base.endsWith('~')) return true;
+  return false;
+}
+
 export function watchPlugins({ log = console.log, onReload, roots: rootsOpt = null } = {}) {
   const skillsRoot = rootsOpt?.skills ? path.resolve(rootsOpt.skills) : SKILLS_DIR;
   const pluginsRoot = rootsOpt?.plugins ? path.resolve(rootsOpt.plugins) : PLUGINS_DIR;
@@ -563,6 +582,7 @@ export function watchPlugins({ log = console.log, onReload, roots: rootsOpt = nu
     }
   };
   const scheduleReload = (filename) => {
+    if (isIgnoredChange(filename)) return;
     if (reloadTimer) clearTimeout(reloadTimer);
     reloadTimer = setTimeout(() => { runReload(filename).catch(() => {}); }, 500);
   };

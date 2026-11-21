@@ -1,9 +1,12 @@
+import '../test-support/isolated-data-dir.mjs';   // 必须第一条：会 import 全部插件，隔离数据目录
 // 完整插件生态系统集成测试
 // 测试所有已启用插件的语法和基本加载能力
 import { readdirSync, statSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const PLUGIN_DIR = 'C:/Users/Administrator/Desktop/QQAgent/resources/app/plugins';
+// 以前写死 C:/Users/Administrator/Desktop/QQAgent/...，换了安装位置（D:\QQAgent）就必挂
+const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url));
 const CRITICAL_PLUGINS = ['emotion-life', 'inner-world'];
 
 console.log('=== QQAgent 插件生态系统集成测试 ===\n');
@@ -92,12 +95,16 @@ for (const plugin of syntaxResults.pass) {
   }
 }
 
+// 每个插件是独立的 ES 模块，同名导出（setup / providers / hooks …）本来就是插件契约，
+// 不存在命名冲突。真正会撞的是"两个插件提供同一个能力名"，那由加载器在运行时报告。
+// 这里只列出非契约的同名导出供参考，不再当成问题。
+const CONTRACT_EXPORTS = new Set(['default', 'setup', 'register', 'activate', 'deactivate', 'available', 'providers', 'hooks', 'promptSections', 'internals', 'manifest', 'tools', 'teardown']);
 const conflicts = Array.from(exportNames.entries())
-  .filter(([name, plugins]) => plugins.length > 1 && name !== 'default')
+  .filter(([name, plugins]) => plugins.length > 1 && !CONTRACT_EXPORTS.has(name))
   .sort((a, b) => b[1].length - a[1].length);
 
 if (conflicts.length > 0) {
-  console.log(`发现 ${conflicts.length} 个潜在命名冲突:`);
+  console.log(`${conflicts.length} 个非契约导出名在多个插件里出现（各自独立模块，仅供参考）:`);
   for (const [name, plugins] of conflicts.slice(0, 5)) {
     console.log(`  - "${name}" 被 ${plugins.length} 个插件导出: ${plugins.slice(0, 3).join(', ')}${plugins.length > 3 ? '...' : ''}`);
   }
@@ -132,11 +139,12 @@ console.log('\n=== 集成测试总结 ===');
 console.log(`总插件数: ${allPlugins.length}`);
 console.log(`语法正确: ${syntaxResults.pass.length}`);
 console.log(`语法错误: ${syntaxResults.fail.length}`);
-console.log(`命名冲突: ${conflicts.length}`);
+console.log(`同名非契约导出（仅参考）: ${conflicts.length}`);
 console.log(`关键插件: emotion-life ✓, inner-world ✓`);
 
-if (syntaxResults.fail.length === 0 && conflicts.length === 0) {
-  console.log('\n✅ 所有插件可以共存，未发现冲突！');
+if (syntaxResults.fail.length === 0) {
+  console.log('\n✅ 所有插件语法正确、关键插件可加载');
 } else {
-  console.log('\n⚠️  发现一些问题，但关键插件工作正常');
+  console.log('\n❌ 有插件语法错误');
+  process.exitCode = 1;
 }

@@ -1,3 +1,4 @@
+import '../test-support/isolated-data-dir.mjs';   // 必须第一条：隔离数据目录，防止覆盖真实状态
 // 插件实际运行场景集成测试
 // 模拟真实使用场景，测试关键插件在有其他插件存在时的行为
 import { internals as emoInternals } from './emotion-life/index.js';

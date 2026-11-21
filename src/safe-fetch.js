@@ -317,6 +317,33 @@ export async function safeFetch(urlString, { browseLocked = false } = {}) {
   throw new Error('重定向次数过多，已停止');
 }
 
+/**
+ * 抓网页原始字节（≤maxBytes），SSRF 全防护、不做内网例外、逐跳校验重定向。
+ * 返回 { url, statusCode, buffer, contentType }：非 2xx 也照常返回（由调用方决定怎么报错），
+ * 方便扩展自己做 GBK 解码 / 正文抽取。扩展抓"模型给的 URL"时必须用它（或 safeFetch），
+ * 不能用裸 fetch —— 裸 fetch 会跟着 302 跳到 http://127.0.0.1:3210/api/... 读本机接口。
+ */
+export async function safeFetchPage(urlString, { maxBytes = 3 * 1024 * 1024, browseLocked = false } = {}) {
+  const lock = browseLocked ? checkBrowseLock(urlString) : { enabled: false, allowed: true, host: '' };
+  if (!lock.allowed) throw new Error(`浏览锁定：${lock.host || '该地址'} 不在允许的域名清单内`);
+  let { url, ip } = await validateFetchUrl(urlString);
+  for (let i = 0; i <= MAX_REDIRECTS; i++) {
+    const result = await requestOnce(url, ip, { asBinary: true, maxBytes });
+    if ([301, 302, 303, 307, 308].includes(result.statusCode)) {
+      if (!result.redirect) throw new Error(`重定向缺少 Location: ${result.statusCode}`);
+      const next = new URL(result.redirect, url).toString();
+      if (browseLocked) {
+        const nl = checkBrowseLock(next);
+        if (!nl.allowed) throw new Error(`浏览锁定：重定向目标 ${nl.host || '未知'} 不在允许的域名清单内`);
+      }
+      ({ url, ip } = await validateFetchUrl(next));
+      continue;
+    }
+    return { url: url.toString(), statusCode: result.statusCode, buffer: result.body || Buffer.alloc(0), contentType: result.contentType || '' };
+  }
+  throw new Error('重定向次数过多，已停止');
+}
+
 /** 下载二进制（图片，≤maxBytes 字节），返回 { buffer, contentType }。 */
 export async function safeFetchBinary(urlString, maxBytes = 12 * 1024 * 1024, { browseLocked = false } = {}) {
   const lock = browseLocked ? checkBrowseLock(urlString) : { enabled: false, allowed: true, host: '' };

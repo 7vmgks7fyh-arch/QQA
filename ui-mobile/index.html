@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>QQ Agent</title>
+
+  <!-- iOS：添加到主屏幕后全屏运行、无地址栏 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="QQ Agent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)" />
+  <meta name="format-detection" content="telephone=no,email=no,address=no" />
+
+  <link rel="apple-touch-icon" href="/m/icons/icon-180.png" />
+  <link rel="icon" type="image/png" href="/m/icons/icon-192.png" />
+  <link rel="manifest" href="/m/manifest.webmanifest" />
+  <link rel="stylesheet" href="/m/app.css" />
+</head>
+<body>
+  <!-- 连接层：配对 / 选地址。没有可用令牌时盖在最上面 -->
+  <div id="gate" class="gate" hidden></div>
+
+  <div id="shell" class="shell" hidden>
+    <header id="nav" class="nav"></header>
+    <main id="view" class="view"></main>
+    <nav id="tabbar" class="tabbar"></nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="sheet" class="sheet-wrap" hidden></div>
+
+  <script type="module" src="/m/js/app.js"></script>
+</body>
+</html>

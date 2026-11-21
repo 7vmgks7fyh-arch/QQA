@@ -464,9 +464,16 @@ async function regenManifest(reason) {
   };
 
   try {
-    const tmp = `${MANIFEST_FILE}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(manifest, null, 2), 'utf8');
-    fs.renameSync(tmp, MANIFEST_FILE);
+    // 内容没变就别写：plugins/ 整个目录在热重载监听下，写一次（哪怕字节相同）
+    // 就会把**所有**扩展重载一遍 —— 实测每次启动都因此把全部扩展加载 3 次。
+    const nextText = JSON.stringify(manifest, null, 2);
+    let currentText = '';
+    try { currentText = fs.readFileSync(MANIFEST_FILE, 'utf8').replace(/^\uFEFF/, ''); } catch { /* 没有就写 */ }
+    if (currentText !== nextText) {
+      const tmp = `${MANIFEST_FILE}.tmp`;
+      fs.writeFileSync(tmp, nextText, 'utf8');
+      fs.renameSync(tmp, MANIFEST_FILE);
+    }
     state.sig = whitelistSig(coreConfig.getConfig());
     state.schemaV = SCHEMA_V;
     state.ver = VERSION;

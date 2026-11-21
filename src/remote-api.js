@@ -11,13 +11,16 @@
 //   ③ **handler 必须自己调 `json(res, ...)` 写响应** —— 框架只 `return await route.handler(...)`，
 //      返回值没人接；直接 return 对象 = 响应永不发出 = 客户端等到超时。
 //   ④ 服务端监听地址原为硬编码 127.0.0.1，且 `originAllowed` 要求 Host 是 loopback
-//      → 手机（局域网 IP）一律被 403。已给 /api/remote/* 前缀开豁免。
+//      → 手机（局域网 IP）一律被 403。曾给 /api/remote/* 整段开豁免（完全不校验，
+//      同一 Wi-Fi 的人或任意网页都能冒充主人）。2026-11-21 起改为 app.js 的 remoteAllowed()：
+//      本机同源请求直接放行；局域网 / 跨源要带 x-remote-token（server.token 或手机配对令牌）。
 //   ⑤ **CORS**：App 界面来自 `file://`，页内 fetch 到 http 属于跨域，服务端不放行就是
 //      "Failed to fetch"（而浏览器直接打开该 URL 是导航、不受 CORS 约束 —— 这个差异是关键线索）。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getConfig, updateConfig, DATA_DIR } from './config.js';
+import { skillManager } from './skills/manager.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATE_FILE = path.join(DATA_DIR, 'emotion-life', 'state.json');
@@ -51,6 +54,29 @@ function readState() {
 }
 function chatOf(st, chatKey) {
   return (st && st.chats && st.chats[chatKey]) || null;
+}
+
+/**
+ * 改 emotion-life 的状态。
+ *
+ * ⚠️ 2026-11-21：以前这里 readState() → 改 → fs.writeFileSync(state.json)。但 emotion-life
+ *    只在启动时读一次 state.json、之后一直用内存副本，下次 persist() 就把整个文件写回去 ——
+ *    手机/看板上改的情绪值、生理期、空间设置，机器人回下一条消息就被打回原样。
+ *    而且直接 writeFileSync 不是原子写，写一半断电会损坏文件。
+ * 现在优先走插件提供的能力 emotion.state-mutate（在插件内存里改、由插件原子落盘）；
+ * 插件没加载时才退回「读文件 → 改 → tmp+rename 原子写」。仍然不 import 插件（见顶部 ①）。
+ */
+function mutateEmotionState(mutate) {
+  const provider = skillManager.getCapabilityProviders('emotion.state-mutate')[0];
+  if (provider) return provider.fn({ mutate });
+  const st = readState() || { chats: {} };
+  if (!st.chats || typeof st.chats !== 'object') st.chats = {};
+  const result = mutate(st);
+  fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
+  const tmp = `${STATE_FILE}.${process.pid}.remote.tmp`;
+  fs.writeFileSync(tmp, JSON.stringify(st, null, 2), 'utf8');
+  fs.renameSync(tmp, STATE_FILE);
+  return result;
 }
 
 /** 读 inner-world 的 state.json（只读文件，不 import 插件）。 */
@@ -793,12 +819,14 @@ export function createRemoteRoutes(deps) {
           const key = String(body.key || '');
           const all = [...GROUP_KEYS.emotion, ...GROUP_KEYS.body, ...GROUP_KEYS.life, '性欲值'];
           if (!all.includes(key)) throw new Error('无效的情绪字段：' + key);
-          const st = readState();
-          const c = chatOf(st, chatKey);
-          if (!c) throw new Error('还没有这个会话的状态数据');
-          const next = Math.max(0, Math.min(100, Math.round(((Number(c.values[key]) || 0) + (Number(body.delta) || 0)) * 10) / 10));
-          c.values[key] = next;
-          fs.writeFileSync(STATE_FILE, JSON.stringify(st, null, 2), 'utf8');
+          const next = mutateEmotionState((st) => {
+            const c = chatOf(st, chatKey);
+            if (!c) throw new Error('还没有这个会话的状态数据');
+            if (!c.values || typeof c.values !== 'object') c.values = {};
+            const v = Math.max(0, Math.min(100, Math.round(((Number(c.values[key]) || 0) + (Number(body.delta) || 0)) * 10) / 10));
+            c.values[key] = v;
+            return v;
+          });
           return jc(res, 200, { ok: true, key, value: next }, json);
         } catch (e) {
           return jc(res, 500, { error: String(e?.message || e) }, json);
@@ -886,15 +914,15 @@ export function createRemoteRoutes(deps) {
               at = w;
               if (at > Date.now() + 86400000) throw new Error('不能记到未来');
             }
-            const st = readState() || { chats: {} };
-            const cyc = cycleSlot(st);
-            cyc.lastStartAt = at;
-            cyc.painLevel = 0;
-            cyc.sensitiveLevel = 0;
-            cyc.lastTickAt = Date.now();
-            cyc.history.push({ at, note: '手机记录' });
-            if (cyc.history.length > 24) cyc.history = cyc.history.slice(-24);
-            fs.writeFileSync(STATE_FILE, JSON.stringify(st, null, 2), 'utf8');
+            mutateEmotionState((st) => {
+              const cyc = cycleSlot(st);
+              cyc.lastStartAt = at;
+              cyc.painLevel = 0;
+              cyc.sensitiveLevel = 0;
+              cyc.lastTickAt = Date.now();
+              cyc.history.push({ at, note: '手机记录' });
+              if (cyc.history.length > 24) cyc.history = cyc.history.slice(-24);
+            });
             updateConfig({ skills: { 'emotion-life': { cycleLastStartAt: at } } });
             try { inject(store, orchestrator, '（我在手机上帮你记下了：你的经期今天开始）'); } catch { /* ignore */ }
           } else if (action === 'set') {
@@ -919,26 +947,26 @@ export function createRemoteRoutes(deps) {
             /* 今日腹痛 / 敏感度：允许手机直接校正。
              * 电脑端要等 naturalTick 才会累加，刚记录完经期时是 0，
              * 主人想立刻改成"现在疼得厉害"只能靠这里。 */
-            const st = readState() || { chats: {} };
-            const cyc = cycleSlot(st);
-            if (body.painLevel !== undefined) {
-              cyc.painLevel = Math.max(0, Math.min(100, Number(body.painLevel) || 0));
-            }
-            if (body.sensitiveLevel !== undefined) {
-              cyc.sensitiveLevel = Math.max(0, Math.min(100, Number(body.sensitiveLevel) || 0));
-            }
-            cyc.lastTickAt = Date.now();
-            fs.writeFileSync(STATE_FILE, JSON.stringify(st, null, 2), 'utf8');
+            mutateEmotionState((st) => {
+              const cyc = cycleSlot(st);
+              if (body.painLevel !== undefined) {
+                cyc.painLevel = Math.max(0, Math.min(100, Number(body.painLevel) || 0));
+              }
+              if (body.sensitiveLevel !== undefined) {
+                cyc.sensitiveLevel = Math.max(0, Math.min(100, Number(body.sensitiveLevel) || 0));
+              }
+              cyc.lastTickAt = Date.now();
+            });
           } else if (action === 'clear') {
             /* 清空记录（回到「未记录」）。config 上钉的起始日也要一起清，
              * 否则清了 state 界面还显示旧周期。 */
-            const st = readState() || { chats: {} };
-            const cyc = cycleSlot(st);
-            cyc.lastStartAt = 0;
-            cyc.history = [];
-            cyc.painLevel = 0;
-            cyc.sensitiveLevel = 0;
-            fs.writeFileSync(STATE_FILE, JSON.stringify(st, null, 2), 'utf8');
+            mutateEmotionState((st) => {
+              const cyc = cycleSlot(st);
+              cyc.lastStartAt = 0;
+              cyc.history = [];
+              cyc.painLevel = 0;
+              cyc.sensitiveLevel = 0;
+            });
             updateConfig({ skills: { 'emotion-life': { cycleLastStartAt: 0 } } });
           } else {
             throw new Error('未知操作：' + (action || '(空)'));
@@ -975,8 +1003,11 @@ export function createRemoteRoutes(deps) {
     {
       method: 'GET',
       pattern: '/api/remote/heart',
-      async handle(req, res, { json, chatKey }) {
+      // 以前写成 `async handle(req, res, { json, chatKey })`：分发器只调 route.handler，
+      // chatKey 也从没人传 —— 这个接口一直 500。
+      handler: async ({ res, json }) => {
         try {
+          const chatKey = ownerChatKey();
           const st = readState() || { chats: {} };
           const c = st.chats?.[chatKey] || {};
           const heart = Array.isArray(c.heart) ? c.heart : [];
@@ -1060,16 +1091,16 @@ export function createRemoteRoutes(deps) {
               throw new Error('最小间隔必须在 1-24 小时之间');
             }
             
-            // 直接写入 state.json
-            const st = readState() || { chats: {} };
-            st.chats = st.chats || {};
-            st.chats[chatKey] = st.chats[chatKey] || { values: {} };
-            st.chats[chatKey].qzone = st.chats[chatKey].qzone || {};
-            st.chats[chatKey].qzone.config = {
-              maxPerDay,
-              minIntervalHours
-            };
-            fs.writeFileSync(STATE_FILE, JSON.stringify(st, null, 2), 'utf8');
+            // 经插件改内存状态并由插件落盘（插件没加载时原子写文件），见 mutateEmotionState
+            mutateEmotionState((st) => {
+              st.chats = st.chats || {};
+              st.chats[chatKey] = st.chats[chatKey] || { values: {} };
+              st.chats[chatKey].qzone = st.chats[chatKey].qzone || {};
+              st.chats[chatKey].qzone.config = {
+                maxPerDay,
+                minIntervalHours
+              };
+            });
             
             return jc(res, 200, { ok: true, config: { maxPerDay, minIntervalHours } }, json);
           }

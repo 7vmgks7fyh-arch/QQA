@@ -27,8 +27,21 @@ export const providers = {
   'life.snapshot': args => lifeOwner(args?.chatKey)&&settings().personalLifeEnabled!==false?personalLifeSnapshot(ensureState(args.chatKey)):null,
   'life.reply-gate': args => lifeReplyGate(args),
   'life.reply-recovery': args => lifeOwner(args?.chatKey)?attentionSnapshot(ensureState(args.chatKey)):null,
-  'life.share': args => lifeShareCapability(args)
+  'life.share': args => lifeShareCapability(args),
+  // 给核心 remote-api（手机/PC 看板）改状态用：在内存里改、由本插件原子落盘。
+  // 以前 remote-api 直接写 state.json，会被本插件下一次 persist() 用内存副本覆盖。
+  'emotion.state-mutate': args => mutateStateRoot(args?.mutate)
 };
+function mutateStateRoot(mutate) {
+  if (typeof mutate !== 'function') throw new Error('emotion.state-mutate 需要 mutate(root) 函数');
+  const root = ensureRoot();
+  if (!root.chats || typeof root.chats !== 'object') root.chats = {};
+  const result = mutate(root);
+  // 当前会话的引用可能被替换成新对象：下次 ensureState 会重新取，这里顺手刷新
+  if (activeChatKey && root.chats[activeChatKey]) state = root.chats[activeChatKey];
+  persist();
+  return result;
+}
 import { updateWornItems, wornItemsPrompt } from './worn-items.mjs';
 import { ensureWomb, wombApply, wombRecord, wombPrompt, WOMB_GAIN, importLegacy, parseWombCommands, wombCommand, consumeCredit, liveState } from './womb-link.mjs';
 

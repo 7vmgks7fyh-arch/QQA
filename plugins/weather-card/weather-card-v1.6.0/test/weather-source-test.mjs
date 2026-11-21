@@ -17,8 +17,8 @@ import path from 'node:path';
 
 process.env.QQ_AGENT_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'qqa-weather-'));
 
-const SRC = await import('../plugins/weather-card/sources.js');
-const mod = await import('../plugins/weather-card/index.js');
+const SRC = await import('../../sources.js');
+const mod = await import('../../index.js');
 const { internals } = mod;
 
 let pass = 0;

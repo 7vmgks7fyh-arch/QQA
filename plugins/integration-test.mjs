@@ -1,3 +1,4 @@
+import '../test-support/isolated-data-dir.mjs';   // 必须第一条：隔离数据目录，防止覆盖真实状态
 // emotion-life + inner-world 插件联动测试
 import assert from 'node:assert';
 import { internals as emotionInternals } from './emotion-life/index.js';

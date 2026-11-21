@@ -60,18 +60,32 @@ export async function unzipToModuleDir(buffer, { root, type, preferId = '' }) {
     finalName = `${dirName}_${n}`;
   }
   const target = path.join(baseDir, finalName);
-  fs.mkdirSync(target, { recursive: true });
-
-  for (let i = 0; i < entries.length; i++) {
-    const rel = relNames[i];
-    // 二次防线：拼接结果必须仍在 target 内（解析后 path.relative 检查）
-    const dest = path.join(target, ...rel.split('/'));
-    const relCheck = path.relative(target, dest);
-    if (relCheck.startsWith('..') || path.isAbsolute(relCheck)) {
-      throw new Error(`安装包包含非法路径：${entries[i].name}`);
+  // 先解到同目录下的点开头暂存目录（热重载忽略点开头的路径、加载器也不会扫到），
+  // 全部写完再一次 rename 到位：中途失败不会留下"半截扩展"被热重载加载。
+  fs.mkdirSync(baseDir, { recursive: true });
+  const staging = path.join(baseDir, `.installing-${finalName}-${process.pid}-${Date.now()}`);
+  fs.mkdirSync(staging, { recursive: true });
+  try {
+    for (let i = 0; i < entries.length; i++) {
+      const rel = relNames[i];
+      // 二次防线：拼接结果必须仍在暂存目录内（解析后 path.relative 检查）；
+      // 也挡住 Windows 下 "C:" 这类盘符段（会变成 NTFS 备用数据流）
+      const parts = rel.split('/');
+      if (parts.some((seg) => /[:<>"|?*\x00-\x1f]/.test(seg))) {
+        throw new Error(`安装包包含非法路径：${entries[i].name}`);
+      }
+      const dest = path.join(staging, ...parts);
+      const relCheck = path.relative(staging, dest);
+      if (!relCheck || relCheck.startsWith('..') || path.isAbsolute(relCheck)) {
+        throw new Error(`安装包包含非法路径：${entries[i].name}`);
+      }
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, entries[i].data);
     }
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, entries[i].data);
+    fs.renameSync(staging, target);
+  } catch (error) {
+    try { fs.rmSync(staging, { recursive: true, force: true }); } catch { /* ignore */ }
+    throw error;
   }
   return finalName;
 }
@@ -89,6 +103,7 @@ function parseZip(buffer) {
   let ptr = buffer.readUInt32LE(eocd + 16);
 
   const out = [];
+  let inflatedTotal = 0;   // 边解边记总量：解压炸弹在超限的那一刻就停，而不是先全部解进内存
   for (let i = 0; i < count; i++) {
     if (sig(ptr) !== 0x02014b50) throw new Error('zip 中央目录损坏');
     const method = buffer.readUInt16LE(ptr + 10);
@@ -107,10 +122,23 @@ function parseZip(buffer) {
       const lExtraLen = buffer.readUInt16LE(localOff + 28);
       const dataStart = localOff + 30 + lNameLen + lExtraLen;
       const raw = buffer.subarray(dataStart, dataStart + compSize);
+      const budget = MAX_TOTAL - inflatedTotal;
       let data;
       if (method === 0) data = Buffer.from(raw);
-      else if (method === 8) data = inflateRawSync(raw);
-      else throw new Error(`不支持的压缩方式（method=${method}）：${name}`);
+      else if (method === 8) {
+        try {
+          // maxOutputLength 超限时 zlib 直接抛 RangeError，不会把炸弹整个解进内存
+          data = inflateRawSync(raw, { maxOutputLength: Math.max(1, budget + 1) });
+        } catch (error) {
+          if (error instanceof RangeError || /maxOutputLength|buffer|too large/i.test(String(error?.message))) {
+            throw new Error('解压后总大小超过 32MB');
+          }
+          throw error;
+        }
+      } else throw new Error(`不支持的压缩方式（method=${method}）：${name}`);
+      inflatedTotal += data.length;
+      if (inflatedTotal > MAX_TOTAL) throw new Error('解压后总大小超过 32MB');
+      if (out.length >= MAX_FILES) throw new Error(`文件数量过多（> ${MAX_FILES}）`);
       out.push({ name: name.replace(/\\/g, '/'), data });
     }
     ptr += 46 + nameLen + extraLen + commentLen;
