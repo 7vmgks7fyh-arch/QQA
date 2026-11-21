@@ -254,7 +254,7 @@ export function tickBody(body, ctx = {}) {
     if (prefs.bladder === false) vit.bladder = 0;
     else {
       vit.bladder = clamp(vit.bladder + (asleep ? 1.5 : 5) * hours);
-      if (vit.bladder >= 90 && !asleep) { vit.bladder = 5; events.push({ type: 'bladder' }); }
+      if (vit.bladder >= 80 && !asleep) { vit.bladder = 5; events.push({ type: 'bladder' }); }
     }
     body.events.exercise = (body.events.exercise || []).filter((e) => now - e.at < 80 * HOUR).slice(-12);
     body.events.medsLog = (body.events.medsLog || []).filter((at) => now - at < 24 * HOUR);
