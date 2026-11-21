@@ -1,0 +1,19 @@
+{
+  "generatedOriginals": 23,
+  "generatedSprites": 15,
+  "generatedBackgrounds": 4,
+  "generatedCG": 4,
+  "deepseek": "reused existing 5 sprites; crying alias uses existing sad expression, not newly drawn tears",
+  "expressionAliases": {
+    "gentle": "happy",
+    "sharp": "thinking",
+    "tired": "sad",
+    "excited": "happy",
+    "forced_smile": "sad",
+    "hiding": "sad",
+    "breakdown": "crying",
+    "farewell": "sad",
+    "first_smile": "happy"
+  },
+  "animation": "whole-sprite breathing and position/focus changes; not Live2D rig or lip sync"
+}

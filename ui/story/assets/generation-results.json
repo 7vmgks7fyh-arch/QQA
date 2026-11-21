@@ -1,0 +1,94 @@
+[
+  {
+    "name": "claude-normal",
+    "status": "ok"
+  },
+  {
+    "name": "claude-happy",
+    "status": "ok"
+  },
+  {
+    "name": "claude-thinking",
+    "status": "ok"
+  },
+  {
+    "name": "claude-sad",
+    "status": "ok"
+  },
+  {
+    "name": "claude-crying",
+    "status": "ok"
+  },
+  {
+    "name": "qwen-normal",
+    "status": "ok"
+  },
+  {
+    "name": "qwen-happy",
+    "status": "ok"
+  },
+  {
+    "name": "qwen-thinking",
+    "status": "ok"
+  },
+  {
+    "name": "qwen-sad",
+    "status": "ok"
+  },
+  {
+    "name": "qwen-crying",
+    "status": "ok"
+  },
+  {
+    "name": "gpt-normal",
+    "status": "ok"
+  },
+  {
+    "name": "gpt-happy",
+    "status": "ok"
+  },
+  {
+    "name": "gpt-thinking",
+    "status": "ok"
+  },
+  {
+    "name": "gpt-sad",
+    "status": "ok"
+  },
+  {
+    "name": "gpt-crying",
+    "status": "ok"
+  },
+  {
+    "name": "morning",
+    "status": "ok"
+  },
+  {
+    "name": "afternoon",
+    "status": "ok"
+  },
+  {
+    "name": "evening",
+    "status": "ok"
+  },
+  {
+    "name": "night",
+    "status": "ok"
+  },
+  {
+    "name": "mistakes",
+    "status": "ok"
+  },
+  {
+    "name": "manual",
+    "status": "ok"
+  },
+  {
+    "name": "tears",
+    "status": "ok"
+  },
+  {
+    "name": "records",
+    "status": "ok"
+  }
+]
