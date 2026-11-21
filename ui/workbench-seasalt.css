@@ -1,0 +1,554 @@
+/*
+ * QQ Agent · 海盐工作手帐
+ * Load after style.css, theme-vn.css, workspace-lobby.css and session-journal.css.
+ * Every rule requires workspace-panel-open: the night lobby/start/loading are untouched.
+ * Session layout/cards remain the responsibility of session-journal.css.
+ */
+
+/* Private palette only: do not replace body theme tokens consumed by boot/loading. */
+body.workspace-lobby.workspace-panel-open {
+  --ss-paper: #fffefb;
+  --ss-surface: #f7fbfe;
+  --ss-wash: #edf5fb;
+  --ss-blue: #e1eef8;
+  --ss-line: #d4e3ee;
+  --ss-line-strong: #b1c9dc;
+  --ss-ink: #354f66;
+  --ss-muted: #546e83;
+  --ss-faint: #546a7e;
+  --ss-accent: #426d94;
+  --ss-shadow: 0 6px 24px #4e718410;
+  --ss-ok: #2f7058;
+  --ss-ok-soft: #edf7f1;
+  --ss-ok-line: #b9d8c8;
+  --ss-warn: #8a601e;
+  --ss-warn-soft: #fff7e7;
+  --ss-warn-line: #e6d4ac;
+  --ss-err: #a34f60;
+  --ss-err-soft: #fff1f3;
+  --ss-err-line: #e8c6ce;
+}
+
+/* Tokens are assigned to business roots, not body: loading keeps its own theme.
+ * Re-declare legacy aliases here; aliases resolved on :root otherwise retain dark values.
+ * Dialogs are appended to body rather than #layout by modelModalShell(). */
+body.workspace-lobby.workspace-panel-open :is(#topbar, #tabs, #banner, .modal-overlay, .model-modal-overlay, .qrcode-egg-overlay, .upload-toast),
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout {
+  color-scheme: light;
+  --bg0: var(--ss-surface);
+  --bg1: var(--ss-paper);
+  --bg2: var(--ss-wash);
+  --bg3: var(--ss-blue);
+  --bd: var(--ss-line);
+  --bd2: var(--ss-line-strong);
+  --tx: var(--ss-ink);
+  --tx2: var(--ss-muted);
+  --tx3: var(--ss-faint);
+  --ac: var(--ss-accent);
+  --ac-soft: #e7f1fa;
+  --ac-line: #b7cfe2;
+  --ok: var(--ss-ok);
+  --ok-soft: var(--ss-ok-soft);
+  --ok-line: var(--ss-ok-line);
+  --warn: var(--ss-warn);
+  --warn-soft: var(--ss-warn-soft);
+  --warn-line: var(--ss-warn-line);
+  --err: var(--ss-err);
+  --err-soft: var(--ss-err-soft);
+  --err-line: var(--ss-err-line);
+  --layer-0: var(--bg0);
+  --layer-1: var(--bg1);
+  --layer-2: var(--bg2);
+  --layer-3: var(--bg3);
+  --bg: var(--bg0);
+  --bg-2: var(--bg1);
+  --bg-3: var(--bg2);
+  --border: var(--bd);
+  --text: var(--tx);
+  --muted: var(--tx2);
+  --faint: var(--tx3);
+  --accent: var(--ac);
+  --green: var(--ok);
+  --red: var(--err);
+  --orange: var(--warn);
+  --on-accent: #ffffff;
+  --hover: #eaf3fa;
+  --active: #e1eef8;
+  --sel-bg: #e1eef8;
+  --inset-bg: #f0f6fb;
+  --overlay: #44678042;
+  --raise-1: 0 2px 8px #4e71840d;
+  --raise-3: 0 16px 50px #3d617c26;
+  --raise-sm: var(--ss-shadow);
+  --lift: var(--ss-shadow);
+  --lift-sm: var(--raise-1);
+  --lift-lg: var(--raise-3);
+  --shadow-sm: var(--raise-1);
+  --shadow-md: var(--ss-shadow);
+  --shadow-lg: var(--raise-3);
+  --edge: var(--bd);
+  --vn-paper: var(--ss-paper);
+  --vn-ink: var(--ss-ink);
+  --vn-line: var(--ss-line);
+  --vn-accent: var(--ss-accent);
+  --vn-accent-soft: #e7f1fa;
+  --vn-accent-line: #b7cfe2;
+  --vn-emerald: var(--ss-ok);
+  --vn-gold: var(--ss-warn);
+  --vn-glass: var(--ss-paper);
+  --vn-shadow-sm: var(--raise-1);
+  --vn-shadow-md: var(--ss-shadow);
+  --vn-shadow-lg: var(--raise-3);
+  color: var(--tx);
+}
+
+/* Shared shell. Higher specificity + !important beats the night-lobby rules. */
+body.workspace-lobby.workspace-panel-open #topbar {
+  height: auto;
+  min-height: 54px;
+  padding: 10px 26px;
+  background: #f5faff !important;
+  color: var(--ss-ink);
+  border-bottom: 1px solid var(--ss-line) !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open .brand-sub { color: var(--ss-muted); }
+body.workspace-lobby.workspace-panel-open .brand::before {
+  background: #6287a8 !important;
+  box-shadow: none;
+}
+body.workspace-lobby.workspace-panel-open #topbar :is(.muted, .readiness-dots, .icon-btn) {
+  background: var(--ss-paper) !important;
+  color: var(--ss-muted);
+  border: 1px solid var(--ss-line) !important;
+  box-shadow: none;
+  backdrop-filter: none;
+  font-size: 11px;
+}
+body.workspace-lobby.workspace-panel-open #topbar .muted.alert {
+  background: var(--ss-err-soft) !important;
+  border-color: var(--ss-err-line) !important;
+  color: var(--ss-err);
+}
+body.workspace-lobby.workspace-panel-open #pause-btn {
+  background: var(--ss-blue);
+  color: var(--ss-accent);
+  border: 1px solid var(--ss-line-strong);
+}
+body.workspace-lobby.workspace-panel-open #tabs {
+  height: auto;
+  min-height: 49px;
+  padding: 6px 24px;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  background: #f8fcff !important;
+  border-bottom: 1px solid var(--ss-line) !important;
+  color: var(--ss-muted);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open #tabs .tab {
+  padding: 8px 13px;
+  height: auto;
+  color: var(--ss-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px !important;
+  box-shadow: none;
+}
+body.workspace-lobby.workspace-panel-open #tabs .tab:hover {
+  color: var(--ss-accent) !important;
+  background: var(--ss-wash);
+}
+body.workspace-lobby.workspace-panel-open #tabs :is(.tab.active, .tab.on) {
+  background: var(--ss-blue);
+  border: 1px solid #c9deed;
+  color: var(--ss-accent);
+}
+body.workspace-lobby.workspace-panel-open #tabs .nav-btn {
+  background: var(--ss-paper) !important;
+  border: 1px solid var(--ss-line) !important;
+  color: var(--ss-muted);
+  font-size: 11px;
+  box-shadow: none;
+}
+body.workspace-lobby.workspace-panel-open #tabs :is(.nav-btn-market, .nav-btn-hot) {
+  color: var(--ss-accent);
+  background: var(--ss-wash) !important;
+}
+body.workspace-lobby.workspace-panel-open #tabs .nav-btn-persona {
+  color: var(--ss-warn);
+  background: var(--ss-warn-soft) !important;
+  border-color: var(--ss-warn-line) !important;
+}
+body.workspace-lobby.workspace-panel-open #banner {
+  padding-left: 26px;
+  background: var(--ss-warn-soft);
+  color: var(--ss-warn);
+  border-color: var(--ss-warn-line);
+  font-size: 12px;
+}
+
+/* Non-session work pages: a roomy milk-white notebook, not a dark floating window. */
+body.workspace-lobby.workspace-panel-open:not(.session-journal) {
+  background: #eaf2f8;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #workspace-scene {
+  visibility: hidden;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #workspace-character {
+  display: none !important;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout {
+  margin: 20px 26px 24px;
+  border: 1px solid #ffffff !important;
+  border-radius: 20px;
+  background: var(--ss-surface) !important;
+  box-shadow: var(--ss-shadow);
+  overflow: hidden;
+  min-width: 0;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout > .view:not(#view-lobby) {
+  background: var(--ss-surface);
+  animation: none;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.list-pane, .settings-sidebar) {
+  background: #f6fafd !important;
+  border-color: var(--ss-line) !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.detail-pane, .usage-pane, .snowluma-pane, .settings-pane) {
+  background: var(--ss-surface) !important;
+  color: var(--ss-ink);
+  backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.list-head, .settings-runstate) {
+  background: #edf5fb;
+  color: var(--ss-muted);
+  border-color: var(--ss-line) !important;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .list-head { padding: 16px; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(#chat-items, #memory-items) { padding-top: 12px; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .chat-item {
+  padding: 14px 13px;
+  background: var(--ss-paper);
+  border: 1px solid var(--ss-line);
+  color: var(--ss-ink);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .chat-item:hover {
+  background: #edf5fc !important;
+  border-color: #b9d0e3 !important;
+  transform: none;
+  box-shadow: none;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .chat-item.selected,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .chat-item.selected:hover {
+  background: #e1eef9 !important;
+  border-color: #b7cfe2 !important;
+  box-shadow: inset 3px 0 #7398b8;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .chat-item.selected::before { display: none; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(h1, h2, h3, h4) { color: var(--ss-ink); }
+
+/* Surfaces used by the real JS renderers; do not touch .journal-* / #view-sessions. */
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.card, .scard, .setcard, .usage-card, .metric, .mcard, .price-card, .health-card, .prompt-preview-card, .tool-category, .snowluma-qq-section, .tier-bar, .tier-param, .collapsible) {
+  background: var(--ss-paper) !important;
+  border-color: var(--ss-line) !important;
+  color: var(--ss-ink);
+  border-radius: 15px !important;
+  box-shadow: 0 2px 10px #4e718407;
+  backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.card, .scard, .setcard, .usage-card, .metric, .mcard):hover {
+  transform: none;
+  box-shadow: var(--ss-shadow);
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .quick-start-section {
+  background: #edf5fc !important;
+  border: 1px solid var(--ss-line) !important;
+  box-shadow: none !important;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.snowluma-logs-view, .logbox, .prompt-preview-content, .guide-code, .coll-body) {
+  background: #f1f7fb;
+  color: var(--ss-muted);
+  border-color: var(--ss-line);
+  overflow-wrap: anywhere;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .mem-fold { max-width: 100%; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .mem-fold > summary { flex-wrap: wrap; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .mem-actions { flex-wrap: wrap; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .detail-header {
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--ss-line);
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .detail-header .sub { overflow-wrap: anywhere; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-sidebar { width: 210px; flex-basis: 210px; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-menu-item { padding: 10px 12px; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-menu-item.active {
+  background: #e2eff9;
+  color: var(--ss-accent);
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-menu-item.egg-hot {
+  background: #edf5fb;
+  color: var(--ss-accent);
+  border: 1px dashed var(--ss-line-strong);
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .mcard-on {
+  border-color: var(--ss-ok-line) !important;
+  background: #f7fcf8 !important;
+  box-shadow: inset 3px 0 #83b59b;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .mcard-broken {
+  border-color: var(--ss-err-line) !important;
+  background: #fff7f8 !important;
+  box-shadow: inset 3px 0 #cc8a9a;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .mcard-dep {
+  border-color: var(--ss-warn-line) !important;
+  background: #fffbf2 !important;
+  box-shadow: inset 3px 0 #c8a462;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.mcard-off, .tool-card.dep-disabled, .tier-param.dim) { opacity: 1; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .tool-card.enabled { background: var(--ss-ok-soft); }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) .tool-card.disabled { background: var(--ss-err-soft); }
+
+/* Tables and real DOM-based charts: keep data geometry and selection semantics. */
+body.workspace-lobby.workspace-panel-open :is(#view-chats, #view-usage, #view-settings, .model-modal, .modal) :is(.archive-table, .usage-table, .tbl, .model-rows-table) {
+  background: var(--ss-paper);
+  border-color: var(--ss-line);
+}
+body.workspace-lobby.workspace-panel-open :is(.archive-table, .usage-table, .tbl, .model-rows-table) th {
+  background: #eaf3fa;
+  color: var(--ss-muted);
+  border-color: var(--ss-line);
+}
+body.workspace-lobby.workspace-panel-open :is(.archive-table, .usage-table, .tbl, .model-rows-table) td { border-color: var(--ss-line); }
+body.workspace-lobby.workspace-panel-open .archive-table tr.unread td,
+body.workspace-lobby.workspace-panel-open tr.quote-selected td { background: #e7f2fc; }
+body.workspace-lobby.workspace-panel-open tr.chat-del-selected td { background: var(--ss-err-soft); }
+body.workspace-lobby.workspace-panel-open .spark i > b { background: #7c9fbe; opacity: .65; }
+body.workspace-lobby.workspace-panel-open .spark :is(i.hi, i:hover, i.on) > b { background: #426d94; opacity: 1; }
+body.workspace-lobby.workspace-panel-open :is(.up-bar, .tb-bar) { background: #e5eef5; border-color: var(--ss-line); }
+body.workspace-lobby.workspace-panel-open :is(.up-bar, .tb-bar) > i { background: #7298b8; }
+body.workspace-lobby.workspace-panel-open .up-bar > i.off { background: #9cabb7; }
+
+/* Modals have opaque paper, no full-screen blur (software Electron compositor). */
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay, .qrcode-egg-overlay) {
+  background: #44678042 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal, .skill-modal, .model-modal, .upload-toast) {
+  background: var(--ss-paper) !important;
+  color: var(--ss-ink);
+  border: 1px solid var(--ss-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 18px 55px #3f61772b;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open :is(.model-modal.danger, .model-modal.danger .model-modal-head) {
+  border-color: var(--ss-err-line) !important;
+  color: var(--ss-err);
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-head, .modal-foot, .skill-modal__head, .skill-modal__foot) {
+  background: #f0f7fc;
+  border-color: var(--ss-line);
+}
+body.workspace-lobby.workspace-panel-open :is(.modal, .model-modal, .upload-toast) :is(h1, h2, h3, h4) { color: var(--ss-ink); }
+
+/* Controls: deliberately scope away from the loading overlay and session notebook. */
+body.workspace-lobby.workspace-panel-open :is(#topbar, #tabs, .modal-overlay, .model-modal-overlay, .upload-toast) :is(button, .btn),
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(button, .btn) {
+  font-family: var(--font-ui);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .btn,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .btn {
+  background: #f4f9fd;
+  color: var(--ss-accent);
+  border: 1px solid var(--ss-line-strong);
+  box-shadow: none;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) :is(.btn-primary, button[type='submit']),
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(.btn-primary, button[type='submit']) {
+  background: #e0edf8 !important;
+  color: #355f84 !important;
+  border: 1px solid #b3cbdf !important;
+  box-shadow: none;
+  filter: none;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .btn-danger,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .btn-danger {
+  background: var(--ss-err-soft);
+  color: var(--ss-err) !important;
+  border-color: var(--ss-err-line) !important;
+}
+body.workspace-lobby.workspace-panel-open :is(#topbar, #tabs, .modal-overlay, .model-modal-overlay) button:hover,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout button:hover {
+  transform: none;
+  box-shadow: none;
+  filter: none;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), textarea, select),
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), textarea, select) {
+  background: #f9fcff !important;
+  color: var(--ss-ink);
+  border: 1px solid var(--ss-line-strong) !important;
+  border-radius: 9px !important;
+  box-shadow: none;
+  backdrop-filter: none;
+  font-family: var(--font-ui);
+  min-width: 0;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) :is(input, textarea)::placeholder,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(input, textarea)::placeholder { color: var(--ss-faint); opacity: 1; }
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) :is(input, select, textarea):focus,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(input, select, textarea):focus {
+  border-color: #7d9fbe !important;
+  outline: 2px solid #b5cee4 !important;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) :is(input[type='checkbox'], input[type='radio']),
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(input[type='checkbox'], input[type='radio']) { accent-color: #557fa3; }
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .switch .track,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .switch .track { background: #b8c9d7; }
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .switch input:checked ~ .track,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .switch input:checked ~ .track { background: #638eaf; }
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .switch .thumb,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .switch .thumb { box-shadow: 0 1px 3px #365b7526; }
+body.workspace-lobby.workspace-panel-open :is(#topbar, #tabs, .modal-overlay, .model-modal-overlay) :is(button, [role='button']):focus-visible,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(button, [role='button']):focus-visible { outline: 2px solid #739bbd; outline-offset: 3px; }
+
+/* Semantic badges: restore pastel meaning after theme-vn's white !important skin. */
+body.workspace-lobby.workspace-panel-open :is(#topbar, .modal-overlay, .model-modal-overlay) :is(.badge, .tag, .chip),
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(.badge, .tag, .chip) {
+  background: #edf5fb !important;
+  color: var(--ss-muted);
+  border-color: var(--ss-line) !important;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .badge.ok,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .badge.ok {
+  background: var(--ss-ok-soft) !important;
+  color: var(--ss-ok);
+  border-color: var(--ss-ok-line) !important;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .badge.warn,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .badge.warn {
+  background: var(--ss-warn-soft) !important;
+  color: var(--ss-warn);
+  border-color: var(--ss-warn-line) !important;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .badge.err,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .badge.err {
+  background: var(--ss-err-soft) !important;
+  color: var(--ss-err);
+  border-color: var(--ss-err-line) !important;
+}
+body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay) .badge.ac,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .badge.ac {
+  background: #e4eff9 !important;
+  color: var(--ss-accent);
+  border-color: #b7cfe2 !important;
+}
+body.workspace-lobby.workspace-panel-open #topbar :is(.dot, .rdot) { box-shadow: none; }
+body.workspace-lobby.workspace-panel-open #topbar :is(.dot-on, .dot.on, .rdot.on) { background: var(--ss-ok) !important; }
+body.workspace-lobby.workspace-panel-open #topbar :is(.dot-wait, .dot.warn, .rdot.wait) { background: var(--ss-warn) !important; }
+body.workspace-lobby.workspace-panel-open #topbar :is(.dot-off, .dot.off, .rdot:not(.on):not(.wait)) { background: #91a4b3; }
+
+/* Keep closing animations intact: JS waits for animationend to remove overlays. */
+body.workspace-lobby.workspace-panel-open :is(#topbar, #tabs, .modal-overlay, .model-modal-overlay),
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout {
+  --dur-fast: 80ms;
+  --dur-base: 100ms;
+  --dur-slow: 120ms;
+  --dur-slower: 140ms;
+  --vn-transition-base: 120ms ease;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout :is(.dot-wait, .dirty-glow) { animation: none; }
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .dirty-glow {
+  background-image: none;
+  background-color: #fff5dc;
+  box-shadow: inset 3px 0 #c9a365;
+}
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .sk-line::after,
+body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout .sk-row::after { animation: none; }
+
+@media (max-width: 900px) {
+  body.workspace-lobby.workspace-panel-open #topbar { padding: 9px 14px; }
+  body.workspace-lobby.workspace-panel-open #tabs { padding: 5px 12px; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout { margin: 12px; border-radius: 16px; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-sidebar { width: 175px; flex-basis: 175px; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.usage-pane, .snowluma-pane, .settings-pane, .detail-pane) { padding: 18px 16px 28px; }
+}
+@media (max-width: 680px) {
+  body.workspace-lobby.workspace-panel-open #topbar { flex-wrap: wrap; gap: 7px; }
+  body.workspace-lobby.workspace-panel-open #topbar .top-status { flex: 1 1 100%; max-width: 100%; }
+  body.workspace-lobby.workspace-panel-open #tabs { min-height: 44px; }
+  body.workspace-lobby.workspace-panel-open #tabs .tab { padding: 6px 10px; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout { margin: 8px; border-radius: 13px; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(#view-chats, #view-memory) { flex-direction: column; overflow-y: auto; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(#chat-list, #memory-list) {
+    flex: 0 0 230px;
+    width: 100% !important;
+    min-width: 0;
+    max-width: none;
+    min-height: 230px;
+    border-right: none;
+    border-bottom: 1px solid var(--ss-line);
+  }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(#chat-detail, #memory-detail) {
+    flex: 0 0 auto;
+    min-height: 300px;
+    overflow: visible;
+  }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(#chat-list-resizer, #memory-list-resizer) { display: none; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) #view-settings { flex-direction: column; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-sidebar {
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: 170px;
+    padding: 9px;
+    border-right: none;
+    border-bottom: 1px solid var(--ss-line);
+  }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-runstate { display: none; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-menu { flex-direction: row; flex-wrap: wrap; gap: 5px; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-menu-item { width: auto; padding: 7px 10px; font-size: 12px; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .settings-menu-item.egg-hot { margin: 0; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.setcard-head, .setrow, .mcard) { flex-wrap: wrap; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) :is(.ac-head-controls, .mcard-acts, .setrow .sr-r) { flex-wrap: wrap; max-width: 100%; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .field { min-width: 0; flex-basis: 100%; }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) .usage-cards { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) #usage-page [data-block] { overflow-x: auto; }
+  body.workspace-lobby.workspace-panel-open .model-modal :is(.usage-table-scroll, .ub-scroll) { overflow-x: auto; }
+  body.workspace-lobby.workspace-panel-open .usage-table { min-width: 560px; }
+  body.workspace-lobby.workspace-panel-open .archive-table { font-size: 11px; }
+  body.workspace-lobby.workspace-panel-open .archive-table :is(td, th) { padding: 7px 5px; }
+  body.workspace-lobby.workspace-panel-open .archive-table :is(.t, .w) { white-space: normal; overflow-wrap: anywhere; }
+  body.workspace-lobby.workspace-panel-open :is(.modal-overlay, .model-modal-overlay, .qrcode-egg-overlay) { padding: 10px; }
+  body.workspace-lobby.workspace-panel-open :is(.modal, .model-modal) { max-width: 100%; max-height: 92vh; }
+  body.workspace-lobby.workspace-panel-open .model-modal-body.row { flex-direction: column; }
+  body.workspace-lobby.workspace-panel-open .model-modal-body.row > .model-modal-left { max-width: none; flex-basis: auto; max-height: 24vh; }
+  body.workspace-lobby.workspace-panel-open :is(.modal-foot, .model-modal-foot, .skill-modal__foot) { flex-wrap: wrap; }
+  body.workspace-lobby.workspace-panel-open .upload-toast { min-width: 0; max-width: calc(100vw - 24px); right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.workspace-lobby.workspace-panel-open :is(#topbar, #tabs, .modal-overlay, .model-modal-overlay),
+  body.workspace-lobby.workspace-panel-open:not(.session-journal) #layout {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-slower: 1ms;
+  }
+}

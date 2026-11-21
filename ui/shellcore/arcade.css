@@ -1,0 +1,316 @@
+/* Shellcore 0.4 / arcade pixel presentation. Loaded last and overrides style, forge and polish.
+   Software-rendering friendly: hard shadows only, no blur, no filters, no full-screen overlays. */
+#game{--ink:#120e22;--panel:#1a1430f2;--panel2:#241c40;--edge:#3b3070;--edge2:#5a4aa0;--cyan:#3df0ff;--pink:#ff5e8a;--gold:#ffd257;--mint:#7dffb2;--violet:#b48cff;--text:#f1ecff;--muted:#9d93c9;background:#0b0818;color:var(--text)}
+#game *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#scene{position:absolute;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges}
+.grain{display:none!important}
+#game button{transition:transform .08s steps(2),background-color .1s,box-shadow .1s,color .1s;border-radius:0}
+#game kbd{display:inline-block;font:700 9px/1 Consolas,monospace;color:var(--ink);background:#cfc6e6;padding:3px 4px 2px;box-shadow:0 2px 0 #6a6290;letter-spacing:.5px}
+/* Shared pixel panel */
+#game .vitals,#game .wave-box,#game .kills-box,#game .weapon-card,#game .boss-hud,#game .weapon-showcase,#game .dialog,#game .forge-window,#game #toast{background:var(--panel);border:0;border-radius:0;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--edge),inset 0 4px 0 0 #ffffff0d,5px 5px 0 1px #05030dcc}
+
+/* Top bar */
+#game .topbar{height:56px;padding:12px 16px;background:none}
+#game .brand{gap:9px;font-size:14px;letter-spacing:2px;font-weight:700;text-shadow:2px 2px 0 var(--ink)}
+#game .brand-icon{width:28px;height:28px;display:grid;place-items:center;font-size:16px;color:var(--ink);background:var(--cyan);box-shadow:0 0 0 2px var(--ink),inset -3px -3px 0 #1fb5c4,inset 3px 3px 0 #b8fbff;text-shadow:none}
+#game .brand small{font:700 8px Consolas,monospace;letter-spacing:2px;color:var(--muted);margin-top:3px}
+#game .sector{font:700 9px Consolas,"Microsoft YaHei UI",monospace;color:var(--muted);letter-spacing:1px;padding:5px 9px;background:#120e22aa;box-shadow:0 0 0 2px var(--ink)}
+#game .sector i{background:var(--pink);box-shadow:none;animation:px-blink 1.2s steps(2) infinite}
+#game .header-tools{gap:6px}
+#game .header-tools button{font:700 11px "Microsoft YaHei UI",sans-serif;color:var(--text);background:#241c40;border:0;border-radius:0;padding:8px 10px;box-shadow:0 0 0 2px var(--ink),inset 0 -3px 0 #120e22aa,inset 0 2px 0 #ffffff14}
+#game .header-tools button:hover{background:#3b3070}
+#game .header-tools button:active{transform:translateY(2px)}
+#game:not([data-state=title]) .brand,#game:not([data-state=title]) .sector{visibility:hidden}
+#game .perf-badge{font:700 10px Consolas,monospace;color:var(--mint);text-shadow:1px 1px 0 var(--ink);min-width:44px;margin-right:4px}
+
+/* ---------- Title ---------- */
+#game .title-screen{background:none;display:flex;align-items:center}
+#game .title-content{width:min(48vw,600px);padding-left:5vw;margin-top:10px}
+#game .edition{font:700 10px Consolas,monospace;letter-spacing:2px;color:var(--cyan);margin-bottom:16px;text-shadow:1px 1px 0 var(--ink)}
+#game .edition i{width:6px;height:6px;background:var(--gold);box-shadow:0 0 0 2px var(--ink);animation:px-blink 1s steps(2) infinite}
+#game .kicker{font-size:13px;color:#d9d0ff;letter-spacing:1px;margin-bottom:10px;text-shadow:2px 2px 0 var(--ink)}
+#game .logo{margin:0;line-height:1;position:relative}
+#game .logo-cn{display:inline-block;position:relative;overflow:hidden;padding:0 14px 16px 0;font:900 clamp(56px,7.4vw,104px)/1.08 "Microsoft YaHei UI","PingFang SC",sans-serif;letter-spacing:6px;color:#ffffff;text-shadow:3px 3px 0 var(--cyan),6px 6px 0 #6b5cff,9px 9px 0 #2a1f55,11px 12px 0 var(--ink)}
+#game .logo-cn>span{color:var(--gold);text-shadow:3px 3px 0 var(--pink),6px 6px 0 #a3245e,9px 9px 0 #3a1430,11px 12px 0 var(--ink)}
+#game .logo-cn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:28px;background:#ffffff38;transform:translateX(-80px) skewX(-18deg);animation:logo-glint 4.5s steps(18) infinite;will-change:transform}
+#game .logo em{display:block;margin-top:8px;font:900 13px Consolas,monospace;letter-spacing:15px;color:var(--pink);text-shadow:2px 2px 0 var(--ink)}
+#game .intro{font-size:13px;line-height:1.9;color:#cfc6e6;margin:16px 0 18px;text-shadow:1px 1px 0 var(--ink)}
+#game .loadout-label{font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;text-shadow:1px 1px 0 var(--ink)}
+#game .loadout-label>span{font-size:10px;font-weight:400;color:var(--muted)}
+#game .loadouts{width:100%;gap:12px;display:flex}
+#game .loadouts button{position:relative;flex:1;min-height:104px;padding:12px 12px 10px;border:0;border-radius:0;text-align:left;background:#1d1736ee;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px #3b3070,4px 4px 0 1px #05030d;overflow:visible}
+#game .loadouts button::before{content:"";position:absolute;left:2px;right:2px;bottom:2px;height:3px;background:var(--edge);opacity:1;transition:none}
+#game .loadouts button:hover{transform:translateY(-3px);background:#2a2150}
+#game .loadouts button.selected{background:#2c2058;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--gold),inset 0 0 0 4px #7a5a10,4px 4px 0 1px #05030d}
+#game .loadouts button.selected::before{background:var(--gold)}
+#game .loadouts button.selected::after{content:"";position:absolute;top:-9px;right:10px;width:10px;height:10px;background:var(--gold);box-shadow:0 0 0 2px var(--ink);border-radius:0;transform:rotate(45deg);animation:px-bob 1s steps(2) infinite}
+#game .weapon-glyph{display:flex;align-items:center;height:30px;margin-bottom:8px;font-size:22px;color:var(--violet)}
+#game .loadouts .pixel-weapon{width:calc(var(--w) * 2.4px);max-width:100%;image-rendering:pixelated}
+#game .loadouts b{font-size:14px;font-weight:700;letter-spacing:1px;color:#fff;text-shadow:1px 1px 0 var(--ink)}
+#game .loadouts small{font-size:10px;color:var(--muted);margin-top:5px}
+#game .primary{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:20px;padding:15px 22px 17px;border:0;border-radius:0;background:var(--gold);color:var(--ink);font:900 17px "Microsoft YaHei UI",sans-serif;letter-spacing:4px;box-shadow:0 0 0 3px var(--ink),inset 0 -6px 0 #c98a1a,inset 0 3px 0 #fff3b0,6px 6px 0 2px #05030d}
+#game .primary>span{font-size:22px;animation:px-nudge .8s steps(2) infinite}
+#game .primary:hover{background:#ffe07f;transform:translateY(-2px)}
+#game .primary:active{transform:translateY(4px);box-shadow:0 0 0 3px var(--ink),inset 0 -2px 0 #c98a1a,inset 0 3px 0 #fff3b0,2px 2px 0 2px #05030d}
+#game .start-note{width:100%;font:700 10px Consolas,"Microsoft YaHei UI",monospace;color:var(--muted);margin-top:14px;text-shadow:1px 1px 0 var(--ink)}
+#game .weapon-showcase{position:absolute;right:3.5vw;top:50%;transform:translateY(-46%);width:min(30vw,380px);padding:14px 16px 14px;overflow:hidden;pointer-events:none}
+#game .showcase-head{font:700 9px Consolas,monospace;color:var(--muted);letter-spacing:1.5px}
+#game .live-label{color:var(--mint);animation:px-blink 1.4s steps(2) infinite}
+#game .showcase-art{height:170px;display:grid;place-items:center;position:relative;background:none}
+#game .showcase-art::before{content:"";position:absolute;width:150px;height:150px;border:2px dashed #5a4aa0;border-radius:50%;animation:orbit-ui 24s linear infinite;border-top-color:var(--cyan)}
+#game .showcase-art::after{content:"";position:absolute;width:104px;height:104px;border:2px solid #2a2150;border-radius:50%;box-shadow:0 0 0 6px #1a1430}
+#game .showcase-art .pixel-weapon{position:relative;z-index:2;width:calc(var(--w) * 7px);max-width:84%;image-rendering:pixelated;animation:px-float 2.4s steps(4) infinite}
+#game .showcase-art.swap .pixel-weapon{animation:px-pop .25s steps(5),px-float 2.4s steps(4) .25s infinite}
+#game .mod-orbit{position:absolute;inset:0;z-index:3;animation:orbit-ui 24s linear infinite}
+#game .mod-hex{position:absolute;left:50%;top:50%;width:34px;height:30px;margin:-15px 0 0 -17px;display:grid;place-items:center;font-size:15px;color:var(--mod-color);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--mod-color);transform:rotate(calc(var(--i) * 120deg - 90deg)) translateX(82px) rotate(calc(var(--i) * -120deg + 90deg))}
+#game .mod-hex::before{content:"";position:absolute;inset:3px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:#1a1430}
+#game .mod-hex{z-index:1}#game .mod-hex::before{z-index:-1}
+#game .showcase-info{border-top:2px solid var(--edge);padding-top:10px}
+#game .showcase-info>small{font-size:10px;color:var(--muted)}
+#game .showcase-info h2{font-size:24px;font-weight:900;letter-spacing:3px;margin:6px 0 4px;color:#fff;text-shadow:2px 2px 0 var(--pink),4px 4px 0 var(--ink)}
+#game .showcase-info p{font-size:11px;color:#cfc6e6;margin:0 0 8px}
+#game .weapon-stats{display:grid;gap:5px;margin:8px 0 10px}
+#game .weapon-stats>div{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px}
+#game .weapon-stats small{font-size:10px;color:var(--muted)}
+#game .weapon-stats i{position:relative;height:8px;background:repeating-linear-gradient(90deg,#2a2150 0 calc(20% - 3px),transparent calc(20% - 3px) 20%);box-shadow:none}
+#game .weapon-stats i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--v) * 20%);background:repeating-linear-gradient(90deg,var(--gold) 0 calc(100% / var(--v) - 3px),transparent calc(100% / var(--v) - 3px) calc(100% / var(--v)));animation:px-fill .3s steps(5)}
+#game .showcase-tags{gap:5px;margin-top:4px}
+#game .showcase-tags>span{font-size:10px;font-weight:700;color:var(--mod-color);background:#120e22;border:0;border-radius:0;padding:4px 6px;box-shadow:0 0 0 2px #2a2150}
+#game .showcase-footer{margin-top:12px;padding-top:9px;border-top:2px solid var(--edge);font:700 9px Consolas,"Microsoft YaHei UI",monospace;color:var(--muted)}
+#game .title-footer{height:40px;padding:0 18px;background:#0b0818;border-top:2px solid var(--edge);font-size:10px;color:var(--muted)}
+
+/* ---------- Combat HUD ---------- */
+#game .hud{top:12px;left:14px;right:14px;display:block}
+#game .vitals{position:absolute;left:0;top:0;width:252px;padding:10px 12px 9px}
+#game .hp-row,#game .soul-row,#game .xp-row{display:flex;align-items:center;gap:8px}
+#game .soul-row,#game .xp-row{margin-top:7px}
+#game .px-heart,#game .px-gem{flex:none;width:20px;height:18px;background:no-repeat center/contain;image-rendering:pixelated}
+#game .px-heart{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 8' shape-rendering='crispEdges'%3E%3Cpath fill='%23120e22' d='M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z'/%3E%3Cpath fill='%23ff5e8a' d='M1 1h2v1h3V1h2v3H7v1H6v1H5v1H4V6H3V5H2V4H1z'/%3E%3Cpath fill='%23fff' d='M2 2h1v1H2z'/%3E%3C/svg%3E")}
+#game .px-gem{width:16px;height:16px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23120e22' d='M3 0h1v1h1v1h1v1h1v1H6v1H5v1H4v1H3V6H2V5H1V4H0V3h1V2h1V1h1z'/%3E%3Cpath fill='%23b48cff' d='M3 1h1v1h1v1h1v1H5v1H4v1H3V5H2V4H1V3h1V2h1z'/%3E%3Cpath fill='%23fff' d='M3 2h1v1H3z'/%3E%3C/svg%3E")}
+#game .health-track,#game .soul-track,#game .xp-track{position:relative;flex:1;margin:0;border-radius:0;overflow:hidden;box-shadow:0 0 0 2px var(--ink)}
+#game .health-track{height:13px;background:#3a1028}
+#game .health-track i{display:block;height:100%;border-radius:0;background:linear-gradient(#ff9dbb 0 25%,#ff5e8a 25% 72%,#c8326a 72%);box-shadow:none;transition:width .12s steps(3)}
+#game .health-track::after,#game .soul-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--ink) calc(10% - 2px) 10%)}
+#game .soul-track{height:8px;background:#22163e}
+#game .soul-track::after{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),var(--ink) calc(10% - 2px) 10%)}
+#game .soul-track i{display:block;height:100%;border-radius:0;background:linear-gradient(#e3ccff 0 30%,#b48cff 30%);box-shadow:none}
+#game .xp-track{height:5px;background:#2a2016}
+#game .xp-track i{display:block;height:100%;background:var(--gold)}
+#game #health-text{font:900 13px Consolas,monospace;color:#fff;min-width:56px;text-align:right;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink)}
+#game #soul-value,#game #xp-text{font:700 10px Consolas,monospace;color:#d9c8ff;min-width:56px;text-align:right;text-shadow:1px 1px 0 var(--ink)}
+#game #xp-text{color:#ffe7a1}
+#game #level{flex:none;width:20px;font:900 9px/1.1 Consolas,monospace;color:var(--gold);text-shadow:1px 1px 0 var(--ink)}
+#game.low-hp .health-track{animation:px-alarm .5s steps(2) infinite}
+#game .run-stats{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;gap:8px;align-items:flex-start;text-align:center}
+#game .wave-box{min-width:136px;padding:6px 14px 7px}
+#game .wave-box small{display:block;font:900 10px Consolas,monospace;letter-spacing:2px;color:var(--cyan)}
+#game .wave-box small b{display:inline;font:inherit;color:#fff;margin:0;font-size:12px}
+#game .wave-box>b,#game .kills-box>b{display:block;margin-top:2px;font:900 26px/1 Consolas,monospace;letter-spacing:1px;color:#fff;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 3px 0 #6b5cff}
+#game .wave-counter{display:block;margin-top:4px;font:700 9px "Microsoft YaHei UI",sans-serif;color:var(--muted)}
+#game .kills-box{min-width:64px;padding:6px 10px 7px}
+#game .kills-box small{font-size:10px;color:var(--pink);letter-spacing:1px;font-weight:700}
+#game .kills-box>b{font-size:20px;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 3px 0 #a3245e}
+#game .mission{left:16px;top:112px;gap:8px}
+#game .mission>i{width:6px;height:6px;margin-top:4px;background:var(--gold);box-shadow:0 0 0 2px var(--ink)}
+#game .mission small{font:700 9px Consolas,"Microsoft YaHei UI",monospace;color:var(--gold);letter-spacing:1px;text-shadow:1px 1px 0 var(--ink)}
+#game .mission b{font-size:11px;color:#e9e2ff;margin-top:4px;text-shadow:1px 1px 0 var(--ink)}
+#game .mission .wave-counter{display:none}
+/* Combo counter */
+#game .kill-combo{position:absolute;top:96px;right:34px;display:grid;grid-template-columns:auto auto;align-items:end;gap:2px 8px;transform:skewX(-10deg);color:var(--text);text-align:left;letter-spacing:0}
+#game .kill-combo[hidden]{display:none!important}
+#game .kill-combo>b{font:italic 900 58px/0.9 Consolas,monospace;color:#fff;margin:0 10px 0 0;text-shadow:3px 3px 0 var(--edge2),6px 6px 0 var(--ink);animation:none}
+#game .kill-combo.bump>b{animation:combo-bump .18s steps(3)}
+#game .combo-side{display:grid;padding-bottom:4px}
+#game .combo-side span{font:900 15px "Microsoft YaHei UI",sans-serif;color:var(--gold);text-shadow:2px 2px 0 var(--ink)}
+#game .combo-side small{font:700 9px Consolas,monospace;color:var(--muted);text-shadow:1px 1px 0 var(--ink)}
+#game .combo-time{grid-column:1/3;height:4px;background:#120e22cc;box-shadow:0 0 0 2px var(--ink)}
+#game .combo-time em{display:block;height:100%;background:var(--gold)}
+#game .kill-combo[data-tier=b]>b{color:#bffbff;text-shadow:3px 3px 0 #1fb5c4,6px 6px 0 var(--ink)}
+#game .kill-combo[data-tier=a]>b{color:var(--gold);text-shadow:3px 3px 0 #c9821a,6px 6px 0 var(--ink)}
+#game .kill-combo[data-tier=s]>b{color:#ffd0e0;text-shadow:3px 3px 0 var(--pink),6px 6px 0 #5a1438,9px 9px 0 var(--ink)}
+#game .kill-combo[data-tier=s] .combo-side span{color:var(--pink);animation:px-blink .3s steps(2) infinite}
+/* Bottom: abilities left, weapon right */
+#game .bottom-hud{left:14px;right:14px;bottom:30px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+#game .abilities{order:-1;display:flex;gap:10px;align-items:flex-end}
+#game .abilities button{position:relative;min-width:0;padding:0;border:0;background:none;box-shadow:none;overflow:visible;text-align:center;color:var(--text)}
+#game .gauge{display:grid;justify-items:center;gap:4px;width:64px}
+#game .gauge .dial{position:relative;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--cyan) calc(var(--p,1) * 360deg),#2a2150 0);box-shadow:0 0 0 3px var(--ink),4px 4px 0 2px #05030d}
+#game .gauge .dial::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#1a1430;box-shadow:0 0 0 2px var(--ink)}
+#game .gauge .dial::after{content:"";position:absolute;width:18px;height:18px;background:var(--cyan);clip-path:polygon(0 35%,55% 35%,55% 10%,100% 50%,55% 90%,55% 65%,0 65%)}
+#game #skill .dial{background:conic-gradient(var(--violet) calc(var(--p,1) * 360deg),#2a2150 0)}
+#game #skill .dial::after{background:var(--violet);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#game .gauge:not(.ready) .dial::after{opacity:.35}
+#game .gauge .dial em{position:relative;z-index:2;font:900 15px Consolas,monospace;font-style:normal;color:#fff;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink)}
+#game .gauge.ready .dial{box-shadow:0 0 0 3px var(--ink),0 0 0 5px #3df0ff55,4px 4px 0 2px #05030d}
+#game #skill.ready .dial{box-shadow:0 0 0 3px var(--ink),0 0 0 5px #b48cff66,4px 4px 0 2px #05030d}
+#game .gauge b{font-size:11px;font-weight:700;margin:0;text-shadow:1px 1px 0 var(--ink)}
+#game .gauge kbd{position:absolute;top:-6px;right:-6px;font-size:8px}
+#game .gauge:hover{transform:translateY(-2px)}
+#game .abilities .soul-ability{min-width:118px;padding:9px 10px 11px;text-align:left;background:var(--panel);box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px #4a3a80,4px 4px 0 1px #05030d;border:0!important}
+#game .soul-ability kbd{background:var(--violet)}
+#game .soul-ability b{display:block;margin-top:6px;font-size:12px}
+#game .soul-ability small{display:block;margin-top:4px;font-size:9px;color:var(--muted);white-space:nowrap}
+#game .soul-ability i{position:absolute;left:2px;bottom:2px;height:3px;background:var(--mint);box-shadow:none}
+#game .weapon-card{width:auto;min-width:0;max-width:440px;display:flex;align-items:center;gap:12px;padding:10px 12px}
+#game .weapon-symbol{flex:none;width:auto;min-width:52px;height:44px;display:grid;place-items:center;background:#120e22;box-shadow:inset 0 0 0 2px #2a2150;padding:0 6px}
+#game .weapon-symbol .pixel-weapon{width:calc(var(--w) * 3px);image-rendering:pixelated}
+#game .weapon-info{min-width:0;flex:1}
+#game .weapon-card small{font:700 9px Consolas,"Microsoft YaHei UI",monospace;color:var(--muted)}
+#game .weapon-card b{font-size:15px;font-weight:900;letter-spacing:1px;color:#fff;margin-top:2px;text-shadow:2px 2px 0 var(--ink)}
+#game .weapon-card .weapon-info>span{font-size:9px;color:var(--muted);margin-top:2px}
+#game .build-chips{display:flex!important;gap:5px;margin-top:6px!important;flex-wrap:wrap}
+#game .build-chips em{font:700 10px "Microsoft YaHei UI",sans-serif;font-style:normal;color:var(--mod-color,#cfc6e6);background:#120e22;border:0;border-radius:0;padding:3px 6px 3px 4px;box-shadow:inset 0 0 0 2px #2a2150}
+#game .build-chips em::before{content:attr(data-glyph);display:inline-block;width:14px;margin-right:3px;text-align:center;color:var(--ink);background:var(--mod-color,#6a6290)}
+#game .build-chips em.empty{color:#5a5080}
+#game .weapon-actions{display:grid;gap:6px;width:auto}
+#game .weapon-card button{display:block;margin:0;width:100%;padding:6px 9px;font:700 10px "Microsoft YaHei UI",sans-serif;color:var(--text);background:#2a2150;border:0;border-radius:0;box-shadow:0 0 0 2px var(--ink),inset 0 -2px 0 #120e22aa;white-space:nowrap}
+#game .weapon-card button[aria-pressed=true]{background:#1f5a48;color:var(--mint)}
+#game .weapon-card .build-toggle{font-size:10px!important;padding:6px 9px!important;margin-top:0!important;color:var(--ink)!important;background:var(--violet)!important;border:0!important}
+#game .control-note{left:50%;transform:translateX(-50%);bottom:8px;font:700 10px "Microsoft YaHei UI",sans-serif;color:#8a80b8;text-shadow:1px 1px 0 var(--ink);white-space:nowrap}
+#game .boss-hud{top:96px;left:50%;right:auto;transform:translateX(-50%);width:min(460px,60%);min-width:0;padding:8px 12px 10px}
+#game .boss-hud>div:first-child{font-size:10px}
+#game .boss-hud b{font-size:12px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:2px 2px 0 var(--pink)}
+#game .boss-hud>div:first-child>span{display:inline;color:var(--pink);font-weight:700}
+#game .boss-hud small{font:700 9px Consolas,monospace;color:var(--gold)}
+#game .boss-track{position:relative;height:12px;margin-top:7px;border-radius:0;background:#3a1028;box-shadow:0 0 0 2px var(--ink);overflow:hidden}
+#game .boss-track i{background:linear-gradient(#ffb0cf 0 25%,var(--pink) 25% 72%,#a3245e 72%);transition:width .12s steps(3)}
+#game .boss-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),var(--ink) calc(5% - 2px) 5%)}
+
+/* ---------- Banners, toast ---------- */
+#game #announcement{top:24%;min-width:0;padding:0;text-shadow:none;transition:none;opacity:0}
+#game #announcement.visible{opacity:1;animation:banner-in .35s steps(5)}
+#game #announcement small{display:inline-block;font:900 10px Consolas,monospace;letter-spacing:3px;color:var(--ink);background:var(--gold);padding:4px 10px;box-shadow:0 0 0 2px var(--ink)}
+#game #announcement b{display:block;margin-top:10px;padding:8px 26px 10px;font:900 30px "Microsoft YaHei UI",sans-serif;letter-spacing:5px;color:#fff;background:#120e22e6;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--edge2);text-shadow:3px 3px 0 var(--pink),5px 5px 0 var(--ink);white-space:nowrap}
+#game #toast{bottom:120px;padding:9px 16px;font-size:12px;font-weight:700;color:var(--text)}
+
+/* ---------- Modals ---------- */
+#game .modal-screen{background:#0b0818cc}
+#game .dialog{padding:30px 32px}
+#game .dialog>small{font:900 10px Consolas,monospace;letter-spacing:3px;color:var(--cyan)}
+#game .dialog h2{font-size:30px;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:3px 3px 0 var(--pink),5px 5px 0 var(--ink)}
+#game .dialog p{color:#cfc6e6}
+#game .secondary{border:0;border-radius:0;background:#2a2150;color:var(--text);font-weight:700;box-shadow:0 0 0 2px var(--ink),inset 0 -3px 0 #120e22aa}
+#game .secondary:hover{background:#3b3070}
+#game .text-button{color:var(--muted)}
+#game .result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#game .result-stats>div{background:#120e22;box-shadow:inset 0 0 0 2px #2a2150;padding:8px 4px}
+#game .result-stats small{color:var(--muted);font-size:10px}
+#game .result-stats b{font:900 24px Consolas,monospace;color:#fff;text-shadow:2px 2px 0 var(--edge2)}
+#game[data-result=win] .dialog h2{text-shadow:3px 3px 0 var(--gold),5px 5px 0 var(--ink)}
+/* Supply cards */
+#game .upgrade-dialog{width:900px;max-width:94vw}
+#game .upgrade-heading{margin-bottom:22px}
+#game .upgrade-heading>small{display:inline-flex;align-items:center;gap:12px;font:900 11px Consolas,monospace;letter-spacing:3px;color:var(--gold);text-shadow:1px 1px 0 var(--ink)}
+#game .upgrade-heading>small::before,#game .upgrade-heading>small::after{content:"";width:70px;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
+#game .upgrade-heading>small::after{transform:scaleX(-1)}
+#game .upgrade-heading h2{font-size:34px;font-weight:900;letter-spacing:4px;color:#fff;margin:10px 0 6px;text-shadow:3px 3px 0 var(--cyan),6px 6px 0 var(--ink)}
+#game .upgrade-heading p{color:#cfc6e6;font-size:12px}
+#game .upgrade-cards{gap:16px}
+#game .upgrade-card{--r:var(--cyan);--rd:#14505a;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:286px;padding:16px 16px 14px;border:0;border-radius:0;background:#1a1430f5;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 3px var(--r),inset 0 0 0 6px #120e22,inset 0 0 0 7px var(--rd),6px 6px 0 1px #05030d;animation:card-in .3s steps(5) both}
+#game .upgrade-card[data-rarity=rare]{--r:var(--gold);--rd:#6a4a10}
+#game .upgrade-card[data-rarity=epic]{--r:var(--pink);--rd:#5a1438}
+#game .upgrade-card:nth-child(2){animation-delay:.08s}#game .upgrade-card:nth-child(3){animation-delay:.16s}
+#game .upgrade-card:hover{transform:translateY(-8px);background:#241c40f5}
+#game .upgrade-card>small{width:100%;display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;color:var(--r);letter-spacing:1px}
+#game .upgrade-card>small kbd{background:var(--r)}
+#game .upgrade-card .upgrade-icon{position:relative;display:grid;place-items:center;width:84px;height:74px;margin:16px 0 14px;font:400 36px "Segoe UI Symbol",sans-serif;color:#fff;background:var(--r);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);text-shadow:none}
+#game .upgrade-card .upgrade-icon::before{content:"";position:absolute;inset:4px;background:#120e22;clip-path:inherit}
+#game .upgrade-card .upgrade-icon::after{content:"";position:absolute;inset:10px;background:var(--rd);clip-path:inherit}
+#game .upgrade-card .upgrade-icon i{position:relative;z-index:1;font-style:normal;text-shadow:3px 3px 0 var(--ink)}
+#game .upgrade-card b{font-size:19px;font-weight:900;letter-spacing:2px;color:#fff;text-shadow:2px 2px 0 var(--ink)}
+#game .upgrade-card p{flex:1;font-size:12px;line-height:1.75;color:#cfc6e6;margin:8px 0 12px}
+#game .upgrade-card .choose{width:100%;padding-top:10px;border-top:2px dashed #3b3070;font-size:10px;color:var(--r);font-weight:700}
+#game .supply-build{margin-top:20px;border:0;border-radius:0;background:#2a2150;color:var(--text);font-weight:700;box-shadow:0 0 0 2px var(--ink)}
+/* Workbench */
+#game .forge-window{padding:22px 24px}
+#game .forge-window>header{border-bottom:2px solid var(--edge)}
+#game .forge-window small{color:var(--cyan);font-weight:700}
+#game .forge-window h2{font-weight:900;color:#fff;text-shadow:3px 3px 0 var(--violet),5px 5px 0 var(--ink)}
+#game .forge-window>header>button{border:0;border-radius:0;background:#2a2150;color:var(--text);font-weight:700;box-shadow:0 0 0 2px var(--ink)}
+#game .forge-equipped{border-right:2px solid var(--edge)}
+#game .forge-weapon-art{position:relative;height:150px;display:grid;place-items:center;background:none;filter:none}
+#game .forge-weapon-art .pixel-weapon{position:relative;z-index:2;width:calc(var(--w) * 6px);max-width:80%;image-rendering:pixelated}
+#game .forge-weapon-art .mod-hex{transform:rotate(calc(var(--i) * 120deg - 90deg)) translateX(72px) rotate(calc(var(--i) * -120deg + 90deg))}
+#game .forge-weapon-art .mod-orbit{animation:none}
+#game .module-slot{border:0;border-radius:0;background:#120e22;box-shadow:inset 0 0 0 2px #3b3070}
+#game .module-slot.selected{background:#2c2058;box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px var(--ink)}
+#game .module-slot>span{color:var(--mod-color,#6a6290)}
+#game .module-item{border:0;border-radius:0;background:#1d1736;box-shadow:inset 0 0 0 2px #3b3070,3px 3px 0 #05030d}
+#game .module-item::before{width:4px;opacity:1;top:2px;bottom:2px;left:2px}
+#game .module-item:hover{background:#2a2150;box-shadow:inset 0 0 0 2px var(--mod-color),3px 3px 0 #05030d}
+#game .module-item.equipped{background:#2c2058;box-shadow:inset 0 0 0 2px var(--mod-color),3px 3px 0 #05030d}
+#game .module-item>span{color:var(--mod-color);text-shadow:2px 2px 0 var(--ink)}
+#game .forge-window .module-item>small,#game .forge-window .build-result p{color:#cfc6e6;font-weight:400;letter-spacing:0}
+#game .forge-window .module-slot>small{color:var(--muted)}
+#game .forge-window .module-item.equipped::after{color:var(--ink);background:var(--mod-color);border:0;border-radius:0;font-weight:700}
+
+/* ---------- 0.5 / AI 协议: character roster ---------- */
+#game .brand-icon{font:900 12px Consolas,monospace;letter-spacing:0}
+#game .loadouts.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#game .roster button{min-height:0;padding:8px 6px 9px;display:grid;justify-items:center;text-align:center;--char:var(--gold)}
+#game .roster button .card-chibi{width:calc(32px * 2.2);height:auto;image-rendering:pixelated;margin:-4px 0 2px;transition:transform .12s steps(2)}
+#game .roster button:hover .card-chibi{transform:translateY(-3px)}
+#game .roster button b{font-size:14px;margin-top:0}
+#game .roster button small{font-size:10px;margin-top:3px;color:var(--muted);white-space:nowrap}
+#game .roster button kbd{position:absolute;top:6px;left:6px;font-size:8px;background:#3b3070;color:#cfc6e6;box-shadow:none}
+#game .roster button::before{background:var(--char)}
+#game .roster button.selected{background:#2a2050;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--char),inset 0 0 0 4px #120e22,4px 4px 0 1px #05030d}
+#game .roster button.selected kbd{background:var(--char);color:var(--ink)}
+#game .roster button.selected b{color:var(--char)}
+#game .roster button.selected::after{background:var(--char)}
+#game .showcase-art .pixel-chibi{position:relative;z-index:2;width:calc(32px * 4.6);height:auto;image-rendering:pixelated}
+#game .showcase-art.swap .pixel-chibi{animation:px-pop .25s steps(5)}
+#game .showcase-art::after{border-color:color-mix(in srgb,var(--char,#3b3070) 40%,#2a2150)}
+#game .showcase-art{height:190px}
+#game .weapon-badge{position:absolute;left:4px;top:4px;z-index:4;padding:5px 7px;background:#120e22;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--char,#3b3070)}
+#game .weapon-badge .pixel-weapon{width:calc(var(--w) * 2.5px);display:block;animation:none}
+#game .showcase-info>small{color:var(--char,var(--muted));font-weight:700;letter-spacing:1px}
+#game[data-char] .showcase-info h2{text-shadow:2px 2px 0 var(--char-c,var(--pink)),4px 4px 0 var(--ink)}
+#game[data-char=deepseek]{--char-c:#2f8cff}#game[data-char=qwen]{--char-c:#e8c26a}#game[data-char=gpt]{--char-c:#8f7cf0}#game[data-char=claude]{--char-c:#f07a2a}
+#game .skill-box{margin:6px 0 8px;padding:7px 9px;background:#120e22;box-shadow:inset 0 0 0 2px #2a2150}
+#game .skill-box b{display:block;font-size:12px;font-weight:900;color:var(--char-c,var(--gold));letter-spacing:1px}
+#game .skill-box span{display:block;margin-top:3px;font-size:11px;line-height:1.55;color:#cfc6e6}
+#game .vitals{display:grid;grid-template-columns:50px 1fr;column-gap:10px;row-gap:0;width:286px}
+#game .pilot-row{grid-row:1/4;grid-column:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+#game .vitals>.hp-row,#game .vitals>.soul-row,#game .vitals>.xp-row{grid-column:2}
+#game .vitals>.hp-row{margin-top:2px}
+#game #hud-avatar{width:48px;height:40px;image-rendering:pixelated;background:#120e22;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--char-c,#3b3070)}
+#game #pilot-name{font-size:10px;font-weight:900;color:var(--char-c,#fff);text-shadow:1px 1px 0 var(--ink);white-space:nowrap}
+#game .mission{top:120px}
+
+/* ---------- Skill cut-in ---------- */
+#game #cutin{position:absolute;inset:0;z-index:7;pointer-events:none;display:none;overflow:hidden}
+#game #cutin.on{display:block}
+#game .cutin-band,#game .cutin-band>i,#game #cutin-art,#game .cutin-text{will-change:transform}
+#game .cutin-band{position:absolute;left:-8%;right:-8%;top:13%;height:104px;transform:skewY(-7deg);background:repeating-linear-gradient(90deg,#120e22e8 0 18px,#1a1430e8 18px 36px);box-shadow:0 -4px 0 var(--cc),0 4px 0 var(--cc),0 -10px 0 #120e22,0 10px 0 #120e22;animation:cutin-band .95s steps(19) both}
+#game .cutin-band>i{position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,var(--cc) 35%,transparent 36%,transparent 60%,var(--cc) 60.5%,transparent 61%);opacity:.35;animation:cutin-streak .95s linear both}
+#game #cutin-art{position:absolute;left:16%;top:-58px;width:calc(32px * 6.4);height:auto;image-rendering:pixelated;transform:skewY(7deg);animation:cutin-art .95s steps(19) both}
+#game .cutin-text{position:absolute;left:calc(16% + 230px);top:20px;transform:skewY(7deg);animation:cutin-text .95s steps(19) both}
+#game .cutin-text small{display:inline-block;font:900 11px Consolas,monospace;letter-spacing:4px;color:#120e22;background:var(--cc);padding:3px 10px}
+#game .cutin-text b{display:block;margin-top:6px;font:900 52px/1 "Microsoft YaHei UI",sans-serif;letter-spacing:8px;color:#fff;text-shadow:4px 4px 0 var(--cc),8px 8px 0 #120e22}
+#game .cutin-text span{display:block;margin-top:8px;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--cc);text-shadow:2px 2px 0 #120e22}
+@keyframes cutin-band{0%{transform:skewY(-7deg) scaleY(0)}10%{transform:skewY(-7deg) scaleY(1.15)}16%,80%{transform:skewY(-7deg) scaleY(1)}100%{transform:skewY(-7deg) scaleY(0)}}
+@keyframes cutin-streak{from{transform:translateX(-40%)}to{transform:translateX(40%)}}
+@keyframes cutin-art{0%{transform:skewY(7deg) translateX(-140%)}18%{transform:skewY(7deg) translateX(8%)}24%,78%{transform:skewY(7deg) translateX(0)}100%{transform:skewY(7deg) translateX(-160%);opacity:0}}
+@keyframes cutin-text{0%{transform:skewY(7deg) translateX(120%);opacity:0}22%{transform:skewY(7deg) translateX(-4%);opacity:1}28%,80%{transform:skewY(7deg) translateX(0)}100%{transform:skewY(7deg) translateX(140%);opacity:0}}
+#game[data-effects=reduced] #cutin{display:none!important}
+
+/* ---------- Motion (steps keep the pixel feel and cost nothing to rasterize) ---------- */
+@keyframes px-blink{50%{opacity:.25}}
+@keyframes px-bob{50%{transform:rotate(45deg) translate(-2px,-2px)}}
+@keyframes px-nudge{50%{transform:translateX(4px)}}
+@keyframes px-float{0%,100%{transform:translateY(-3px) rotate(-6deg)}50%{transform:translateY(4px) rotate(-6deg)}}
+@keyframes px-pop{from{transform:scale(.4) rotate(-20deg)}to{transform:scale(1) rotate(-6deg)}}
+@keyframes px-fill{from{width:0}}
+@keyframes px-alarm{50%{box-shadow:0 0 0 2px var(--pink)}}
+@keyframes logo-glint{0%,62%{transform:translateX(-80px) skewX(-18deg)}100%{transform:translateX(560px) skewX(-18deg)}}
+@keyframes combo-bump{from{transform:scale(1.45);color:#fff}to{transform:scale(1)}}
+@keyframes banner-in{from{transform:translate(-50%,0) scaleY(.1);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@keyframes card-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+#game[data-effects=reduced] .logo-cn::after,#game[data-effects=reduced] .showcase-art::before,#game[data-effects=reduced] .mod-orbit,#game[data-effects=reduced] .showcase-art .pixel-weapon{animation:none}
+
+@media(max-width:1100px){#game .title-content{width:52vw;padding-left:4vw}#game .weapon-showcase{width:34vw;right:2.5vw}#game .showcase-art{height:140px}#game .showcase-art .pixel-weapon{width:calc(var(--w) * 5px)}#game .mod-hex{transform:rotate(calc(var(--i) * 120deg - 90deg)) translateX(66px) rotate(calc(var(--i) * -120deg + 90deg))}#game .showcase-art::before{width:124px;height:124px}#game .showcase-art::after{width:84px;height:84px}}
+@media(max-height:700px){#game .title-content{margin-top:30px}#game .edition{margin-bottom:10px}#game .logo-cn{font-size:clamp(50px,6.2vw,84px)}#game .intro{margin:10px 0 12px;font-size:12px}#game .loadouts button{min-height:92px;padding-top:9px}#game .primary{margin-top:14px;padding:12px 20px 14px}#game .start-note{margin-top:10px}#game .showcase-art{height:130px}#game .weapon-showcase{padding:10px 14px}#game .showcase-footer{display:none}#game .control-note{display:none}#game .bottom-hud{bottom:12px}}
+@media(max-width:900px){#game .vitals{width:220px}#game .weapon-card{max-width:340px}#game .weapon-actions{display:none}#game .kill-combo>b{font-size:44px}#game .soul-ability{display:none}}
+@media(max-width:760px){#game .title-content{width:min(560px,92vw)}#game .run-stats .kills-box{display:none}}
+@media(prefers-reduced-motion:reduce){#game *{animation:none!important;transition:none!important}}

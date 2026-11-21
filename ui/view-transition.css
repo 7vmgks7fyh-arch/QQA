@@ -1,0 +1,127 @@
+/* 视图切换过渡遮罩 —— 云雾式（纯 CSS，无图片素材）
+ *
+ * 需求：切页时像"一层云盖上来"，把生硬的换屏动作藏住，再化开。
+ * 因此遮罩必须是**不透明到近乎不透明**的实心云雾（不能是半透明光效，
+ * 否则挡不住底下的硬切，观感反而更乱），并带有明显的体积感和层次：
+ *   远层：整片柔和底雾，把画面整体糊掉
+ *   中层：几团大尺度云团，缓慢横向漂移，制造"翻涌"
+ *   近层：一道斜向掠过的薄云，快速压过，形成"扑过来"的方向感
+ *
+ * 约束：
+ *  1. 常态 pointer-events:none，只在 .vt-active 期间接管，防误触下层按钮。
+ *  2. 云用 transform 位移 + blur，不做形变/缩放，避免 GPU 重绘抖动。
+ *  3. prefers-reduced-motion: reduce 时云静止，只保留淡入淡出。
+ */
+#view-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;              /* 高于所有视图，低于模态弹层 */
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  background: linear-gradient(178deg, 
+    rgba(232, 244, 251, 0.94) 0%, 
+    rgba(220, 236, 247, 0.96) 38%, 
+    rgba(207, 228, 244, 0.98) 70%, 
+    rgba(195, 220, 238, 1) 100%);
+  transition: opacity 240ms cubic-bezier(.33, 0, .67, 1);
+  /* 隐藏时退出渲染；不再对整个动态界面实时采样模糊。 */
+  visibility: hidden;
+  backdrop-filter: none;
+  transition: opacity 240ms ease, visibility 0s linear 240ms;
+}
+
+#view-transition.vt-active { opacity: 1; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+
+#view-transition i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  will-change: auto;
+  pointer-events: none;
+}
+
+/* —— 远层：整片底雾，负责把底图彻底糊住 ——————————————— */
+#view-transition .vt-far {
+  left: -25%; top: -30%;
+  width: 150%; height: 160%;
+  background:
+    radial-gradient(closest-side, rgba(255, 255, 255, .96), rgba(255, 255, 255, 0) 78%);
+  filter: blur(28px);
+  animation: vt-far-drift 9s ease-in-out infinite alternate;
+}
+
+/* —— 中层：三团大云，横向缓慢翻涌 ————————————————————— */
+#view-transition .vt-c1 {
+  left: -34%; top: 8%;
+  width: 78%; height: 62%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .98), rgba(246, 252, 255, 0) 74%);
+  filter: blur(46px);
+  animation: vt-cloud-left 6.8s ease-in-out infinite alternate;
+}
+#view-transition .vt-c2 {
+  right: -30%; top: 26%;
+  width: 70%; height: 58%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .95), rgba(233, 246, 253, 0) 76%);
+  filter: blur(52px);
+  animation: vt-cloud-right 8.3s ease-in-out infinite alternate;
+}
+#view-transition .vt-c3 {
+  left: 16%; bottom: -26%;
+  width: 84%; height: 60%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .92), rgba(226, 242, 252, 0) 78%);
+  filter: blur(58px);
+  animation: vt-cloud-low 7.4s ease-in-out infinite alternate;
+}
+
+/* —— 近层：斜掠薄云，制造"扑过来"的方向感 ——————————————— */
+#view-transition .vt-wisp {
+  left: -46%; top: 40%;
+  width: 108%; height: 40%;
+  border-radius: 46%;
+  background: linear-gradient(96deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, .9) 34%,
+    rgba(255, 255, 255, .55) 62%,
+    rgba(255, 255, 255, 0) 100%);
+  filter: blur(34px);
+  animation: vt-wisp-sweep 1.15s cubic-bezier(.36, .1, .3, 1) forwards;
+}
+
+@keyframes vt-far-drift {
+  from { transform: translate3d(-3%, 1%, 0); }
+  to   { transform: translate3d(4%, -2%, 0); }
+}
+@keyframes vt-cloud-left {
+  from { transform: translate3d(-4%, 0, 0) scale(1); }
+  to   { transform: translate3d(16%, -5%, 0) scale(1.1); }
+}
+@keyframes vt-cloud-right {
+  from { transform: translate3d(5%, 2%, 0) scale(1.06); }
+  to   { transform: translate3d(-15%, -4%, 0) scale(1); }
+}
+@keyframes vt-cloud-low {
+  from { transform: translate3d(-6%, 3%, 0) scale(1.04); }
+  to   { transform: translate3d(13%, -1%, 0) scale(1.12); }
+}
+/* 只在切入时扫过一次；切页结束后遮罩已淡出，无需循环。 */
+@keyframes vt-wisp-sweep {
+  from { transform: translate3d(-12%, 6%, 0) scaleX(.9); }
+  to   { transform: translate3d(14%, -5%, 0) scaleX(1.06); }
+}
+
+/* 渐变本身已有柔边，无需为五块大纹理逐帧运行高斯模糊。
+   默认彻底取消循环动画，仅盖屏期间跑一次短位移。 */
+#view-transition > i[class] { filter: none; animation: none; }
+#view-transition.vt-active .vt-c1,
+#view-transition.vt-active .vt-c2,
+#view-transition.vt-active .vt-wisp { animation: vt-cloud-pass 360ms ease-out both; }
+@keyframes vt-cloud-pass {
+  from { transform: translateX(-4%); }
+  to { transform: translateX(4%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-transition { transition-duration: 200ms; }
+  #view-transition i { animation: none; }
+  #view-transition .vt-wisp { opacity: .5; }
+}

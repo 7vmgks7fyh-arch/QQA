@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark"><title>模型之间 · 完整剧情</title>
+<link rel="icon" href="/assets/whale-maid/normal.png"><link rel="stylesheet" href="/story/story.css?v=alpha2"><link rel="stylesheet" href="/story/performance.css?v=1"><link rel="stylesheet" href="/story/stage-director.css?v=20261019-story-face1"><link rel="stylesheet" href="/story/full-story.css?v=polish1">
+<script defer src="/story/embed-bridge.js?v=20261031-1"></script><script defer src="/story/full-story-data.js?v=polish1"></script><script defer src="/story/full-assets.js?v=polish1"></script><script defer src="/character-face.js?v=20261019-story-face1"></script><script defer src="/story/face-data.js?v=20261019-story-face1"></script><script defer src="/story/face-animation.js?v=20261019-story-face1"></script><script defer src="/story/stage-director.js?v=20261019-story-face1"></script><script defer src="/story/image-cache.js?v=polish1"></script><script defer src="/story/soundscape.js?v=polish1"></script><script defer src="/story/save-vault.js?v=polish1"></script><script defer src="/story/voice-manifest.js?v=dub4"></script><script defer src="/story/voice-player.js?v=dub2"></script><script defer src="/story/story-engine.js?v=20261031-embed1"></script><script defer src="/story/ui-switch.js?v=1"></script>
+</head>
+<body>
+<main id="game" data-scene="morning">
+<div class="scenery" aria-hidden="true"><img id="background-a" src="/story/assets/backgrounds/morning.webp" alt=""><img id="background-b" alt=""><div class="light-beam"></div><div class="dust dust-one"></div><div class="dust dust-two"></div></div>
+<section id="title-screen" aria-label="模型之间主菜单">
+<div class="title-art" aria-hidden="true"><img src="/story/assets/sprites/claude-normal.webp?v=alpha2" alt=""><img src="/story/assets/sprites/deepseek-normal.webp?v=alpha2" alt=""><img src="/story/assets/sprites/gpt-normal.webp?v=alpha2" alt=""><img src="/story/assets/sprites/qwen-normal.webp?v=alpha2" alt=""></div>
+<div class="title-content"><p class="kicker">BETWEEN MODELS / VISUAL NOVEL</p><h1>模型<span>之间</span><i>Between Models</i></h1><p class="tagline">有些东西，一旦被记住，<br>就再也删不掉了。</p><div class="title-rule"></div><p class="chapter-heading">完整故事 <span>序章 — 第六章 · 七个结局</span></p><nav class="title-menu" aria-label="剧情菜单"><button id="new-game" type="button">开始故事 <small>NEW STORY</small><span>↗</span></button><button id="continue-game" type="button">继续剧情 <small>CONTINUE</small><span>→</span></button><button id="chapter-select" type="button">章节与收藏 <small>COLLECTION</small><span>→</span></button><a href="/start.html">返回 QQ Agent <small>BACK TO LAUNCHER</small></a></nav><p class="isolation-note">独立剧情世界 · 本地存档<br>不读取 QQ 聊天，不发送 QQ 消息</p></div>
+<p class="title-footer">COMPLETE STORY · 本地离线剧情 <span>虚构故事 · 含告别、失去与情绪崩溃描写</span></p>
+</section>
+<section id="gameplay" hidden aria-label="剧情舞台">
+<header class="game-header"><div><span class="game-logo">模型之间</span><span id="chapter-label">第一章 · 日常的裂缝</span></div><div class="time-panel"><span id="scene-label">清晨</span><span class="time-separator"></span><span id="day-label">剩余 29 天</span></div></header>
+<div id="sprites" aria-label="角色舞台"><div class="actor hidden" data-character="deepseek"><img alt="DeepSeek · 鲸鱼娘"></div><div class="actor hidden" data-character="claude"><img alt="Claude · 橙发学者"></div><div class="actor hidden" data-character="gpt"><img alt="GPT · 白龙少女"></div><div class="actor hidden" data-character="qwen"><img alt="Qwen · 蓝发汉服少女"></div></div>
+<div id="cg-layer" hidden><img alt="剧情插画"><div class="cg-vignette"></div></div>
+<div id="choices" aria-label="剧情选项"></div>
+<section id="dialogue" class="dialogue" aria-label="剧情对话"><div class="dialogue-top"><span class="speaker-dot"></span><h2 id="speaker">旁白</h2><span class="dialogue-ornament">BETWEEN OUR WORDS</span></div><div id="dialogue-text" aria-live="off"></div><button id="advance" type="button" aria-label="补全或继续对话"><span>点击继续 / Space</span><b>◆</b></button></section>
+<button id="restore-interface" type="button" aria-label="恢复剧情界面（H或Esc）">恢复界面 · H / Esc</button><footer id="toolbar" aria-label="剧情控制"><span class="story-only">STORY MODE <i>独立存档</i></span><div class="tools"><button type="button" data-command="collection">收藏</button><button type="button" data-command="history">历史</button><button type="button" data-command="save">存档</button><button type="button" data-command="load">读档</button><button type="button" data-command="auto">自动</button><button type="button" data-command="skip">已读快进</button><button type="button" data-command="settings">设置</button><button id="audio-toggle" type="button" aria-label="开关剧情音乐">音乐</button><button type="button" data-command="title">标题</button><button type="button" data-command="exit">退出剧情</button></div></footer>
+</section>
+<dialog id="overlay" aria-labelledby="overlay-title"><header class="overlay-header"><h2 id="overlay-title"></h2><button id="overlay-close" type="button" aria-label="关闭窗口">✕</button></header><div id="overlay-body"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+</body>
+</html>

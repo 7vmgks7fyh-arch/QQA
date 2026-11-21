@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0818">
+  <title>AI协议 · 射击生存</title>
+  <link rel="stylesheet" href="style.css?v=20261031-px3">
+  <link rel="stylesheet" href="forge.css?v=20261031-px3">
+  <link rel="stylesheet" href="polish.css?v=20261031-px3">
+  <link rel="stylesheet" href="arcade.css?v=20261031-px3">
+</head>
+<body>
+  <main id="game" aria-label="AI协议：俯视角射击幸存者游戏">
+    <canvas id="scene" tabindex="0" aria-label="战斗场景，WASD 移动，鼠标瞄准，空格翻滚"></canvas>
+    <header class="topbar">
+      <a class="brand" href="#" id="brand" aria-label="返回标题"><span class="brand-icon">AI</span><div>AI协议<small>AI PROTOCOL / FIELD TEST</small></div></a>
+      <div class="sector"><i></i><span>第 07 区 · 失落的中继站</span></div>
+      <div class="header-tools"><span id="perf" class="perf-badge">-- FPS</span><button id="effects" aria-pressed="false" title="切换高光效或精简光效">光效 高</button><button id="sound" aria-pressed="false" title="声音开关">声音 关</button><button id="fullscreen" title="全屏">⛶</button><button id="pause" aria-label="暂停游戏" title="暂停 / Esc">Ⅱ</button></div>
+    </header>
+    <section id="hud" class="hud" hidden aria-label="战斗状态">
+      <div class="vitals">
+        <div class="pilot-row"><canvas id="hud-avatar" width="24" height="20" aria-hidden="true"></canvas><b id="pilot-name">小鲸鱼</b></div>
+        <div class="hp-row"><span class="px-heart" aria-hidden="true"></span><div class="health-track"><i id="health-bar"></i></div><strong id="health-text">100/100</strong></div>
+        <div class="soul-row" title="命中积能 / 长按 R 站定回血"><span class="px-gem" aria-hidden="true"></span><div class="soul-track"><i id="soul-bar"></i></div><span id="soul-value">45 / 100</span></div>
+        <div class="xp-row"><span id="level">LV 01</span><div class="xp-track"><i id="xp-bar"></i></div><span id="xp-text">0/8</span></div>
+      </div>
+      <div class="run-stats"><div class="wave-box"><small>WAVE <b id="wave">1</b>/4</small><b id="timer">05:00</b><span id="wave-countdown" class="wave-counter"></span></div><div class="kills-box"><small>击破</small><b id="kills">000</b></div></div>
+    </section>
+    <section id="boss-hud" class="boss-hud" hidden><div><span>棋核守卫</span><b>QUEEN · 棋核白后</b><small id="boss-phase">PHASE 01</small></div><div class="boss-track"><i id="boss-bar"></i></div></section>
+    <section id="title-screen" class="screen title-screen">
+      <div class="title-content"><div class="edition"><i></i> 4 PILOTS · PIXEL COMBAT · 0.5</div><div class="kicker">选一位伙伴，带上她的武器，杀出重围。</div><h1 class="logo"><span class="logo-cn">AI<span>协议</span></span><em>AI PROTOCOL</em></h1><p class="intro">泡泡、灵符、龙息、花刃，各有一招压箱底的技能。<br>清完一波，重新配装。下一波，换一种打法。</p>
+        <div class="loadout-label">选择出战角色 <span>数字键 1–4 快速切换 · Enter 出发</span></div>
+        <div id="loadouts" class="loadouts roster"></div>
+        <button id="start" class="primary">进入试炼 <span>↗</span></button><div class="start-note"><span>四波试炼 · 三槽自由构筑</span><span>电脑键鼠 · 离线可玩</span></div>
+      </div><aside class="weapon-showcase"><div class="showcase-head"><span>PILOT / 角色档案</span><span class="live-label">● ONLINE</span></div><div id="title-weapon-art" class="showcase-art" role="img" aria-label="当前角色与武器"></div><div class="showcase-info"><small id="title-char-title">深海女仆</small><h2 id="title-weapon-name">小鲸鱼</h2><p id="title-weapon-copy"></p><div class="skill-box"><b id="title-skill-name">Q · 鲸落</b><span id="title-skill-desc"></span></div><div id="title-weapon-stats" class="weapon-stats"></div><div id="title-weapon-tags" class="showcase-tags"></div></div></aside>
+      <footer class="title-footer"><span>WASD 移动　/　左键射击　/　空格翻滚　/　Q 角色技能　/　长按 R 回血　/　Tab 构筑</span><span>原创可玩模板 · DESKTOP ONLY</span></footer>
+    </section>
+    <div id="combat-ui" hidden>
+      <div class="mission"><i></i><div><small>当前目标</small><b id="objective">清除敌群，进入波间补给</b></div></div>
+      <div class="kill-combo" id="combo" hidden><b id="combo-count">0</b><div class="combo-side"><span id="combo-rank">连击</span><small id="combo-bonus">BEST 0</small></div><i class="combo-time"><em id="combo-timer"></em></i></div>
+      <div class="bottom-hud"><div class="weapon-card"><div class="weapon-symbol" id="weapon-symbol"></div><div class="weapon-info"><small>当前武器</small><b id="weapon-name">鲸潮泡泡枪</b><span id="weapon-detail">左键射击 · F 自动射击</span><div id="build-chips" class="build-chips"></div></div><div class="weapon-actions"><button id="auto" aria-pressed="false">自动射击 关</button><button id="forge-toggle" class="build-toggle">Tab 构筑</button></div></div>
+      <div class="abilities"><button id="dash" class="gauge" title="空格 / 无敌翻滚"><span class="dial"><em id="dash-time"></em></span><b>翻滚</b><kbd>SPACE</kbd></button><button id="skill" class="gauge" title="Q / 角色技能"><span class="dial"><em id="skill-time"></em></span><b id="skill-name">鲸落</b><kbd>Q</kbd></button><button id="focus" class="soul-ability" title="长按 R，站定消耗 30 灵能恢复 22 生命"><kbd>HOLD R</kbd><b>聚能修复</b><small id="focus-status">30 灵能 / 22 生命</small><i id="focus-progress"></i></button></div></div>
+      <div class="control-note">WASD 移动　 ·　 左键 射击　 ·　 空格 翻滚　 ·　 Q 技能　 ·　 长按 R 回血　 ·　 Tab 构筑　 ·　 ESC 暂停</div>
+    </div>
+    <div id="cutin" aria-hidden="true"><div class="cutin-band"><i></i><canvas id="cutin-art" width="32" height="36"></canvas><div class="cutin-text"><small id="cutin-en">SKILL</small><b id="cutin-skill"></b><span id="cutin-name"></span></div></div></div>
+    <div id="announcement" role="status" aria-live="polite"></div><div id="toast" role="status" aria-live="polite"></div>
+    <section id="pause-screen" class="screen modal-screen" hidden><div class="dialog pause-dialog"><small>CONNECTION SUSPENDED</small><h2>协议已暂停</h2><p>给伙伴一点喘息的时间。</p><button id="resume" class="primary">继续试炼 <span>↗</span></button><button id="restart" class="secondary">重新开始</button><button id="back" class="text-button">返回标题</button></div></section>
+    <section id="upgrade-screen" class="screen modal-screen" hidden><div class="upgrade-dialog"><div class="upgrade-heading"><small>WAVE CLEAR / <span id="upgrade-level">补给</span></small><h2>喘口气，换个打法。</h2><p>清波补给三选一 · 选择后进入下一波</p></div><div id="upgrades" class="upgrade-cards"></div><button id="supply-build" class="supply-build">Tab / 打开武器构筑，再选择补给 ↗</button></div></section>
+    <section id="bench-screen" class="screen modal-screen" hidden><div class="forge-window"><header><div><small>WEAPON WORKBENCH</small><h2>把火力，拼成你的答案。</h2></div><button id="bench-close" aria-label="关闭武器构筑">Esc / 返回战斗 ×</button></header><div class="forge-layout"><section class="forge-equipped"><small>当前武器 / 本局可自由试装</small><h3 id="bench-weapon">鲸潮泡泡枪</h3><div class="forge-weapon-art" id="bench-glyph"></div><div class="socket-label">三枚模块 · 点击槽位，再点击背包中的模块</div><div id="module-slots" class="module-slots"></div><button id="module-remove" class="module-remove">卸下选中槽位的模块</button><div class="build-result"><small>组合后的实际效果</small><b id="build-name"></b><p id="build-description"></p></div></section><section class="forge-backpack"><div class="backpack-heading"><small>模块背包 / 8 种行为模块</small><span>点击装入 · 支持拖入槽位</span></div><div id="module-inventory" class="module-inventory"></div><div class="forge-footnote">模块改变弹体行为，三槽同时生效。背包在此模板中全部开放，便于直接试验组合。</div></section></div></div></section>
+    <section id="result-screen" class="screen modal-screen" hidden><div class="dialog result-dialog"><small id="result-label">EXPERIMENT COMPLETE</small><h2 id="result-title">协议仍在运行。</h2><p id="result-copy">你穿过了黑暗，重启了这座中继站。</p><div class="result-stats"><div><small>存活</small><b id="result-time"></b></div><div><small>消灭</small><b id="result-kills"></b></div><div><small>等级</small><b id="result-level"></b></div><div><small>最高连击</small><b id="result-combo"></b></div></div><button id="play-again" class="primary">再来一次 <span>↗</span></button><button id="result-back" class="text-button">返回标题 / 更换角色</button></div></section>
+    <div id="error" hidden role="alert">场景初始化失败，请使用支持 Canvas 的现代浏览器。</div>
+  </main>
+  <script src="pixel.js?v=20261031-px3"></script>
+  <script src="chibi.js?v=20261031-px3"></script>
+  <script src="effects.js?v=20261031-px3"></script>
+  <script src="forge.js?v=20261031-px3"></script>
+  <script src="game.js?v=20261031-px3"></script>
+</body>
+</html>

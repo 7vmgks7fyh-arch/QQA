@@ -1,0 +1,73 @@
+/* Keep every selector inside the existing game page. */
+#squad-game.sc-on > .sg-wrap, #squad-game.sc-on > .sg-status { display: none; }
+#squad-game .sc-hero { margin-top: 16px; background: radial-gradient(ellipse at 80% 10%, #7f6cff40, transparent 65%), linear-gradient(115deg, #1a1430, #211a3b 55%, #2c2058); border-color: #3b3070; min-height: 246px; }
+#squad-game .sc-hero::before { background: radial-gradient(ellipse at 25% 100%, #3df0ff14, transparent 60%); }
+#squad-game .sc-hero .sg3-hero-text small { color: #3df0ff; }
+#layout#layout#layout#layout #squad-game .sc-hero .sg3-hero-text h2 { color: #fff !important; text-shadow: 3px 3px 0 #3df0ff, 6px 6px 0 #6b5cff, 8px 9px 0 #120e22; letter-spacing: 4px; }
+#squad-game .sc-hero .sg3-hero-text p { color: #cfc6e6; }
+#layout#layout#layout#layout #squad-game .sc-hero .sg3-go { background: #ffd257 !important; color: #120e22 !important; border-radius: 0 !important; box-shadow: 0 0 0 3px #120e22, inset 0 -5px 0 #c98a1a, 5px 5px 0 2px #120e2288 !important; font-weight: 900 !important; }
+#squad-game .sc-hero .sg3-go span { padding-left: 25px; }
+#squad-game .sc-hero-art { position: relative; width: 46%; max-width: 445px; min-width: 250px; align-self: stretch; border-radius: 0; overflow: hidden; border: 0; box-shadow: 0 0 0 3px #120e22, 0 0 0 5px #3b3070, 8px 8px 0 4px #120e2288; transform: perspective(800px) rotateY(-7deg) rotateZ(-2deg); }
+#squad-game .sc-hero-art img { width: 100%; height: 100%; position: absolute; object-fit: cover; object-position: 50% 43%; opacity: 1; image-rendering: pixelated; }
+#squad-game .sc-hero-art > span { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 16px 13px; color: #ffd257; background: linear-gradient(transparent, #120e22ee); font: 900 12px Consolas, monospace; letter-spacing: .16em; text-shadow: 2px 2px 0 #120e22; }
+#squad-game .sc-hero-art i { display: block; font: normal 9px var(--font-ui, 'Microsoft YaHei'); letter-spacing: .04em; color: #a5c5d6; margin-top: 5px; }
+/* Square corners on purpose: a rounded clip over a live iframe costs a mask pass every frame in software rendering. */
+#squad-game .sc-layer { position: relative; isolation: isolate; overflow: hidden; border: 0; border-radius: 0; background: #0b0818; box-shadow: 0 0 0 3px #120e22, 0 0 0 5px #3b3070, 8px 8px 0 4px #120e2240; }
+#squad-game .sc-bar { display: flex; align-items: center; gap: 18px; min-height: 52px; padding: 8px 14px; border-bottom: 3px solid #3b3070; background: #1a1430; color: #f1ecff; }
+#layout#layout#layout#layout #squad-game .sc-back { padding: 7px 12px !important; border-radius: 0 !important; border: 0 !important; color: #120e22 !important; background: #ffd257 !important; box-shadow: 0 0 0 2px #120e22, inset 0 -3px 0 #c98a1a !important; font: 800 12px var(--font-ui, 'Microsoft YaHei') !important; cursor: pointer; }
+#squad-game .sc-bar > div { display: flex; align-items: baseline; gap: 10px; }
+#squad-game .sc-bar b { font-size: 15px; font-weight: 900; color: #fff; text-shadow: 2px 2px 0 #ff5e8a; letter-spacing: 2px; }
+#squad-game .sc-bar small { font: 700 10px Consolas, monospace; color: #3df0ff; letter-spacing: 1px; }
+#squad-game .sc-bar > span { margin-left: auto; font-size: 10px; color: #9d93c9; }
+#squad-game .sc-viewport { position: relative; height: max(520px, calc(100dvh - 230px)); }
+#squad-game .sc-viewport iframe { display: block; width: 100%; height: 100%; border: 0; color-scheme: dark; }
+#squad-game .sc-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; background: #091119; color: #b1dbe7; font-size: 14px; pointer-events: none; }
+#layout #squad-game .sc-layer > :is(.sc-bar,.sc-viewport) { transition:opacity .25s ease; }
+#layout #squad-game .sc-layer.sc-is-entering > :is(.sc-bar,.sc-viewport) { opacity:.2; }
+#layout #squad-game .sc-entry { position:absolute; inset:0; z-index:10; display:grid; place-items:center; overflow:hidden; outline:0; background:#060d19; color:#c9f9ff; animation:sc-entry-reveal 2.6s ease both; }
+#layout #squad-game .sc-entry::after { content:''; position:absolute; inset:0; z-index:3; pointer-events:none; background:radial-gradient(ellipse at 50% 46%,transparent 10%,#030712b3 85%),repeating-linear-gradient(0deg,#7ceaff04 0px,#7ceaff04 1px,transparent 1px,transparent 4px); }
+#layout #squad-game .sc-entry-grid { position:absolute; inset:-40% -25% -20%; background-image:linear-gradient(#4fc9ff16 1px,transparent 1px),linear-gradient(90deg,#4fc9ff16 1px,transparent 1px); background-size:52px 52px; transform-origin:50% 65%; animation:sc-entry-grid 2.6s cubic-bezier(.2,.7,.2,1) both; }
+#layout #squad-game .sc-entry-shutter { position:absolute; left:0; right:0; z-index:2; height:50.5%; background:linear-gradient(135deg,#09111e,#11102a 65%,#07121c); box-shadow:0 0 45px #03050cf0; }
+#layout #squad-game .sc-entry-shutter-top { top:0; border-bottom:1px solid #68eaff80; animation:sc-entry-shutter-top 2.6s cubic-bezier(.5,0,.18,1) both; }
+#layout #squad-game .sc-entry-shutter-bottom { bottom:0; border-top:1px solid #a88aff77; animation:sc-entry-shutter-bottom 2.6s cubic-bezier(.5,0,.18,1) both; }
+#layout #squad-game .sc-entry-core { position:absolute; z-index:2; left:50%; top:46%; width:clamp(270px,31vw,410px); aspect-ratio:1; transform:translate(-50%,-50%); background:radial-gradient(circle,#3be6ff14,transparent 64%); }
+#layout #squad-game .sc-entry-core i { position:absolute; inset:0; border:1px dashed #56dfff55; border-radius:50%; animation:sc-entry-orbit 2.6s cubic-bezier(.2,.65,.2,1) both; }
+#layout #squad-game .sc-entry-core i:nth-child(2) { inset:17px; border:2px solid #57e5ff22; border-top-color:#87f1ffbb; border-right-color:#87f1ff88; animation-direction:reverse; }
+#layout #squad-game .sc-entry-core i:nth-child(3) { inset:37px; border:1px solid #a689ff33; border-bottom:3px solid #bda1ff99; transform:rotate(35deg); }
+#layout #squad-game .sc-entry-core b { position:absolute; inset:64px; border:1px solid #62ddff18; transform:rotate(45deg); background:radial-gradient(ellipse,#49c8ff12,transparent 70%); }
+#layout #squad-game .sc-entry-scan { position:absolute; z-index:4; top:0; bottom:0; left:-45%; width:40%; pointer-events:none; background:linear-gradient(90deg,transparent,#7ef0ff0c 46%,#9cf7ff44 50%,transparent 54%); mix-blend-mode:screen; animation:sc-entry-scan 2.6s ease both; }
+#layout #squad-game .sc-entry-corner { position:absolute; z-index:4; width:32px; height:32px; opacity:.7; }
+#layout #squad-game .sc-entry-corner-tl { top:24px; left:25px; border-top:2px solid #68dfff; border-left:2px solid #68dfff; }
+#layout #squad-game .sc-entry-corner-br { bottom:82px; right:25px; border-bottom:2px solid #aa8aff; border-right:2px solid #aa8aff; }
+#layout #squad-game .sc-entry-copy { position:relative; z-index:4; display:flex; flex-direction:column; align-items:center; padding:34px 22px 82px; text-align:center; animation:sc-entry-copy 2.6s cubic-bezier(.2,.7,.2,1) both; }
+#layout #squad-game .sc-entry-kicker { margin:0 0 22px; color:#729bab; font:10px/1.5 Consolas,monospace; letter-spacing:.25em; }
+#layout #squad-game h2.sc-entry-title { display:flex; align-items:baseline; justify-content:center; gap:.13em; margin:0; color:#f0fcff !important; font:900 clamp(78px,8vw,112px)/1 'Arial Black',Impact,Consolas,sans-serif; font-family:'Arial Black',Impact,Consolas,sans-serif !important; transform:skewX(-8deg); filter:drop-shadow(0 0 20px #42d9ff26); }
+#layout #squad-game .sc-entry-ai { display:inline-block; font:inherit; letter-spacing:-.07em; color:#f2feff; text-shadow:2px 2px 0 #3ddcff99,5px 4px 0 #8b5fff55; animation:sc-entry-text .8s cubic-bezier(.2,.8,.2,1) .2s both; }
+#layout #squad-game .sc-entry-cn { display:inline-block; color:#e7faff; font:900 .68em/1 'Microsoft YaHei','Noto Sans SC',sans-serif !important; letter-spacing:.05em; text-shadow:2px 2px 0 #45cbe577,4px 4px 0 #9565ff44; animation:sc-entry-text .8s cubic-bezier(.2,.8,.2,1) .36s both; }
+#layout #squad-game .sc-entry-en { margin:13px 0 0; color:#5ee5ff; font:700 12px/1.6 Consolas,monospace; letter-spacing:.62em; text-indent:.62em; }
+#layout #squad-game .sc-entry-rail { width:240px; height:2px; margin:25px 0 20px; overflow:hidden; background:#76caff20; }
+#layout #squad-game .sc-entry-rail i { display:block; width:100%; height:100%; background:linear-gradient(90deg,#8466ef,#55d9ff,#d6ffff); transform-origin:left; animation:sc-entry-rail 2.25s cubic-bezier(.18,.7,.25,1) both; }
+#layout #squad-game .sc-entry-line { margin:0; color:#accbd5; font:13px/1.8 'Microsoft YaHei',sans-serif; letter-spacing:.2em; text-indent:.2em; }
+#layout #squad-game .sc-entry-tags { display:flex; justify-content:center; gap:16px; margin-top:25px; color:#7a91a6; font:10px/1.5 Consolas,'Microsoft YaHei',monospace; letter-spacing:.03em; }
+#layout #squad-game .sc-entry-tags > span { padding:4px 7px; border:1px solid #6792bc30; background:#070c1999; }
+#layout #squad-game .sc-entry-footer { position:absolute; left:26px; right:26px; bottom:25px; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:14px; animation:sc-entry-text .5s ease .25s both; }
+#layout #squad-game .sc-entry-footer > p { margin:0; color:#7bafbf; font:11px/1.6 'Microsoft YaHei',sans-serif; letter-spacing:.08em; }
+#layout #squad-game .sc-entry-footer > p::before { content:''; display:inline-block; width:4px; height:4px; margin-right:8px; background:#68e8ff; box-shadow:0 0 8px #68e8ff66; vertical-align:middle; }
+#layout #squad-game .sc-entry-footer > div { display:flex; gap:12px; }
+#layout #squad-game .sc-entry-footer button { min-height:35px; padding:7px 12px; border:1px solid #599bd04d; border-radius:2px; background:#0c192699; color:#b9e7f1; font:12px/1.4 'Microsoft YaHei',sans-serif; cursor:pointer; transition:background .15s,border-color .15s; }
+#layout #squad-game .sc-entry-footer button:hover { background:#2b8fa126; border-color:#6ee8ff99; color:#e7fcff; }
+#layout #squad-game .sc-entry-footer button:focus-visible { outline:2px solid #67e4ff; outline-offset:3px; }
+#layout #squad-game .sc-entry-footer kbd { margin-left:8px; padding:1px 4px; border:1px solid #6391aa55; color:#7d9cab; font:10px Consolas,monospace; }
+@keyframes sc-entry-reveal { 0%,84% { opacity:1; } 100% { opacity:0; } }
+@keyframes sc-entry-grid { from { opacity:0; transform:perspective(550px) rotateX(55deg) scale(1.4) translateY(30px); } to { opacity:.8; transform:perspective(550px) rotateX(55deg) scale(1.15) translateY(0); } }
+@keyframes sc-entry-shutter-top { 0%,8% { transform:translateY(0); } 74%,100% { transform:translateY(-103%); } }
+@keyframes sc-entry-shutter-bottom { 0%,8% { transform:translateY(0); } 74%,100% { transform:translateY(103%); } }
+@keyframes sc-entry-orbit { from { opacity:0; transform:rotate(-80deg) scale(.8); } 30% { opacity:1; } to { opacity:.5; transform:rotate(160deg) scale(1.06); } }
+@keyframes sc-entry-scan { 0%,10% { opacity:0; transform:translateX(0); } 35%,65% { opacity:1; } 100% { opacity:0; transform:translateX(390%); } }
+@keyframes sc-entry-copy { 0%,7% { opacity:0; transform:translateY(12px) scale(.96); } 24%,76% { opacity:1; transform:translateY(0) scale(1); } 100% { opacity:0; transform:translateY(-6px) scale(1.035); } }
+@keyframes sc-entry-text { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes sc-entry-rail { from { transform:scaleX(0); } 55% { transform:scaleX(.64); } to { transform:scaleX(1); } }
+@media(max-width:700px) { #layout #squad-game .sc-entry-footer { left:18px; right:18px; bottom:18px; flex-wrap:wrap; justify-content:center; } #layout #squad-game .sc-entry-footer > p { flex-basis:100%; text-align:center; } #layout #squad-game .sc-entry-copy { padding-bottom:100px; } #layout #squad-game .sc-entry-kicker { font-size:8px; letter-spacing:.16em; } #layout #squad-game .sc-entry-tags { gap:8px; font-size:9px; } }
+@media(prefers-reduced-motion:reduce) { #layout #squad-game .sc-layer > :is(.sc-bar,.sc-viewport) { transition:none; } #layout #squad-game .sc-entry, #layout #squad-game .sc-entry * { animation:none !important; } }
+@media(max-width:1100px) { #squad-game .sc-bar > span { display: none; } #squad-game .sc-hero { gap: 15px; padding: 30px; } #squad-game .sc-hero-art { min-width: 200px; } }
+@media(prefers-reduced-motion:reduce) { #squad-game .sc-hero { animation: none; } }

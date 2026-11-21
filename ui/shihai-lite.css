@@ -1,0 +1,48 @@
+/* 识海 · 提速层（2026-11-03）。放在所有识海样式之后；删掉 shihai.html 里引用它的那一行即回到原样。
+   背景：应用关了硬件加速（electron/main.js），全靠 CPU 合成。下面这些都是「每一帧都要重画一大片」的东西：
+   · 毛玻璃（backdrop-filter）：背后的星空一动就要整块重新模糊
+   · 221 颗记忆星各自的闪烁动画：SVG 里任何一个元素在动，整张星图都要重画
+   · 连线上一直流动的虚线、层级线扫光、星云漂移、进度条流光、logo 渐变
+   保留：选中 / 悬停的星的光晕和涟漪、被点亮的联想线流动、心流连播的轨迹——这些只在有交互时才动。 */
+
+/* 毛玻璃 → 实色半透明（看起来几乎一样） */
+#memory-nebula .mn-top,
+#memory-nebula .mn-panel,
+#memory-nebula .mn-recall,
+#memory-nebula .mn-feed-btn,
+#memory-nebula .mn-bottom{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+#memory-nebula .mn-panel{ background:rgba(12,16,26,.97) !important; }
+/* 右侧面板别处有用 id 写的毛玻璃规则，这里用 id 压过去 */
+#memory-nebula #mn-panel{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+#memory-nebula .mn-recall{ background:rgba(12,16,26,.86) !important; }
+#memory-nebula .mn-bottom{ background:linear-gradient(0deg, rgba(8,11,17,.97) 0%, rgba(8,11,17,.7) 80%, transparent 100%) !important; }
+
+/* 记忆星：光晕改成静止（原来 221 个各自闪烁）；选中 / 悬停 / 告警的星照旧会动 */
+#memory-nebula .mn-node .fx-glow{ animation:none !important; opacity:.78; }
+#memory-nebula .mn-node.is-sel .fx-glow,
+#memory-nebula .mn-node:hover .fx-glow{ opacity:1; }
+#memory-nebula .mn-node.is-urgent .fx-glow{ animation:fx-breathe 3.2s ease-in-out infinite !important; }
+
+/* 连线：平时静止，只有被点亮的（is-hot）和心流轨迹在流动 */
+#memory-nebula #mn-edges line[stroke-dasharray]{ animation:none !important; }
+
+/* 常驻的装饰循环动画全部停掉 */
+#memory-nebula .mn-nebula,
+#memory-nebula .mn-layer-line,
+#memory-nebula .mn-logo,
+#memory-nebula .mn-glow,
+#memory-nebula .mn-fill::after,
+#memory-nebula .mn-meter-fill::after,
+#memory-nebula .rdot{ animation:none !important; }
+#memory-nebula .mn-nebula{ filter:none !important; }
+#memory-nebula .mn-fill::after,
+#memory-nebula .mn-meter-fill::after{ display:none; }
+#memory-nebula .mn-glow{ filter:none !important; opacity:.35; }
+
+/* 旧的 DOM 星点 / 粒子 / 光球（shihai-performance.js 不再加载，这里兜底藏掉） */
+#memory-nebula .mn-star,
+#memory-nebula .flow-particle,
+#memory-nebula .glow-orb{ display:none !important; }
+
+/* 演示页签：默认藏起来，?dev=1 时由 shihai-lite.js 去掉 hidden */
+#memory-nebula .mn-dev-tab[hidden]{ display:none !important; }

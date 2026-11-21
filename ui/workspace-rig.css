@@ -1,0 +1,29 @@
+/* Main lobby continuous skeletal surface; retains the original image as a loading/error fallback. */
+.workspace-touch-indicator{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:7px 13px;border:1px solid #bce8dd66;border-radius:18px;background:#153b40ee;color:#effffb;font:12px/1.5 'Microsoft YaHei',sans-serif;pointer-events:none;box-shadow:0 3px 16px #0003}
+.workspace-touch-indicator[hidden]{display:none!important}
+body.workspace-panel-open .workspace-touch-indicator{display:none!important}
+#workspace-live-character .rig-bones[hidden]{display:none!important}
+#workspace-action-panel [data-bone-angle]{width:150px;max-width:70%}
+#workspace-action-panel{box-sizing:border-box;max-width:min(280px,calc(100vw - 32px));overflow-wrap:anywhere}
+#workspace-action-panel select{box-sizing:border-box;max-width:100%}
+@media(max-width:850px){#workspace-action-panel{width:min(280px,calc(100vw - 32px));}#workspace-action-panel label{white-space:normal}#workspace-action-panel select{max-width:160px}}
+#workspace-action-panel{position:relative;z-index:3;max-width:280px;margin-top:12px;padding:8px 10px;border:1px solid #b7dfeb40;border-radius:10px;background:#153347e8;color:#e1eff7;font-size:11px}
+#workspace-action-panel{pointer-events:auto}
+#workspace-action-panel[open]{position:fixed;left:36px;bottom:14px;width:280px;max-height:65vh;overflow-y:auto;overscroll-behavior:contain;z-index:10}
+@media(max-width:850px){#workspace-action-panel[open]{left:16px;bottom:190px;max-height:calc(100svh - 370px)}}
+#workspace-action-panel summary{cursor:pointer}#workspace-action-panel label{display:block;margin:8px 0}#workspace-action-panel select{max-width:190px;background:#163648;color:#fff;border:1px solid #7bb3c3;border-radius:5px;padding:4px}#workspace-action-panel button{font-size:10px;padding:5px;margin-right:4px}#workspace-action-panel small{display:block;margin-top:7px;color:#b4cbd4}
+body.workspace-lobby{max-width:100%;overflow-x:clip}
+@media(max-width:850px){body.workspace-lobby #companion-bubble{max-width:calc(100vw - 24px);box-sizing:border-box}body.workspace-lobby #companion-bubble p{overflow-wrap:anywhere}}
+body.workspace-lobby #workspace-character{animation:none!important}
+/* The lobby's transparent full-page section must not swallow character clicks. */
+body.workspace-lobby #layout > #view-lobby{pointer-events:none}
+#workspace-live-character{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#workspace-live-character .actor{position:absolute;inset:0;contain:layout paint}
+#workspace-live-character .world{position:absolute;left:50%;top:50%;width:1024px;height:1536px;transform-origin:0 0}
+#workspace-live-character .part,#workspace-live-character .face{position:absolute;transform-origin:0 0;will-change:transform}
+#workspace-live-character .part img{display:block;width:100%;height:100%;object-fit:fill;transition:none;transform:none}
+#workspace-live-character .face canvas{display:block}
+#workspace-live-character .rig-surface{position:absolute;left:0;top:0;display:block;width:1024px;height:1536px;pointer-events:none}
+#workspace-character:not(.has-live-rig) #workspace-live-character{visibility:hidden}
+#workspace-character.has-live-rig>#workspace-character-image{visibility:hidden}
+body.workspace-panel-open #workspace-live-character .part,body.wl-page-hidden #workspace-live-character .part{will-change:auto}

@@ -1,0 +1,74 @@
+/* 「朋友圈」页签（2026-10-31）。与角色页同理：面板态浅色主题对 #layout 内控件有 !important，
+   用 #view-moments #moments-page 双 id 前缀只作用于本页。 */
+#view-moments{background:#081421!important}
+#view-moments #moments-page{--m-bg:#081421;--m-panel:#0d1c2d;--m-line:#94bee624;--m-edge:#ffffff1f;--m-ink:#e8f1fa;--m-mute:#8ea6bf;--m-dim:#62798f;--m-acc:#6cc6ff;--m-name:#9fd2ff;--m-head:'Noto Sans SC','Microsoft YaHei',sans-serif;--m-num:Bahnschrift,'Segoe UI','Microsoft YaHei',sans-serif;
+  flex:1;min-width:0;min-height:0;overflow:auto;color:var(--m-ink);background:var(--m-bg);font-family:var(--font-ui);scrollbar-width:thin}
+#view-moments #moments-page .mo-col{max-width:720px;margin:0 auto;padding:0 18px 40px}
+#view-moments #moments-page .mo-cover{position:relative;height:230px;margin:0 -18px;overflow:hidden;border-radius:0 0 18px 18px}
+#view-moments #moments-page .mo-cover-bg{position:absolute;inset:0;background:url('/assets/whale-maid/aquarium.png') center 40%/cover;filter:brightness(.7) saturate(.95)}
+#view-moments #moments-page .mo-cover:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#08142133,#081421 98%)}
+#view-moments #moments-page .mo-cover-text{position:absolute;left:28px;top:34px;z-index:1}
+#view-moments #moments-page .mo-cover-text small{font:500 11px var(--m-num);letter-spacing:.24em;color:var(--m-acc)}
+#view-moments #moments-page .mo-cover-text h1{margin:4px 0;font:700 30px/1.2 var(--m-head);color:#fff;text-shadow:0 2px 14px #00000080}
+#view-moments #moments-page .mo-cover-text p{margin:0;font-size:12.5px;color:#c8d9ea}
+#view-moments #moments-page .mo-cover-me{position:absolute;right:26px;bottom:14px;z-index:1;display:flex;align-items:flex-end;gap:12px}
+#view-moments #moments-page .mo-cover-me b{font:700 16px var(--m-head);color:#fff;margin-bottom:10px;text-shadow:0 1px 8px #000}
+#view-moments #moments-page .mo-ava{display:inline-block;width:44px;height:44px;border-radius:12px;flex:none;background:#1a2f47 var(--ava) 50% 7.5%/300% auto no-repeat;border:1px solid #ffffff26}
+#view-moments #moments-page .mo-ava.big{width:72px;height:72px;border-radius:16px;border:2px solid #fff}
+#view-moments #moments-page .mo-ava.sm{width:22px;height:22px;border-radius:50%}
+#view-moments #moments-page .mo-ava.user{display:inline-grid;place-items:center;background:linear-gradient(135deg,#46a6ff,#2f6fd6);color:#fff;font:600 16px var(--m-head)}
+#view-moments #moments-page .mo-tools{margin-top:14px;padding:14px;border-radius:14px;border:1px solid var(--m-line);background:var(--m-panel);display:flex;flex-direction:column;gap:12px}
+#view-moments #moments-page .mo-compose{display:flex;gap:10px;align-items:flex-end}
+#view-moments #moments-page textarea,#view-moments #moments-page input:not([type=checkbox]){box-sizing:border-box;padding:8px 11px;border-radius:9px!important;border:1px solid var(--m-edge)!important;background:#ffffff0a!important;color:var(--m-ink)!important;font:13.5px/1.6 var(--font-ui)!important;outline:none!important;box-shadow:none!important}
+#view-moments #moments-page textarea{flex:1;resize:vertical;min-height:44px}
+#view-moments #moments-page :is(textarea,input):focus{border-color:#7cd3ffa6!important;box-shadow:0 0 0 3px #6cc6ff1f!important}
+#view-moments #moments-page input[type=number]{width:64px;padding:4px 8px}
+#view-moments #moments-page input[type=checkbox]{accent-color:var(--m-acc)}
+#view-moments #moments-page .mo-btn{height:34px;padding:0 16px;border-radius:9px!important;border:1px solid var(--m-edge)!important;background:#ffffff0d!important;color:var(--m-ink)!important;font:500 13px/1 var(--font-ui)!important;cursor:pointer;box-shadow:none!important;white-space:nowrap}
+#view-moments #moments-page .mo-primary{background:linear-gradient(135deg,#46a6ff,#2f6fd6)!important;border-color:transparent!important;color:#fff!important}
+#view-moments #moments-page .mo-gen{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--m-mute)}
+#view-moments #moments-page .mo-gen-list{display:flex;gap:6px;flex-wrap:wrap}
+#view-moments #moments-page .mo-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 4px;border-radius:30px!important;border:1px solid var(--m-edge)!important;background:#ffffff0a!important;color:var(--m-ink)!important;font-size:12.5px!important;cursor:pointer}
+#view-moments #moments-page .mo-chip:hover:not(:disabled){border-color:#7cd3ff73!important}
+#view-moments #moments-page .mo-chip:disabled{opacity:.5;cursor:progress}
+#view-moments #moments-page .mo-settings summary{cursor:pointer;font-size:12.5px;color:var(--m-mute);list-style:none}
+#view-moments #moments-page .mo-settings summary::-webkit-details-marker{display:none}
+#view-moments #moments-page .mo-settings summary:before{content:'⚙ '}
+#view-moments #moments-page .mo-settings em{font-style:normal;color:var(--m-dim);margin-left:8px}
+#view-moments #moments-page .mo-set-body{display:flex;flex-direction:column;gap:10px;padding-top:10px;align-items:flex-start}
+#view-moments #moments-page .mo-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--m-ink)}
+#view-moments #moments-page .mo-row em{font-style:normal;font-size:11.5px;color:var(--m-dim)}
+#view-moments #moments-page .mo-status{min-height:18px;margin:10px 2px 0;font-size:12.5px;color:#9ff5c0}
+#view-moments #moments-page .mo-status.bad{color:#ffb3b3}
+#view-moments #moments-page .mo-feed{display:flex;flex-direction:column}
+#view-moments #moments-page .mo-empty{margin:30px 0;text-align:center;color:var(--m-dim);font-size:13px}
+#view-moments #moments-page .mo-post{display:flex;gap:12px;padding:16px 4px;border-bottom:1px solid var(--m-line)}
+#view-moments #moments-page .mo-main{flex:1;min-width:0}
+#view-moments #moments-page .mo-name{font:600 14.5px var(--m-head);color:var(--m-name)}
+#view-moments #moments-page .mo-text{margin:4px 0 8px;font-size:14.5px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--m-ink)}
+#view-moments #moments-page .mo-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--m-dim)}
+#view-moments #moments-page .mo-link{border:0!important;background:none!important;padding:0!important;color:var(--m-dim)!important;font-size:12px!important;cursor:pointer}
+#view-moments #moments-page .mo-link:hover{color:#ffb3b3!important}
+#view-moments #moments-page .mo-acts{margin-left:auto;display:flex;gap:6px}
+#view-moments #moments-page .mo-act{height:26px;padding:0 10px;border-radius:7px!important;border:0!important;background:#ffffff0d!important;color:var(--m-mute)!important;font-size:12px!important;cursor:pointer}
+#view-moments #moments-page .mo-act:hover{color:#fff!important;background:#ffffff1a!important}
+#view-moments #moments-page .mo-act.on{color:#ff8fa8!important}
+#view-moments #moments-page .mo-box{margin-top:10px;padding:8px 12px;border-radius:8px;background:#ffffff08}
+#view-moments #moments-page .mo-likes{margin:0;padding-bottom:6px;font-size:12.5px;color:var(--m-name)}
+#view-moments #moments-page .mo-likes:not(:last-child){border-bottom:1px solid var(--m-line);margin-bottom:6px}
+#view-moments #moments-page .mo-comments{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+#view-moments #moments-page .mo-comments li{font-size:13px;line-height:1.6;color:var(--m-ink);overflow-wrap:anywhere}
+#view-moments #moments-page .mo-comments li[data-reply]{cursor:pointer}
+#view-moments #moments-page .mo-comments li[data-reply]:hover{background:#ffffff08;border-radius:5px}
+#view-moments #moments-page .mo-comments b{font-weight:600;color:var(--m-name)}
+#view-moments #moments-page .mo-comments span{color:var(--m-mute)}
+#view-moments #moments-page .mo-reply{display:flex;gap:8px;margin-top:10px}
+#view-moments #moments-page .mo-reply input{flex:1;min-width:0}
+#view-moments #moments-page :is(.mo-btn,.mo-chip,.mo-act,.mo-link):focus-visible{outline:2px solid var(--m-acc)!important;outline-offset:2px}
+
+#view-moments #moments-page .mo-ava.user.has-img { background: #d97a7a var(--ava) 50% 35% / cover no-repeat; }
+
+/* 她拍的照片（2026-11-04） */
+.mo-photo{margin:8px 0 2px;max-width:min(360px,100%)}
+.mo-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#d9dcd6}
+.mo-photo figcaption{margin-top:4px;font-size:12px;color:#8a8f86}

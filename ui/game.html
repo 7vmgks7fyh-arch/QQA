@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QQ Agent · Galgame</title>
+<link rel="stylesheet" href="/game.css">
+</head>
+<body>
+<div id="titleScreen" class="title-screen">
+  <div class="title-art"><div class="title-moon"></div><div class="title-figure">鲸</div></div>
+  <div class="title-copy"><span class="eyebrow">QQ AGENT PRESENTS</span><h1>夜航故事</h1><p>一部由你和角色共同写下的视觉小说。</p><div class="title-actions"><button id="newGameBtn" class="primary">开始新游戏</button><button id="continueBtn">继续游戏</button><button id="titleConsoleBtn">打开 QQA 控制台</button></div><small>模型、插件、技能、记忆与 QQ 能力继续使用 QQA 的现有配置。</small></div>
+</div>
+<main class="game-shell hidden" id="gameShell">
+  <header class="game-topbar">
+    <button class="brand" id="backBtn" title="返回 QQ Agent 控制台">QQ AGENT</button>
+    <div class="chapter"><span class="eyebrow">VISUAL NOVEL</span><strong id="chapterTitle">第一章 · 夜航</strong></div>
+    <nav class="top-nav"><button class="nav-active" data-panel="story">故事</button><button data-panel="abilities">QQA 能力</button><button data-panel="options">选项</button></nav>
+    <div class="top-actions"><button id="saveBtn">保存</button><button id="loadBtn">读档</button><button id="autoBtn">自动</button></div>
+  </header>
+  <section class="workspace">
+    <aside class="chapter-rail">
+      <div class="rail-label">STORY</div><button class="chapter-item active" data-chapter="0"><span>01</span><b>夜航</b><small>控制室的来信</small></button><button class="chapter-item" data-chapter="1"><span>02</span><b>潮汐</b><small>未解锁</small></button><button class="chapter-item" data-chapter="2"><span>03</span><b>远方</b><small>未解锁</small></button>
+      <div class="rail-bottom"><button id="capabilityBtn">能力中心</button><button id="railConsoleBtn">机器人控制台</button></div>
+    </aside>
+    <section class="play-area">
+      <div class="stage" id="stage"><div class="moon"></div><div class="stars"></div><div class="scene-copy"><span class="scene-kicker">CHAPTER 01 · CONTROL ROOM</span><h1 id="sceneTitle">把今晚交给星光</h1><p id="sceneSubtitle">控制室外，海面正慢慢亮起来。</p></div><div class="character-portrait"><div class="portrait-halo"></div><div class="portrait-glyph">鲸</div><div class="portrait-name">小鲸鱼</div></div><div class="scene-tag">夜 · 23:48</div></div>
+      <section class="dialogue-panel"><div class="dialogue-meta"><span class="speaker-dot"></span><strong id="speaker">小鲸鱼</strong><span class="line-count" id="lineCount">01</span></div><p class="dialogue-text" id="dialogueText"></p><div class="choices" id="choices"></div><form class="player-input" id="playerForm"><input id="playerInput" autocomplete="off" placeholder="对角色说点什么…"><button type="submit" title="发送">发送</button></form><div class="dialogue-controls"><button id="prevBtn">‹ 上一句</button><button id="nextBtn" class="next">继续 <span>SPACE</span></button><span id="status" class="status">本地剧情</span></div></section>
+    </section>
+    <aside class="info-rail" id="infoRail"><div class="rail-label">NOW PLAYING</div><div class="character-card"><div class="mini-avatar">鲸</div><div><b>小鲸鱼</b><small>你的夜航向导</small></div></div><div class="rail-section"><span>场景</span><b id="railScene">控制室</b></div><div class="rail-section"><span>关系</span><b id="bondValue">刚刚相遇</b></div><div class="rail-section"><span>进度</span><div class="progress"><i id="progressBar"></i></div><small id="progressText">1 / 8</small></div><div class="rail-divider"></div><button class="rail-action" data-panel="abilities">查看 QQA 能力 <span>›</span></button><button class="rail-action" id="settingsBtn">打开完整设置 <span>›</span></button></aside>
+  </section>
+</main>
+<div class="modal hidden" id="abilityModal"><div class="modal-card"><div class="modal-head"><div><span class="eyebrow">QQ AGENT CORE</span><h2>能力中心</h2></div><button id="closeModal">×</button></div><p class="modal-sub">Galgame 与机器人模式共享以下 QQA 能力。这里显示当前状态，详细设置仍在原控制台中完成。</p><div class="ability-grid" id="abilityGrid"></div><button class="modal-console" id="modalConsoleBtn">打开完整 QQA 控制台</button></div></div>
+<script src="/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+/* Full-story choices remain scrollable on compact screens; no blur or permanent layer promotion. */
+.save-slot{display:flow-root;min-height:80px}
+.slot-preview{float:left;width:128px;height:72px;object-fit:cover;border-radius:7px;margin:4px 14px 8px 0;border:1px solid #506479}
+#overlay-body label:has(input[type=range]){display:block;margin:14px 0}
+@media(max-width:420px){.slot-preview{width:96px;height:54px}}
+#choices{max-height:52vh;overflow-y:auto;overscroll-behavior:contain}
+#choices:empty{display:none}
+#choices .choice-button small{display:block;font-size:11px;line-height:1.5;opacity:.8;margin-top:4px}
+#choices .choice-button:disabled{opacity:.55;cursor:not-allowed}
+#game[data-cg-treatment="stage-composition"] #sprites .actor{opacity:1}
+.story-input{display:block;padding:12px;background:#142334ee;color:#e6edf6;border-radius:12px}
+.story-input textarea{display:block;box-sizing:border-box;width:100%;min-height:72px;max-height:130px;margin-top:8px;background:#0e1827;color:#fff;border:1px solid #6884a5;border-radius:8px;padding:8px;font:inherit}
+#overlay-body>button{margin:5px;padding:8px 12px}
+@media(max-width:550px){#choices{max-height:43vh}#toolbar .tools{overflow-x:auto;max-width:100vw;white-space:nowrap}#choices .choice-button small{font-size:10px}}
+
+/* Reading options keep text opaque: adjust the panel, never the whole text layer. */
+#dialogue{background:rgba(241,247,249,var(--dialogue-opacity,.94))}
+#dialogue-text{font-size:var(--reading-size,20px);line-height:1.65;overflow-y:auto;max-height:18vh}
+.high-contrast #dialogue{background:#fff;color:#101820;border:2px solid #162c44}
+.high-contrast #dialogue-text,.high-contrast #speaker{color:#101820}
+.high-contrast #toolbar{background:#101b2c;color:#fff}
+:focus-visible{outline:3px solid #ffc35c!important;outline-offset:3px}
+#overlay-body label:has(select){display:block;margin:16px 0}
+#overlay-body select{max-width:100%;padding:7px;background:#172b40;color:#fff}
+body[data-quality="low"] .dust,body[data-quality="low"] .light-beam{display:none}
+body[data-quality="low"] .scenery img,body[data-quality="low"] #cg-layer img,body[data-quality="low"] .title-art img{animation:none!important;transition:none!important}
+#restore-interface{display:none;position:fixed;right:15px;bottom:15px;z-index:50;padding:10px 16px;background:#122c40;color:#fff;border:1px solid #abc;border-radius:8px}
+.interface-hidden #dialogue,.interface-hidden #toolbar,.interface-hidden #choices,.interface-hidden .game-header{visibility:hidden;pointer-events:none}
+.interface-hidden #restore-interface{display:block}
+@media(max-height:500px){#dialogue-text{max-height:21vh}}

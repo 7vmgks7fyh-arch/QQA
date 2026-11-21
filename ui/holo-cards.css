@@ -1,0 +1,178 @@
+/* 闪光卡（2026-11-03，逻辑见 holo-cards.js）。
+   层次从后往前：投影 → 底板(场景 + 镭射 + 闪粉) → 箔框 → 人物(顶部破框) → 文字 → 高光。尺寸都按卡宽 cqw 走。
+   别给 .hc-bg / .hc-fig 加 will-change：在可滚动容器里和 color-dodge 叠在一起时，人物会画不出来。 */
+.hc {
+  --nx: 0; --ny: 0; --px: 50%; --py: 50%; --hyp: 0; --lift: 0;
+  --power: .7; --r: 5.6cqw;
+  --c1: hsl(352 100% 72%); --c2: hsl(42 100% 68%); --c3: hsl(110 90% 66%);
+  --c4: hsl(186 100% 66%); --c5: hsl(232 100% 74%); --c6: hsl(296 100% 74%);
+  --m1: #9fb4ff; --m2: #ffd6f2; --m3: #c9fff4; --m4: #fff1c2;
+  --serif: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  position: relative; display: block; width: 100%; aspect-ratio: 5 / 7;
+  container-type: inline-size; perspective: 1100px;
+  user-select: none;
+}
+.hc-tilt {
+  position: absolute; inset: 0;
+  transform:
+    translateY(calc(var(--lift) * -2.4cqw))
+    rotateY(calc(var(--nx) * -15deg))
+    rotateX(calc(var(--ny) * 13deg))
+    scale(calc(1 + var(--lift) * .035));
+}
+.hc-tilt > span { position: absolute; }
+.hc-shadow {
+  inset: 8% 10% -2%; border-radius: 30%;
+  background: var(--glow); filter: blur(22px); opacity: calc(.38 + var(--lift) * .25);
+  transform: translate(calc(var(--nx) * 5cqw), calc(7cqw + var(--ny) * 4cqw));
+}
+
+/* 底板 */
+.hc-plate { inset: 0; border-radius: var(--r); overflow: hidden; background: #0b1430; box-shadow: 0 1.5cqw 5cqw rgba(0, 0, 0, .45); }
+.hc-plate > span { position: absolute; }
+.hc-bg {
+  inset: -7%; background: var(--scene);
+  transform: translate(calc(var(--nx) * 3.6cqw), calc(var(--ny) * 3.6cqw));
+}
+.hc-word {
+  position: absolute; right: 9%; top: 9%; writing-mode: vertical-rl;
+  font: italic 600 12.5cqw/1 var(--serif); letter-spacing: .04em; white-space: nowrap;
+  color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, .32);
+}
+.hc-holo {
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(112deg, var(--c1) 0%, var(--c2) 3.5%, var(--c3) 7%, var(--c4) 10.5%, var(--c5) 14%, var(--c6) 17.5%, var(--c1) 21%),
+    repeating-linear-gradient(-38deg, rgba(14, 20, 40, .9) 0%, rgba(14, 20, 40, .9) 2.2%, rgba(255, 255, 255, 0) 3.4%, rgba(255, 255, 255, 0) 4.8%, rgba(14, 20, 40, .9) 6%);
+  background-size: 320% 320%, 260% 260%;
+  background-position: var(--px) var(--py), calc(100% - var(--px)) calc(100% - var(--py));
+  background-blend-mode: hard-light; mix-blend-mode: color-dodge;
+  filter: brightness(.74) contrast(1.7) saturate(1.35);
+  opacity: calc(var(--power) * (.62 + var(--hyp) * .5));
+}
+.hc-glitter {
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 11 0 0 0 -6.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='1' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .8 13 0 0 0 -8.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px, 160px 160px;
+  background-position: calc(var(--px) * .4) calc(var(--py) * .4), calc(var(--px) * -.7) calc(var(--py) * -.7);
+  mix-blend-mode: color-dodge;
+  -webkit-mask-image: radial-gradient(circle at var(--px) var(--py), #000 0%, rgba(0, 0, 0, .35) 38%, rgba(0, 0, 0, .12) 75%);
+          mask-image: radial-gradient(circle at var(--px) var(--py), #000 0%, rgba(0, 0, 0, .35) 38%, rgba(0, 0, 0, .12) 75%);
+  opacity: calc(var(--power) * (.55 + var(--hyp) * .45));
+}
+
+/* 箔框 */
+.hc-frame { inset: 0; border-radius: var(--r); pointer-events: none; }
+.hc-frame::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2.4cqw;
+  background: linear-gradient(118deg, var(--m1), var(--m2) 22%, #fff 34%, var(--m3) 46%, var(--m4) 60%, #fff 70%, var(--m1) 86%, var(--m2));
+  background-size: 260% 260%; background-position: var(--px) var(--py);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.hc-frame::after {
+  content: ""; position: absolute; inset: 3.6cqw; border-radius: calc(var(--r) - 2.4cqw);
+  border: 1px solid rgba(255, 255, 255, .38); box-shadow: inset 0 0 3cqw rgba(0, 0, 0, .35);
+}
+.hc-corner {
+  position: absolute; width: 3.2cqw; height: 3.2cqw; transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff, var(--m2) 45%, var(--m1)); box-shadow: 0 0 2cqw rgba(255, 255, 255, .6);
+}
+.hc-corner.tl { left: 2.2cqw; top: 2.2cqw; }
+.hc-corner.tr { right: 2.2cqw; top: 2.2cqw; }
+.hc-corner.bl { left: 2.2cqw; bottom: 2.2cqw; }
+.hc-corner.br { right: 2.2cqw; bottom: 2.2cqw; }
+
+/* 人物：容器向上多出 24cqw，头部越过卡框 */
+.hc-figure {
+  left: 0; right: 0; bottom: 0; top: -24cqw; pointer-events: none; overflow: hidden; /* clip-path 不收滚动范围，靠它收 */
+  clip-path: inset(0 3.6cqw 3.6cqw 3.6cqw round 0 0 calc(var(--r) - 2.4cqw) calc(var(--r) - 2.4cqw));
+}
+.hc-fig {
+  position: absolute; left: 50%; top: calc(var(--fy, 4) * 1cqw);
+  width: calc(var(--fw, 165) * 1cqw); aspect-ratio: 1024 / 1536;
+  transform: translateX(-50%) translate(calc(var(--nx) * -2.4cqw), calc(var(--ny) * -2.4cqw));
+}
+.hc-fig img {
+  display: block; width: 100%; height: 100%;
+  filter: drop-shadow(0 0 .5cqw rgba(8, 12, 36, .7)) drop-shadow(0 3cqw 4cqw rgba(0, 0, 0, .38));
+}
+.hc-fig-foil {
+  position: absolute; inset: 0;
+  -webkit-mask: var(--fig) center / 100% 100% no-repeat; mask: var(--fig) center / 100% 100% no-repeat;
+  background: repeating-linear-gradient(112deg, var(--c1) 0%, var(--c2) 3.5%, var(--c3) 7%, var(--c4) 10.5%, var(--c5) 14%, var(--c6) 17.5%, var(--c1) 21%);
+  background-size: 320% 320%; background-position: var(--px) var(--py);
+  mix-blend-mode: soft-light; opacity: calc(var(--power) * (.25 + var(--hyp) * .45));
+}
+
+/* 文字：最上层，视差最大 */
+.hc-ink { inset: 0; pointer-events: none; transform: translate(calc(var(--nx) * -4.4cqw), calc(var(--ny) * -4.4cqw)); }
+.hc-top {
+  position: absolute; left: 6cqw; right: 6cqw; top: 6cqw;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 2cqw;
+}
+.hc-no {
+  font: italic 700 max(11px, 7cqw)/1 var(--serif); letter-spacing: .02em;
+  background: linear-gradient(118deg, var(--m1), #fff 30%, var(--m2) 50%, var(--m3) 70%, #fff);
+  background-size: 240% 240%; background-position: var(--px) var(--py);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .6)) drop-shadow(0 0 3cqw rgba(0, 0, 0, .35));
+}
+.hc-plaque {
+  position: absolute; left: 5.2cqw; right: 5.2cqw; bottom: 5.2cqw;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1.4cqw;
+  padding: 4cqw 4.6cqw 4.4cqw; border-radius: 3.8cqw;
+  background: linear-gradient(180deg, rgba(8, 12, 32, .42), rgba(6, 10, 26, .86));
+  -webkit-backdrop-filter: blur(6px) saturate(1.3); backdrop-filter: blur(6px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .18);
+  text-align: left;
+}
+
+/* 高光 */
+.hc-glare {
+  inset: 0; border-radius: var(--r); pointer-events: none;
+  background: radial-gradient(farthest-corner circle at var(--px) var(--py),
+    rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .16) 22%, rgba(0, 0, 0, 0) 48%, rgba(0, 0, 0, .28) 100%);
+  mix-blend-mode: overlay; opacity: calc(.4 + var(--lift) * .45);
+}
+
+/* 四套立绘各自的底板（自建角色跟着所选立绘走） */
+.hc[data-rig="deepseek"] {
+  --accent: #46d4f0; --glow: rgba(56, 170, 255, .55);
+  --scene:
+    radial-gradient(circle at 22% 70%, rgba(255, 255, 255, .55) 0 .6%, transparent .8%),
+    radial-gradient(circle at 78% 58%, rgba(255, 255, 255, .45) 0 .9%, transparent 1.1%),
+    radial-gradient(circle at 66% 82%, rgba(255, 255, 255, .4) 0 .5%, transparent .7%),
+    repeating-radial-gradient(ellipse at 50% 118%, rgba(160, 230, 255, .16) 0 1px, transparent 2px 4.4%),
+    radial-gradient(120% 70% at 50% 20%, #59dcff 0%, #2378d6 34%, #12357f 62%, #071436 100%);
+}
+.hc[data-rig="claude"] {
+  --accent: #ff9a4a; --glow: rgba(255, 128, 48, .5); --fw: 160;
+  --scene:
+    repeating-conic-gradient(from 0deg at 50% 26%, rgba(255, 236, 200, .16) 0deg 5deg, transparent 5deg 12deg),
+    radial-gradient(circle at 50% 26%, rgba(255, 245, 220, .55) 0 9%, transparent 26%),
+    radial-gradient(120% 70% at 50% 20%, #ffc069 0%, #e0652a 34%, #7a2810 64%, #2a0c06 100%);
+}
+.hc[data-rig="gpt"] {
+  --accent: #c8b6ff; --glow: rgba(170, 140, 255, .5); --fw: 160;
+  --scene:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .85) 0 7%, rgba(255, 255, 255, 0) 7.6%),
+    radial-gradient(circle at 30% 20%, rgba(230, 220, 255, .35) 0 14%, transparent 30%),
+    radial-gradient(circle at 50% 100%, transparent 44%, rgba(255, 255, 255, .14) 46%, transparent 50%) 0 0 / 9% 6.2%,
+    radial-gradient(120% 70% at 50% 20%, #a796ee 0%, #6a55c4 34%, #2f2366 64%, #110c2a 100%);
+}
+.hc[data-rig="qwen"] {
+  --accent: #6aa6ff; --glow: rgba(70, 120, 255, .55);
+  --scene:
+    repeating-linear-gradient(45deg, rgba(220, 235, 255, .13) 0 1px, transparent 1px 5.5%),
+    repeating-linear-gradient(-45deg, rgba(220, 235, 255, .13) 0 1px, transparent 1px 5.5%),
+    radial-gradient(circle at 50% 24%, rgba(235, 245, 255, .45) 0 10%, transparent 30%),
+    radial-gradient(120% 70% at 50% 20%, #8fb6ff 0%, #3f6fe0 34%, #1a3592 64%, #08133f 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc { --power: .5; }
+}

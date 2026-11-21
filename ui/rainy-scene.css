@@ -1,0 +1,156 @@
+/* 雨夜房间场景（2026-11-01）
+   把动态壁纸接进主界面：视频做底，雨幕/灯光用 canvas 与光晕叠在上层。
+   画面层用「按原片比例铺满」的 frame，保证任何窗口比例下雨都不会漏进屋里。 */
+
+.rainy-layer{
+  position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  opacity:0;visibility:hidden;background:#04070c;
+  transition:opacity .9s ease,visibility .9s;
+}
+body.scene-rainy .rainy-layer{opacity:1;visibility:visible}
+
+/* 原片 1888×1078，按 cover 铺满，尺寸由脚本算 */
+.rainy-bg{
+  position:absolute;inset:-8%;background:center/cover no-repeat;
+  filter:blur(28px) brightness(.48) saturate(1.05);transform:scale(1.06);
+  transition:background-image .6s ease;
+}
+/* 画面按「完整」显示（contain），四周留白由模糊底图补满 */
+.rainy-frame{position:absolute;left:0;top:0;width:100%;height:100%}
+.rainy-video{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:fill;
+  backface-visibility:hidden;opacity:0;transition:opacity .75s ease;
+}
+.rainy-video.on{opacity:1}
+
+#rainy-rain{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;pointer-events:none}
+
+/* 灯光光晕：位置按原片百分比，跟着 frame 一起缩放 */
+.rainy-glow{position:absolute;pointer-events:none;mix-blend-mode:screen;will-change:opacity;transition:opacity .5s ease}
+.rainy-glow.lamp{
+  left:70%;top:11.5%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,198,132,.95) 0%,rgba(255,158,74,.4) 22%,rgba(255,130,50,.12) 46%,rgba(255,120,40,0) 72%);
+  filter:blur(4px);opacity:0;
+}
+.rainy-glow.phone{
+  left:27.8%;top:65.7%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(158,220,255,.95) 0%,rgba(92,172,255,.42) 26%,rgba(60,140,255,0) 62%);
+  filter:blur(2px);opacity:0;
+}
+/* 屏幕反光：手机亮起时她脸上有一点冷光 */
+.rainy-glow.face{
+  left:35%;top:52%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(150,205,255,.5) 0%,rgba(90,160,255,.16) 40%,rgba(60,140,255,0) 70%);
+  filter:blur(10px);opacity:0;
+}
+
+.rainy-vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(120% 95% at 46% 46%,transparent 38%,rgba(3,7,12,.55) 100%),
+    linear-gradient(90deg,rgba(6,16,26,.82) 0%,rgba(6,16,26,.28) 26%,transparent 44%,transparent 68%,rgba(5,14,23,.72) 100%),
+    linear-gradient(0deg,rgba(4,10,17,.88) 0%,rgba(4,10,17,.2) 34%,transparent 58%);
+}
+.rainy-flash{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(70% 60% at 26% 8%,#cfe6ff 0%,#6f9fe0 42%,rgba(60,110,180,0) 76%);}
+
+/* 场景激活时，把原来的咖啡厅底图/光尘/立绘让位 */
+/* 沉浸：把主界面其它块全部收起来，只留对话框、音乐播放器、左侧导航 */
+body.scene-rainy #topbar,
+body.scene-rainy #companion-road,
+body.scene-rainy .wl-intro,
+body.scene-rainy .wl-bottom,
+body.scene-rainy .wl-menu{display:none!important}
+body.scene-rainy #hd-right > :not(.hd-music){visibility:hidden!important;pointer-events:none!important}
+/* 这个场景里不要气泡、不要语音字幕/面板 */
+body.scene-rainy #companion-bubble,
+body.scene-rainy .workspace-voice-caption,
+body.scene-rainy .workspace-voice-controls,
+body.scene-rainy #workspace-voice-caption{display:none!important}
+
+/* 她的回复直接写在对话框里，不飘在画面上 */
+.rainy-reply{
+  display:none;margin:0 0 9px;padding:8px 11px;border-radius:6px;
+  background:#06141d99;border-left:2px solid #8fd6ff66;
+  font-size:12px;line-height:1.75;color:#cfe0ec;
+  max-height:78px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+  animation:rr-in .32s ease both;
+}
+body.scene-rainy .rainy-reply:not([hidden]){display:block}
+.rainy-reply b{
+  display:inline-block;margin-right:7px;font-weight:500;font-size:10px;letter-spacing:1.5px;
+  color:#8fd6ff;vertical-align:1px;
+}
+@keyframes rr-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+body.scene-rainy .workspace-bg,
+body.scene-rainy .workspace-shade,
+body.scene-rainy .workspace-rays,
+body.scene-rainy #workspace-particles{opacity:0!important;transition:opacity .6s ease}
+body.scene-rainy #workspace-character{opacity:0!important;pointer-events:none;transition:opacity .5s ease}
+body.scene-rainy #view-lobby{color:#eaf2f8}
+
+/* ---------- 对话框上方的切换条 ---------- */
+.rainy-switch{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:-4px -6px 12px;padding:7px 10px 8px;
+  border:1px solid #9fd8e233;border-left:2px solid #8fd6ff;
+  background:linear-gradient(90deg,#0d2436e6,#0d243699);
+  backdrop-filter:blur(6px);
+}
+/* 场景切换按钮：常驻在这一条上 */
+.rainy-switch .rs-scene{
+  font-family:inherit;font-size:11px;letter-spacing:1px;line-height:1;
+  padding:7px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;
+  border:1px solid #8fd6ff55;background:#0a1c2bcc;color:#cfe9f7;
+  transition:background .18s,color .18s,border-color .18s;
+}
+.rainy-switch .rs-scene:hover{background:#123c55cc;color:#eaf7ff;border-color:#8fd6ffaa}
+body.scene-rainy .rainy-switch .rs-scene{
+  border-color:#8fd6ff99;color:#eaf7ff;background:#123a5270;
+  box-shadow:0 0 0 1px #8fd6ff22 inset;
+}
+/* 只有进了雨夜房间才显示「她在做什么」 */
+body:not(.scene-rainy) .rainy-switch .rs-actions,
+body:not(.scene-rainy) .rainy-switch .rs-hint{display:none}
+
+.rainy-switch .rs-title{
+  display:flex;align-items:center;gap:7px;
+  font-size:10px;letter-spacing:2px;color:#a9d8ea;white-space:nowrap;
+}
+.rainy-switch .rs-title i{
+  width:6px;height:6px;border-radius:50%;background:#8fd6ff;
+  box-shadow:0 0 8px #8fd6ff;animation:rs-pulse 2.6s ease-in-out infinite;
+}
+@keyframes rs-pulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+
+.rainy-switch .rs-actions{display:flex;gap:4px;padding:2px;border-radius:7px;background:#061320aa}
+.rainy-switch .rs-actions button{
+  font-family:inherit;font-size:11px;letter-spacing:1px;line-height:1;
+  padding:6px 11px;border:0;border-radius:5px;background:transparent;color:#a9c2d2;
+  cursor:pointer;transition:background .18s,color .18s,box-shadow .18s;white-space:nowrap;
+}
+.rainy-switch .rs-actions button:hover{color:#e8f6ff;background:#ffffff12}
+.rainy-switch .rs-actions button[aria-pressed="true"]{
+  color:#04202c;background:linear-gradient(180deg,#bfe9ff,#8fd6ff);
+  box-shadow:0 2px 10px #5fc2ff55;
+}
+.rainy-switch .rs-hint{
+  margin-left:auto;font-size:9.5px;letter-spacing:.5px;color:#7ea0b4;white-space:nowrap;
+}
+.rainy-switch .rs-hint b{color:#a9d8ea;font-weight:500}
+
+/* 场景按钮激活态（沿用 .wl-controls 的按钮） */
+#workspace-scene-toggle.scene-rainy-on{
+  border-color:#8fd6ff88!important;color:#cdefff!important;
+  background:#123a5270!important;box-shadow:0 0 0 1px #8fd6ff22 inset;
+}
+
+@media (max-width:800px){
+  .rainy-switch .rs-hint{display:none}
+  .rainy-switch{gap:6px;padding:6px 8px}
+  .rainy-switch .rs-actions button{padding:6px 9px;font-size:10.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rainy-frame{transition:none}
+  .rainy-switch .rs-title i{animation:none}
+}

@@ -1,0 +1,59 @@
+/* 日程表（她的一天）· D 方案样式（2026-10-31，按「工作台改版样板」）。结构调整见 schedule-d.js */
+:root { --bg: #081421; --card: #0d1d2f; --line: rgba(148,190,230,.15); --ink: #e8f1fa; --dim: #8ea6bf; --accent: #6cc6ff; }
+body { background: #081421 !important; padding: 18px 26px 30px !important; }
+.wrap { max-width: 1180px !important; }
+header { margin-bottom: 14px !important; }
+h1 { font-size: 22px !important; font-weight: 700 !important; letter-spacing: .02em !important; }
+h1 small { color: #8ea6bf !important; }
+.panel { background: linear-gradient(180deg, #10243a, #0d1d2f) !important; border: 1px solid rgba(148,190,230,.18) !important; border-radius: 16px !important; padding: 18px 20px !important; }
+.panel h2 { font-size: 14.5px !important; color: #fff !important; font-weight: 600 !important; letter-spacing: .02em !important; margin-bottom: 14px !important; }
+
+/* 顶部：大时钟 | 现在在做什么 | 她的半身像 */
+.hero { position: relative; overflow: hidden; gap: 22px !important; padding: 22px 24px !important; min-height: 132px;
+  background: radial-gradient(ellipse at 88% 10%, #b49cff2e, transparent 55%), linear-gradient(135deg, #132b47, #0d1d2f) !important; }
+.wd-clockbox { flex: none; }
+.wd-clockbox .clock { font: 300 56px/1 Bahnschrift, 'Segoe UI', sans-serif !important; color: #fff !important; letter-spacing: -.02em; }
+.wd-clockbox .date { margin: 8px 0 0 !important; font-size: 12px !important; color: #8ea6bf !important; letter-spacing: .1em; }
+.wd-div { width: 1px; align-self: stretch; background: rgba(148,190,230,.22); flex: none; }
+.hero .where { font-size: 12px !important; color: #8ea6bf !important; }
+.hero .ti { font-size: 24px !important; font-weight: 700 !important; color: #fff; }
+.hero .se { color: #a3b8cc !important; }
+.hero .bar { max-width: 340px; height: 6px !important; background: #ffffff12 !important; }
+.hero .bar i { background: linear-gradient(90deg, #b49cff, #6cc6ff) !important; }
+.wd-art { flex: none; width: 170px; align-self: stretch; margin: -22px -10px -22px 0;
+  background: url('/assets/workspace-characters/deepseek/01-wave.webp') 50% 3% / 200% auto no-repeat;
+  -webkit-mask: linear-gradient(180deg, #000 72%, transparent); mask: linear-gradient(180deg, #000 72%, transparent); }
+
+/* 走过的路：时间在左、圆点连成一条线 */
+.tl { padding-left: 0 !important; }
+.tl::before { left: 79px !important; top: 14px !important; bottom: 14px !important; width: 2px !important; background: linear-gradient(#6cc6ff, rgba(108,198,255,.08)) !important; }
+.row { display: grid; grid-template-columns: 62px 32px 1fr; align-items: start; padding: 7px 0 !important; }
+.row::before { position: static !important; grid-column: 2; grid-row: 1 / span 2; width: 14px !important; height: 14px !important; margin: 3px 0 0 3px; border-radius: 50%; background: #13314d !important; opacity: 1 !important; box-shadow: 0 0 0 3px #0d1d2f, 0 0 0 4px rgba(148,190,230,.3) !important; z-index: 1; }
+.row.int::before { background: #6cc6ff !important; box-shadow: 0 0 0 3px #0d1d2f, 0 0 12px #6cc6ff !important; }
+.row .t { grid-column: 1; grid-row: 1 / span 2; font: 500 13px Bahnschrift, 'Segoe UI', sans-serif !important; color: #8ea6bf !important; padding-top: 1px; }
+.row .t b { display: block; color: #6cc6ff !important; margin: 0 !important; }
+.row .x { grid-column: 3; font-size: 14px !important; color: #e8f1fa; }
+.row.int .x { color: #9fd2ff !important; }
+
+/* 心里挂着的 / 没做完的 */
+.list li { border-bottom-color: rgba(148,190,230,.1) !important; }
+.empty { color: #8ea6bf !important; }
+
+/* 朋友：联系人卡片 */
+.frs { display: flex; flex-direction: column; gap: 8px; }
+.frs .fr { display: grid !important; grid-template-columns: 40px auto 1fr; column-gap: 10px; row-gap: 2px; align-items: center !important; padding: 10px 12px !important; border: 1px solid rgba(148,190,230,.14) !important; border-radius: 12px; background: #ffffff06; }
+.frs .fr .wd-fav { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.frs .fr .nm { grid-column: 2; grid-row: 1; }
+.frs .fr .pl { grid-column: 3; grid-row: 1; justify-self: start; }
+.frs .fr .nt { grid-column: 2 / 4; grid-row: 2; }
+.frs .nm { font-size: 13.5px !important; }
+.frs .pl { margin: 0 0 0 6px !important; font-size: 11px !important; color: #6cc6ff !important; background: #6cc6ff14; border-radius: 5px; padding: 1px 6px; }
+.frs .nt { font-size: 12px !important; color: #8ea6bf !important; line-height: 1.5; }
+
+/* 她的世界 */
+.world .wk { color: #8ea6bf !important; letter-spacing: .14em !important; }
+.pill { border-color: rgba(148,190,230,.2) !important; background: #ffffff06; }
+.pill.here { border-color: #6cc6ff !important; color: #fff !important; background: #6cc6ff26 !important; box-shadow: 0 0 12px #6cc6ff40 !important; }
+footer { color: #62798f !important; }
+
+.frs .fr .wd-fav.face { border-radius: 50%; border: 2px solid #ffffff2e; box-shadow: 0 2px 8px #0006; }

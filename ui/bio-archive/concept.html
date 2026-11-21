@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>腔体透视 · QQAgent 模板预览</title>
+  <link rel="stylesheet" href="/bio-archive/concept.css">
+  <script defer src="/bio-archive/concept.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="mast">
+      <a href="/#bio-archive" class="brand"><span aria-hidden="true">Q</span> QQAgent <i></i> 角色档案</a>
+      <span class="chip">模板预览 <b>02</b></span>
+    </header>
+    <div class="intro">
+      <div><p class="eyebrow">ANATOMICAL CUTAWAY / 02</p><h1>腔体透视</h1></div>
+      <p>全长正面剖视。上段保留层次，下段内壁完整可见；可单独放大检查。</p>
+    </div>
+    <div class="workspace">
+      <section class="viewer" aria-label="腔体剖视预览">
+        <div class="viewer-head">
+          <span><i></i> 正面剖视 <small>FRONT CUTAWAY</small></span>
+          <div class="switcher" role="group" aria-label="取景模式">
+            <button type="button" data-view="full" aria-pressed="true">全览</button>
+            <button type="button" data-view="detail" aria-pressed="false">下段特写</button>
+          </div>
+        </div>
+        <div class="stage" data-stage>
+          <svg id="cutaway" viewBox="0 0 720 640" role="img" aria-labelledby="figure-title figure-desc">
+            <title id="figure-title">正面腔体剖视</title>
+            <desc id="figure-desc">从上方宫腔，经宫颈过渡到下方连续通道。外壳位于剖面两侧，下段保留完整褶皱与末端。</desc>
+            <defs>
+              <radialGradient id="stage-light" cx=".5" cy=".38" r=".62"><stop stop-color="#222338"/><stop offset=".65" stop-color="#121828"/><stop offset="1" stop-color="#0a1320"/></radialGradient>
+              <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a0c4dd" stroke-opacity=".075"/></pattern>
+              <linearGradient id="inner-bg" x2="0" y2="1"><stop stop-color="#202032"/><stop offset=".48" stop-color="#302333"/><stop offset="1" stop-color="#171927"/></linearGradient>
+              <linearGradient id="shell" x1=".04" x2=".96" y1="0" y2=".94"><stop stop-color="#6e5260"/><stop offset=".16" stop-color="#433748"/><stop offset=".46" stop-color="#2f2c3b"/><stop offset=".74" stop-color="#4d3b4a"/><stop offset="1" stop-color="#201e2e"/></linearGradient>
+              <linearGradient id="trim" x2="0" y2="1"><stop stop-color="#d1a28a"/><stop offset=".28" stop-color="#775160"/><stop offset=".65" stop-color="#b87a77"/><stop offset="1" stop-color="#5a455a"/></linearGradient>
+              <linearGradient id="muscle" x1="0" x2="1" y1="0" y2=".24"><stop stop-color="#573147"/><stop offset=".16" stop-color="#a35c70"/><stop offset=".45" stop-color="#d8898c"/><stop offset=".62" stop-color="#a65769"/><stop offset=".87" stop-color="#c07885"/><stop offset="1" stop-color="#4b2b40"/></linearGradient>
+              <linearGradient id="rim" x2=".32" y2="1"><stop stop-color="#f2b7a1"/><stop offset=".3" stop-color="#d47c82"/><stop offset=".57" stop-color="#7e3e57"/><stop offset="1" stop-color="#df9692"/></linearGradient>
+              <linearGradient id="cavity" x1=".02" x2="1" y1="0" y2=".1"><stop stop-color="#a65e70"/><stop offset=".22" stop-color="#69384e"/><stop offset=".5" stop-color="#351a37"/><stop offset=".78" stop-color="#6e364d"/><stop offset="1" stop-color="#b46b76"/></linearGradient>
+              <linearGradient id="fold" x2="0" y2="1"><stop stop-color="#f4b09f"/><stop offset=".34" stop-color="#b66d81"/><stop offset="1" stop-color="#5f334c"/></linearGradient>
+              <linearGradient id="fluid" x2="0" y2="1"><stop stop-color="#f8bd9e" stop-opacity=".78"/><stop offset="1" stop-color="#d8848f" stop-opacity=".4"/></linearGradient>
+              <radialGradient id="ovary" cx=".35" cy=".27" r=".88"><stop stop-color="#efa799"/><stop offset=".53" stop-color="#a75d77"/><stop offset="1" stop-color="#503547"/></radialGradient>
+              <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.7"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#080a12" flood-opacity=".92"/></filter>
+              <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence baseFrequency=".55" numOctaves="3" seed="29" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+              <clipPath id="chamber-clip"><path d="M282 193C306 186 325 205 360 206C395 205 414 186 438 193C411 212 400 233 390 257C377 285 366 307 365 328Q360 335 355 328C354 307 343 285 330 257C320 233 309 212 282 193Z"/></clipPath>
+              <path id="follicle" d="M-5-1C-5-4-2-6 2-5C5-3 6 0 4 3C2 6-2 6-4 3Z" fill="#572e4d" stroke="#f2af9c" stroke-width=".8"/>
+              <g id="side-shell">
+                <path d="M147 125C174 100 200 94 239 103C219 118 203 144 199 179C189 228 194 271 213 318C224 347 249 377 257 410C269 438 259 474 281 519L309 567C298 574 268 568 245 541C221 515 202 481 192 435C180 389 151 357 139 309C123 245 115 176 147 125Z" fill="url(#shell)" stroke="#090d17" stroke-width="4"/>
+                <path d="M153 132C181 108 209 100 232 105C203 131 198 151 191 193C184 244 191 282 213 333C225 360 247 390 252 418C258 455 252 482 278 526L303 563" fill="none" stroke="url(#trim)" stroke-width="3.4"/>
+                <path d="M150 156C166 140 176 139 178 153C167 217 169 274 194 337L226 400C237 425 227 458 247 495L274 538M146 177C134 225 147 288 161 325C176 369 198 395 208 433L216 473" fill="none" stroke="#ad7f80" stroke-opacity=".53"/>
+                <path d="M150 208Q169 200 181 189M150 231Q165 221 178 218M155 277Q171 264 184 259M162 311Q178 297 192 293M190 361Q203 352 216 348M202 386Q215 379 226 373M220 444Q230 439 242 436M229 472Q242 466 251 467M253 514Q265 509 269 508" fill="none" stroke="#eab297" stroke-opacity=".38"/>
+                <path d="M172 242l10 18-3 23-7 2-12-34zM208 386l15 16 6 24-7 4-15-37zM239 482l14 14 9 19-6 4-17-26z" fill="#181924" stroke="#755465" stroke-width="1.35"/>
+                <g fill="#dfab92" stroke="#352936" stroke-width="1.2"><circle cx="178" cy="148" r="3.2"/><circle cx="175" cy="255" r="3"/><circle cx="203" cy="354" r="3"/><circle cx="229" cy="429" r="3"/><circle cx="264" cy="518" r="3"/></g>
+              </g>
+              <g id="adnexa">
+                <path d="M318 164C294 147 274 131 250 139C229 145 219 162 229 183C236 194 239 201 230 210" fill="none" stroke="#361f37" stroke-width="18" stroke-linecap="round"/>
+                <path d="M318 164C294 147 274 131 250 139C229 145 219 162 229 183C236 194 239 201 230 210" fill="none" stroke="url(#muscle)" stroke-width="12" stroke-linecap="round"/>
+                <path d="M316 162C294 147 274 132 251 138C231 144 220 159 227 172" fill="none" stroke="#efaa99" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>
+                <path d="M231 190q-11 9-14 23m17-19q-5 12-1 24m4-21q6 10 3 16m-10-19q-1 7-13 13" fill="none" stroke="#d98b91" stroke-width="3.3" stroke-linecap="round"/>
+                <path d="M205 239C198 232 200 219 212 213C228 205 247 209 253 223C259 239 242 252 230 254C218 259 208 251 205 239Z" fill="url(#ovary)" stroke="#59364f" stroke-width="3"/>
+                <path d="M210 222C220 211 243 213 249 222M209 243C219 254 235 251 243 242" fill="none" stroke="#f6b99d" stroke-opacity=".56"/>
+                <use href="#follicle" x="218" y="227"/><use href="#follicle" transform="translate(235 224) scale(.76)"/><use href="#follicle" transform="translate(229 238) scale(1.1)"/><use href="#follicle" transform="translate(242 235) scale(.62)"/><use href="#follicle" transform="translate(214 239) scale(.48)"/>
+              </g>
+              <g id="vessels" fill="none" stroke-linecap="round">
+                <path d="M265 180C249 211 258 246 274 271C287 290 290 322 281 349C269 382 286 405 296 428C306 453 290 488 305 521C310 536 319 551 327 565" stroke="#281b32" stroke-width="9"/>
+                <path d="M265 180C249 211 258 246 274 271C287 290 290 322 281 349C269 382 286 405 296 428C306 453 290 488 305 521C310 536 319 551 327 565" stroke="#a2566c" stroke-width="3.8"/>
+                <path d="M255 221C246 249 249 274 262 293C276 308 274 329 265 359C259 384 277 412 284 432C298 467 276 489 299 532" stroke="#557a9a" stroke-width="2.2"/>
+                <path d="M268 259q-7 9-18 11m30 11q8-6 16-4m-14 64q-8-8-15-7m7 32q13 4 22 13m-10 28q10-1 18 9m-7 32q-8-2-14 2m15 27q12-3 20 1m-13 33q-7 5-8 14m17 13q12 1 17 11" stroke="#dc8b84" stroke-width="1.45"/>
+              </g>
+              <g id="canal-fold">
+                <path d="M-27-4C-21-9-17 1-10-1C-5-3-3-4 0 1C3-4 5-3 10-1C17 1 21-9 27-4C23 3 18 7 12 6C7 5 4 10 0 10C-4 10-7 5-12 6C-18 7-23 3-27-4Z" fill="url(#fold)" fill-opacity=".86"/>
+                <path d="M-27-4C-21-9-17 1-10-1C-5-3-3-4 0 1C3-4 5-3 10-1C17 1 21-9 27-4" fill="none" stroke="#f0ac9f" stroke-opacity=".84" stroke-width="1.1"/>
+              </g>
+            </defs>
+            <rect width="720" height="640" fill="url(#stage-light)"/>
+            <rect width="720" height="640" fill="url(#grid)"/>
+            <g class="annotation" fill="none" stroke="#56778f" stroke-opacity=".45" stroke-width="1">
+              <path d="M87 83V60h23m500 0h23v23m0 489v23h-23m-500 0H87v-23"/>
+              <path d="M360 64v528" stroke-dasharray="3 8"/><path d="M118 193h482M118 349h482M118 570h482" stroke-dasharray="2 8" opacity=".35"/>
+            </g>
+            <g filter="url(#shadow)" transform="translate(0,-10)">
+              <path d="M238 110Q284 94 360 110Q436 94 482 110C531 178 537 280 511 345C489 406 475 458 453 501Q426 566 383 587Q360 603 337 587Q294 566 267 501C245 458 231 406 209 345C183 280 189 178 238 110Z" fill="url(#inner-bg)" stroke="#514457" stroke-width="2"/>
+              <g id="outer-shell">
+                <use href="#side-shell"/><use href="#side-shell" transform="translate(720 0) scale(-1 1)"/>
+                <path d="M251 123Q270 108 291 109Q360 125 429 109Q450 108 469 123" fill="none" stroke="#4e3c50" stroke-width="9"/>
+                <path d="M251 119Q271 104 291 106Q360 122 429 106Q449 104 469 119" fill="none" stroke="url(#trim)" stroke-width="2.2"/>
+              </g>
+              <use href="#vessels"/><use href="#vessels" transform="translate(720 0) scale(-1 1)"/>
+              <use href="#adnexa"/><use href="#adnexa" transform="translate(720 0) scale(-1 1)"/>
+              <path d="M336 356C324 376 322 402 319 423C314 456 319 482 316 508C312 536 324 561 346 582Q360 595 374 582C396 561 408 536 404 508C401 482 406 456 401 423C398 402 396 376 384 356Z" fill="url(#muscle)" stroke="#4b293e" stroke-width="4"/>
+              <path d="M344 355C335 379 333 407 331 427C326 455 331 483 329 511C327 534 338 555 351 571Q360 584 369 571C382 555 393 534 391 511C389 483 394 455 389 427C387 407 385 379 376 355Z" fill="url(#cavity)" stroke="url(#rim)" stroke-width="4"/>
+              <g>
+                <use href="#canal-fold" transform="translate(360 374) scale(.65 .75)"/>
+                <use href="#canal-fold" transform="translate(360 393) scale(.8 .95)"/>
+                <use href="#canal-fold" transform="translate(360 414) scale(.93 1)"/>
+                <use href="#canal-fold" transform="translate(360 436) scale(1 1.06)"/>
+                <use href="#canal-fold" transform="translate(360 458) scale(1.01 .96)"/>
+                <use href="#canal-fold" transform="translate(360 480) scale(1.02 1.03)"/>
+                <use href="#canal-fold" transform="translate(360 503) scale(1.05 1)"/>
+                <use href="#canal-fold" transform="translate(360 525) scale(.93 .96)"/>
+                <use href="#canal-fold" transform="translate(360 544) scale(.71 .89)"/>
+                <use href="#canal-fold" transform="translate(360 561) scale(.43 .78)"/>
+              </g>
+              <path d="M335 395Q323 451 325 493M330 531Q337 557 352 573M385 399Q396 449 395 500M389 535Q383 557 368 573" fill="none" stroke="#f5b69f" stroke-opacity=".55" stroke-width="1.3"/>
+              <path d="M262 182C263 156 290 148 315 156C340 165 355 151 360 149C365 151 380 165 405 156C430 148 457 156 458 182C460 209 438 227 424 252C404 285 395 322 385 344C383 351 385 361 379 369Q360 381 341 369C335 361 337 351 335 344C325 322 316 285 296 252C282 227 260 209 262 182Z" fill="url(#muscle)" stroke="#512b43" stroke-width="4"/>
+              <path d="M268 185C271 162 293 157 313 163C335 169 351 159 360 156C369 159 385 169 407 163C427 157 449 162 452 185" fill="none" stroke="#ffc1a8" stroke-opacity=".62" stroke-width="1.7"/>
+              <path d="M273 188C298 171 326 197 360 198C394 197 422 171 447 188C417 211 405 235 396 258C382 290 374 317 371 331Q360 345 349 331C346 317 338 290 324 258C315 235 303 211 273 188Z" fill="url(#rim)" stroke="#6c3a59" stroke-width="2"/>
+              <path d="M282 193C306 186 325 205 360 206C395 205 414 186 438 193C411 212 400 233 390 257C377 285 366 307 365 328Q360 335 355 328C354 307 343 285 330 257C320 233 309 212 282 193Z" fill="url(#cavity)"/>
+              <g clip-path="url(#chamber-clip)">
+                <g fill="none" stroke="#e69b9b" stroke-opacity=".37" stroke-width="1.25">
+                  <path d="M288 196Q321 201 333 230T355 306M302 194Q330 207 342 238T358 306M320 201Q344 215 352 244T360 297M432 196Q399 201 387 230T365 306M418 194Q390 207 378 238T362 306M400 201Q376 215 368 244T360 297"/>
+                  <path d="M320 227l13 3 13 11m-12 12 9 2 11 14m46-42-13 3-13 11m12 12-9 2-11 14"/>
+                </g>
+                <path id="fluid-back" fill="#b7657f" opacity=".8"/>
+                <path id="fluid-main" fill="url(#fluid)"/>
+                <path id="fluid-line" fill="none" stroke="#ffcfaf" stroke-width="1.9" opacity=".86"/>
+              </g>
+              <path d="M340 334Q360 350 380 334L383 350Q360 366 337 350Z" fill="#78445d" stroke="#d89695" stroke-width="2"/>
+              <path d="M339 347Q360 361 381 347M341 357Q360 370 379 357" fill="none" stroke="#eeb6a2" stroke-opacity=".75" stroke-width="1.6"/>
+              <path d="M354 332Q360 339 366 332L366 358Q360 370 354 358Z" fill="url(#cavity)" stroke="#b87b87" stroke-width="1.4"/>
+              <path d="M141 126H579V582H141Z" fill="#fff" filter="url(#grain)" opacity=".055" style="mix-blend-mode:soft-light;pointer-events:none"/>
+            </g>
+            <g class="annotation figure-labels">
+              <path d="M287 206h-27l-20-20H118M385 340h62l16-16h139M331 475h-60l-22 21H118M366 563h84l19 20h133"/>
+              <circle cx="287" cy="206" r="3"/><circle cx="385" cy="340" r="3"/><circle cx="331" cy="475" r="3"/><circle cx="366" cy="563" r="3"/>
+              <text x="120" y="178">01 · 宫腔</text><text x="600" y="316" text-anchor="end">02 · 宫颈</text>
+              <text x="120" y="487">03 · 下段内壁</text><text x="600" y="575" text-anchor="end">04 · 剖面末端</text>
+            </g>
+          </svg>
+        </div>
+        <div class="viewer-foot"><span><i></i> 裁切面后置，下段完整可见</span><span>示意图 · 非医学比例</span></div>
+      </section>
+      <aside class="panel" aria-label="预览控制">
+        <div><p class="eyebrow">LIVE PREVIEW</p><h2>动画与图层</h2><p class="muted">这些控制只作用于预览，不写入角色档案。</p></div>
+        <div class="control">
+          <label for="fill">液面高度 <output id="fill-value" for="fill">36%</output></label>
+          <input type="range" id="fill" min="0" max="100" value="36">
+          <div class="ticks"><span>空</span><span>充盈</span></div>
+        </div>
+        <div class="control">
+          <label for="shell-opacity">外壳可见度 <output id="shell-value" for="shell-opacity">72%</output></label>
+          <input type="range" id="shell-opacity" min="0" max="100" value="72">
+          <div class="ticks"><span>隐藏</span><span>完整</span></div>
+        </div>
+        <button class="play" type="button" data-play aria-pressed="false">▶ 播放液面演示</button>
+        <ol class="legend">
+          <li><span>01</span><div><b>宫腔</b><p>内壁纹理和液面用不同颜色区分。</p></div></li>
+          <li><span>02</span><div><b>宫颈</b><p>用环状过渡表现上下段的连接。</p></div></li>
+          <li><span>03</span><div><b>下段内壁</b><p>可放大看褶皱与两侧细血管。</p></div></li>
+          <li><span>04</span><div><b>剖面末端</b><p>画面留足底边，外壳不会盖住它。</p></div></li>
+        </ol>
+      </aside>
+    </div>
+    <footer><span>QQAgent / 概念模板</span><span>原版档案仍可使用</span></footer>
+  </main>
+</body>
+</html>

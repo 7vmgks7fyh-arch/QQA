@@ -1,0 +1,19 @@
+/* The existing banner remains intact inside a compact status disclosure. */
+#companion-road{position:relative;isolation:isolate;flex:0 0 76px;height:76px;z-index:5;background:linear-gradient(#193d50cc,#32585dcc 57%,#547c71 58%,#355e59 65%,#36515c 66%,#283e4b);border-block:1px solid #b5e7e32e;box-shadow:inset 0 -2px #102b3b80}
+.companion-road-scenery{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.companion-road-scenery:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 18% 60%,#87b0a53d 0 15%,transparent 16%),radial-gradient(ellipse at 72% 65%,#97c6b52b 0 24%,transparent 25%);background-size:360px 80px,560px 80px}
+.companion-road-scenery:after{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:repeating-linear-gradient(90deg,#d9e7ce99 0 24px,transparent 24px 65px);box-shadow:0 6px #b7dbd01c}
+.companion-runners{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.road-runner{position:absolute;left:0;bottom:15px;width:100%;height:64px;animation:companion-lap var(--lap) linear var(--delay) infinite;will-change:transform;pointer-events:none}
+.road-runner i{display:block;position:relative;width:64px;height:64px;overflow:hidden;contain:paint}
+.road-runner i:before{content:"";display:block;width:512px;height:64px;background-image:var(--sprite);background-size:512px 64px;background-repeat:no-repeat;animation:companion-steps .8s steps(8,end) infinite;will-change:transform}
+@keyframes companion-steps{to{transform:translate3d(-512px,0,0)}}
+@keyframes companion-lap{from{transform:translate3d(-70px,0,0)}to{transform:translate3d(calc(100% + 10px),0,0)}}
+.road-motion-control,.road-status>summary{position:relative;z-index:2;border:1px solid #bce0e533;background:#163142db;color:#e0efec;border-radius:12px;font-size:10px;line-height:20px;cursor:pointer;backdrop-filter:blur(8px)}
+.road-motion-control{position:absolute;right:105px;top:5px;display:flex;align-items:center;gap:4px;padding:0 7px;user-select:none}.road-motion-control input{width:10px;height:10px;margin:0;accent-color:#87d7d5}
+.road-status{position:absolute;right:10px;top:5px;z-index:3}.road-status>summary{padding:0 9px;list-style:none}.road-status>summary::-webkit-details-marker{display:none}.road-status>summary:before{content:'●';color:#e4bf74;font-size:8px;margin-right:5px}.road-status:has(#banner.hidden)>summary:before{color:#80d2ae}
+.road-status-panel{position:absolute;right:0;top:28px;width:min(460px,calc(100vw - 24px));padding:12px;border:1px solid #a8d7da50;border-radius:12px;color:#e6f4f1;background:#142e40f5;box-shadow:0 12px 35px #00131f66}.road-status-panel>p{margin:0 0 6px;font-size:11px;color:#a8c9cc}
+body.workspace-lobby #companion-road #banner{padding:8px!important;background:#b18b3c22!important;color:#f0dba6!important;border:1px solid #b5964a44!important;border-radius:7px;font-size:12px;animation:none}body.workspace-lobby #companion-road #banner.hidden{display:none!important}
+#companion-road:has(#road-motion-pause:checked) .road-runner,#companion-road:has(#road-motion-pause:checked) .road-runner i:before,.wl-page-hidden .road-runner,.wl-page-hidden .road-runner i:before{animation-play-state:paused}
+@media(max-width:600px){#companion-road{flex-basis:66px;height:66px}.road-runner{bottom:12px}.road-runner i{transform:scale(.84);transform-origin:center bottom}.road-motion-control,.road-status>summary{font-size:9px;line-height:18px}}
+@media(prefers-reduced-motion:reduce){.road-runner,.road-runner i:before{animation:none;will-change:auto}.road-runner:nth-child(1){left:6%}.road-runner:nth-child(2){left:24%}.road-runner:nth-child(3){left:43%}.road-runner:nth-child(4){left:62%}.road-runner:nth-child(5){left:80%}}

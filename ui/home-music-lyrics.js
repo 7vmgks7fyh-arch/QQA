@@ -1,0 +1,34 @@
+/* Per-track LRC library, persisted in this browser and synchronized to the audio clock. */
+(()=>{
+const stage=document.querySelector('#view-lobby'),audio=document.querySelector('#music-audio');if(!stage||!audio)return;
+const style=document.createElement('style');style.textContent=`
+.home-lyrics{position:absolute;left:934px;top:119px;width:375px;height:73px;padding:6px 10px;text-align:center;color:#edf7fc;text-shadow:0 2px 6px #021626,0 0 12px #051b2a;pointer-events:none}
+.home-lyrics-line{font-size:16px;font-weight:500;line-height:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:1px}
+.home-lyrics-next{font-size:11px;line-height:19px;color:#c1d6e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-lyrics-tools{height:18px;display:flex;justify-content:center;align-items:center;gap:8px;font-size:8px;color:#abc8d6}
+.home-lyrics-tools button{pointer-events:auto;border:0;border-bottom:1px solid #c6e8f54a;padding:0 2px;background:transparent;color:#cde5ef;font:inherit;cursor:pointer;text-shadow:0 1px 4px #001a2d}
+.home-lyrics-tools button:focus-visible{outline:2px solid #bceee8;outline-offset:2px}
+`;document.head.append(style);
+const box=document.createElement('section');box.className='home-lyrics';box.setAttribute('aria-label','音乐歌词');box.innerHTML='<div class="home-lyrics-line">让喜欢的歌，陪你一会儿</div><div class="home-lyrics-next">播放音乐后导入 LRC 歌词</div><div class="home-lyrics-tools"><span class="home-lyrics-state" role="status">尚未加载歌词</span><button type="button" class="home-lyrics-import">导入歌词</button><button type="button" class="home-lyrics-remove" hidden>删除歌词</button><input type="file" accept=".lrc,text/plain" hidden></div>';stage.append(box);
+const line=box.querySelector('.home-lyrics-line'),next=box.querySelector('.home-lyrics-next'),state=box.querySelector('.home-lyrics-state'),file=box.querySelector('input'),remove=box.querySelector('.home-lyrics-remove');
+const prefix='qqagent.music.lyrics.v1:',cache=new Map(),imports=new Map(),limit=2*1024*1024;let rows=[],bound='',boundKey='',last=-2,readId=0,saved=false,pickerTarget=null;
+const trackKey=()=>audio.dataset.trackKey||'';
+function parse(text){const output=[];const offsetMatch=text.match(/\[offset:\s*([+-]?\d+)\]/i);const offset=offsetMatch?Number(offsetMatch[1])/1000:0;for(const raw of text.replace(/^\uFEFF/,'').split(/\r?\n/)){const tags=[...raw.matchAll(/\[(\d+):(\d{2})(?:[.:](\d{1,3}))?\]/g)];const words=raw.replace(/\[[^\]]*\]/g,'').trim();for(const tag of tags){if(Number(tag[2])>=60)continue;output.push({time:Number(tag[1])*60+Number(tag[2])+Number('0.'+(tag[3]||'0'))+offset,text:words});}}return output.sort((a,b)=>a.time-b.time);}
+function reset(){rows=[];bound='';boundKey='';last=-2;saved=false;remove.hidden=true;line.textContent='让喜欢的歌，陪你一会儿';next.textContent=audio.getAttribute('src')?'这首歌还没有歌词 · 导入后自动保存':'播放音乐后导入 LRC 歌词';state.textContent='尚未加载歌词';}
+function render(){if(!rows.length)return;const t=audio.readyState===0?0:audio.currentTime;let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi)>>1;if(rows[mid].time<=t)lo=mid+1;else hi=mid;}const index=lo-1;if(index!==last){last=index;line.textContent=index<0?'♪ 前奏':rows[index].text||'♪ 间奏';next.textContent=rows[index+1]?.text||'';}state.textContent=(saved?'已保存 · ':'仅本次有效（存储未就绪） · ')+(audio.ended?'播放结束':audio.paused?'随播放同步':'歌词同步中');}
+function saveFor(key,title,text){let ok=false;try{localStorage.setItem(prefix+key,JSON.stringify({version:1,title,text}));ok=true;}catch{}cache.set(key,{text,saved:ok});document.dispatchEvent(new CustomEvent('musiclyricsupdated',{detail:{key,title,saved:ok}}));return ok;}
+function apply(text,persist=true){if(typeof text!=='string'||text.length>limit||!audio.getAttribute('src')||!trackKey())return false;const parsed=parse(text);if(!parsed.length)return false;rows=parsed;bound=audio.getAttribute('src');boundKey=trackKey();last=-2;saved=!persist;remove.hidden=false;if(persist)saved=saveFor(boundKey,audio.dataset.trackTitle||'',text);render();return true;}
+function restore(){++readId;reset();const key=trackKey();if(!key)return;const cached=cache.get(key);if(cached){if(apply(cached.text,false)){saved=cached.saved;render();}return;}try{const raw=localStorage.getItem(prefix+key);if(!raw||raw.length>limit*6+65536)return;const item=JSON.parse(raw);if(item.version===1&&apply(item.text,false))cache.set(key,{text:item.text,saved:true});}catch{state.textContent='歌词记录读取失败 · 可重新导入';}}
+function requestImport(target){if(!target?.key){state.textContent='请在歌曲列表选择要绑定歌词的歌曲';return;}pickerTarget={key:target.key,title:target.title||'当前歌曲'};state.textContent='为「'+pickerTarget.title+'」选择歌词';file.click();}
+box.querySelector('.home-lyrics-import').onclick=()=>requestImport({key:trackKey(),title:audio.dataset.trackTitle});
+file.addEventListener('cancel',()=>{pickerTarget=null;if(rows.length)render();});
+file.onchange=async()=>{const target=pickerTarget||{key:trackKey(),title:audio.dataset.trackTitle||''};pickerTarget=null;const item=file.files[0];file.value='';if(!item)return;if(item.size>limit){state.textContent='请选择 2 MB 以内的 LRC 文件';return;}const token=++readId,key=target.key,title=target.title;if(!key)return;imports.set(key,token);state.textContent='正在保存「'+title+'」的歌词…';try{const text=await item.text();if(imports.get(key)!==token)return;if(text.length>limit||!parse(text).length){if(key===trackKey())state.textContent='未找到时间标签，请导入带时间轴的 LRC';return;}const stored=saveFor(key,title,text);if(key===trackKey()){apply(text,false);saved=stored;render();}else{state.textContent=(stored?'已为「':'仅本次为「')+title+'」绑定歌词';}}catch{if(key===trackKey())state.textContent='歌词读取失败，请重新选择文件';}finally{if(imports.get(key)===token)imports.delete(key);}};
+remove.onclick=()=>{const key=trackKey();if(!key||!confirm('删除这首歌保存的歌词？'))return;try{localStorage.removeItem(prefix+key);}catch{state.textContent='删除未完成，请稍后重试';return;}cache.delete(key);imports.delete(key);document.dispatchEvent(new CustomEvent('musiclyricsupdated',{detail:{key,deleted:true}}));++readId;reset();state.textContent='当前歌曲的歌词已删除';};
+for(const event of ['timeupdate','seeked','playing','pause','ended','loadedmetadata'])audio.addEventListener(event,render);
+audio.addEventListener('musictrackchange',restore);
+new MutationObserver(()=>{if(bound&&(audio.getAttribute('src')!==bound||trackKey()!==boundKey)){++readId;reset();}}).observe(audio,{attributes:true,attributeFilter:['src']});
+function hasSaved(key){if(cache.get(key)?.text)return true;try{const raw=localStorage.getItem(prefix+key);if(!raw||raw.length>limit*6+65536)return false;const item=JSON.parse(raw);return item.version===1&&typeof item.text==='string'&&parse(item.text).length>0;}catch{return false;}}
+window.HomeMusicLyrics={parse,getCount:()=>rows.length,getRows:()=>rows,loadLrc:(text)=>apply(text),requestImport,hasSaved,reset};
+document.dispatchEvent(new Event('musiclyricsready'));
+if(audio.getAttribute('src')&&trackKey())restore();
+})();

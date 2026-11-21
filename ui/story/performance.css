@@ -1,0 +1,16 @@
+/* Avoid re-rasterizing large animated translucent textures every frame. */
+.title-art,.actor,.actor.speaking{filter:none}
+.actor{transition:opacity .3s ease,transform .3s ease}
+.title-art img,.actor img{will-change:transform}
+.dialogue,#choices button,#overlay::backdrop{backdrop-filter:none}
+.dialogue{contain:layout paint}
+.scenery>img{animation:none}
+.light-beam{mix-blend-mode:normal;animation:story-light-opacity 16s ease-in-out infinite alternate}
+@keyframes story-light-opacity{to{opacity:.5}}
+.dust{animation:story-dust-transform 24s linear infinite;will-change:transform}
+.dust-two{animation-duration:36s}
+@keyframes story-dust-transform{from{transform:translate3d(0,0,0)}to{transform:translate3d(43px,-137px,0)}}
+/* Only fade scene artwork: no full-screen continuous zoom or texture resampling. */
+#cg-layer>img{animation:none}
+body.page-hidden *,body.page-hidden *:before,body.page-hidden *:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.title-art img,.actor img,.dust{will-change:auto}}

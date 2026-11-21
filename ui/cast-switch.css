@@ -1,0 +1,93 @@
+/* 角色切换条 + Claude / GPT / 千问 的情绪、记忆面板（2026-10-31，逻辑见 cast-switch.js）。
+   深色，和情绪页 / 日程表的皮肤一致。 */
+#layout .view.active.cs-on { display: flex !important; flex-direction: column !important; }
+#layout .view.active.cs-on > :not(.cs-bar) { flex: 1 1 auto; min-height: 0; }
+#layout .view.cs-cast > :not(.cs-bar):not(.cs-panel) { display: none !important; }
+#layout .view > .cs-panel[hidden] { display: none !important; }
+
+.cs-bar { flex: none !important; display: flex; align-items: center; gap: 6px; padding: 8px 14px; margin: 0 0 8px; border-radius: 14px;
+  background: linear-gradient(90deg, #0d1c2df2, #0b1624e6); border: 1px solid #94bee624; box-shadow: 0 6px 18px #0004; overflow-x: auto; scrollbar-width: none; }
+.cs-bar .cs-label { flex: none; margin-right: 6px; font: 600 12px/1 var(--font-ui, 'Microsoft YaHei'); color: #8ea6bf; letter-spacing: .04em; }
+.cs-bar .cs-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px 4px 4px !important; border-radius: 99px !important;
+  border: 1px solid #ffffff1a !important; background: #ffffff08 !important; color: #c9d6e6 !important; font: 600 13px/1 var(--font-ui, 'Microsoft YaHei') !important;
+  cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s; box-shadow: none !important; }
+.cs-bar .cs-chip:hover { background: #ffffff12 !important; border-color: #6cc6ff55 !important; }
+.cs-bar .cs-chip.on { background: #6cc6ff1f !important; border-color: #6cc6ff !important; color: #fff !important; box-shadow: 0 0 0 3px #6cc6ff22 !important; }
+.cs-bar .cs-chip:focus-visible { outline: 2px solid #6cc6ff; outline-offset: 2px; }
+.cs-ava { display: inline-block; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #1a2f47 var(--ava) 50% 7.5% / 300% auto no-repeat; border: 2px solid #ffffff3a; }
+.cs-chip.on .cs-ava { border-color: #fff; }
+.cs-ava.xl { width: 84px; height: 84px; border-width: 3px; box-shadow: 0 0 0 4px #6cc6ff2e, 0 10px 24px #0007; }
+
+.cs-panel { overflow: auto; padding: 20px 26px 30px; border-radius: 18px; color: #e8f1fa; font-family: var(--font-ui, 'Microsoft YaHei');
+  background: radial-gradient(ellipse at 85% 0%, #1d4a7a33, transparent 55%), #081421; border: 1px solid #94bee61f; }
+.cs-head small { font: 500 11px/1 Bahnschrift, 'Segoe UI', sans-serif; letter-spacing: .22em; color: #6cc6ff; }
+.cs-head h1 { margin: 6px 0 4px !important; font: 700 26px/1.2 'Noto Sans SC', 'Microsoft YaHei', sans-serif !important; color: #fff !important; }
+.cs-head p { margin: 0 0 16px; font-size: 13px; color: #8ea6bf; }
+.cs-empty { color: #8ea6bf; font-size: 13px; }
+.cs-empty.big { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 50px 0; text-align: center; line-height: 1.8; }
+
+/* 情绪 */
+.cs-mood { display: flex; align-items: center; gap: 20px; padding: 18px 22px; border-radius: 18px; border: 1px solid #6cc6ff33;
+  background: linear-gradient(120deg, #13304e, #0e2238 60%, #13263d); }
+.cs-mood[data-rig=claude] { background: linear-gradient(120deg, #3a2a1e, #1c2230 60%, #13263d); border-color: #ffa45a40; }
+.cs-mood[data-rig=gpt] { background: linear-gradient(120deg, #2a3446, #172338 60%, #13263d); border-color: #c8d4ea40; }
+.cs-mood[data-rig=qwen] { background: linear-gradient(120deg, #1a2c5c, #121f3e 60%, #13263d); border-color: #5a7dff40; }
+.cs-mood small { font: 500 11px/1 Bahnschrift, sans-serif; letter-spacing: .2em; color: #8ea6bf; }
+.cs-mood b { display: block; margin: 6px 0 4px; font: 700 22px/1.3 'Noto Sans SC', 'Microsoft YaHei', sans-serif; color: #fff; }
+.cs-mood span { font-size: 13px; color: #a3b8cc; }
+.cs-live { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; font-size: 12.5px; color: #8ea6bf; }
+.cs-live i { width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 4px #3ddc8422; }
+.cs-live em { font-style: normal; color: #62798f; }
+.cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.cs-stat { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; border: 1px solid #94bee624; background: #0d1c2d; }
+.cs-ring-wrap { position: relative; width: 64px; height: 64px; flex: none; display: grid; place-items: center; }
+.cs-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.cs-ring circle { fill: none; stroke-width: 6; }
+.cs-ring .bg { stroke: #ffffff14; }
+.cs-ring .fg { stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.cs-ring-wrap b { position: relative; font: 700 15px/1 Bahnschrift, 'Segoe UI', sans-serif; color: #fff; }
+.cs-stat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.cs-stat-main p { display: flex; justify-content: space-between; margin: 0; font-size: 13.5px; }
+.cs-stat-main p em { font-style: normal; font-size: 11.5px; color: #8ea6bf; }
+.cs-bar-track { position: relative; height: 4px; border-radius: 4px; background: #ffffff14; }
+.cs-bar-track i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; transition: width .6s ease; }
+.cs-bar-track u { position: absolute; top: -3px; width: 2px; height: 10px; margin-left: -1px; background: #fff9; border-radius: 1px; }
+.cs-stat-main small { font-size: 11px; color: #62798f; }
+.cs-hist { margin-top: 18px; padding: 16px 18px; border-radius: 16px; border: 1px solid #94bee624; background: #0d1c2d; }
+.cs-hist h3 { margin: 0 0 10px !important; font-size: 14px !important; color: #fff !important; }
+.cs-hist ul { list-style: none; margin: 0; padding: 0; }
+.cs-hist li { display: grid; grid-template-columns: 80px 1fr auto; gap: 12px; padding: 8px 0; border-top: 1px dashed #ffffff12; font-size: 12.5px; color: #c9d6e6; }
+.cs-hist li:first-child { border-top: 0; }
+.cs-hist time { color: #62798f; }
+.cs-hist em { font-style: normal; color: #9fd2ff; font-family: Bahnschrift, 'Segoe UI', sans-serif; }
+
+/* 记忆 */
+.cs-mem-add { display: flex; gap: 8px; flex-wrap: wrap; }
+.cs-mem-add input { flex: 1 1 180px; padding: 9px 12px !important; border-radius: 10px !important; border: 1px solid #ffffff1f !important; background: #ffffff0a !important; color: #e8f1fa !important; font: 13.5px var(--font-ui, 'Microsoft YaHei') !important; outline: none !important; box-shadow: none !important; }
+.cs-mem-add input[name=title] { flex: 0 1 200px; }
+.cs-mem-add input:focus { border-color: #6cc6ff !important; }
+.cs-btn { padding: 0 16px !important; height: 38px; border-radius: 10px !important; border: 1px solid #ffffff1f !important; background: #ffffff0d !important; color: #e8f1fa !important; font: 600 13px var(--font-ui, 'Microsoft YaHei') !important; cursor: pointer; }
+.cs-btn.primary { background: linear-gradient(135deg, #4c97ff, #2a6fe0) !important; border-color: transparent !important; color: #fff !important; }
+.cs-meta { margin: 12px 0; font-size: 12.5px; color: #8ea6bf; }
+.cs-mems { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.cs-mem { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; border: 1px solid #94bee624; background: linear-gradient(180deg, #11243a, #0d1c2d); }
+.cs-mem header { display: flex; align-items: center; gap: 8px; }
+.cs-mem header b { flex: 1; min-width: 0; font-size: 14px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-mem .mood { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #6cc6ff1a; color: #9fd2ff; }
+.cs-mem p { margin: 0; font-size: 13px; line-height: 1.7; color: #c9d6e6; }
+.cs-mem footer { display: flex; justify-content: space-between; font-size: 11.5px; color: #62798f; }
+.cs-x { border: 0 !important; background: none !important; color: #62798f !important; cursor: pointer; padding: 2px 4px !important; font-size: 12px !important; box-shadow: none !important; }
+.cs-x:hover { color: #ff8f8f !important; }
+@media (prefers-reduced-motion: reduce) { .cs-ring .fg, .cs-bar-track i { transition: none; } }
+
+/* 日程 / 小屋 / 识海：每位角色一个 iframe 叠在一起，切换时交叉淡入淡出（cast-switch.js 的 showFrame） */
+.cs-stage { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 18px; overflow: hidden; }
+.cs-stage > .cs-frame { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; border: 0; opacity: 0; transition: opacity .32s ease; }
+.cs-stage > .cs-frame.show { opacity: 1; }
+.cs-stage > .cs-frame:not(.on) { pointer-events: none; }
+.cs-bar .cs-chip.loading .cs-ava { animation: csPulse 1s ease-in-out infinite; }
+@keyframes csPulse { 50% { box-shadow: 0 0 0 4px #6cc6ff55; } }
+/* 情绪 / 记忆面板换人时淡入 */
+.view.cs-swap > .cs-panel, .view.cs-swap > :not(.cs-bar):not(.cs-panel) { animation: csIn .3s ease both; }
+@keyframes csIn { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .cs-stage > .cs-frame { transition: none; } .view.cs-swap > * { animation: none !important; } }

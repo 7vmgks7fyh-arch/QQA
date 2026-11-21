@@ -1,0 +1,11 @@
+/* Caption bubble: same look as the original companion bubble, pushed to the side of the character. */
+#view-lobby .workspace-voice-caption{position:fixed;left:52%;top:25%;bottom:auto;width:310px;max-width:calc(100vw - 28px);padding:18px 21px 13px;box-sizing:border-box;border:1px solid var(--companion-accent,#9addf0);border-radius:22px 22px 22px 7px;background:var(--companion-paper,#f0fbff);color:#31475a;box-shadow:0 12px 38px #061c3440;backdrop-filter:none;z-index:9;pointer-events:none;text-align:left;overflow:visible;transition:background .2s,border-color .2s,opacity .16s}
+#view-lobby .workspace-voice-caption strong{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--companion-ink,#35677e)}
+#view-lobby .workspace-voice-caption strong:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--companion-accent,#9addf0);flex:none}
+#view-lobby .workspace-voice-caption p{margin:12px 0;font:14px/1.85 var(--font-ui);color:#31475a;white-space:pre-wrap;overflow-wrap:anywhere;max-height:165px;overflow:auto}
+#view-lobby .workspace-voice-tail{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#view-lobby .workspace-voice-tail polygon{fill:var(--companion-paper,#f0fbff);stroke:var(--companion-accent,#9addf0);stroke-width:1;stroke-linejoin:round}
+#view-lobby .workspace-voice-caption[hidden],#view-lobby .workspace-voice-controls [hidden]{display:none!important}
+/* 角色聊天气泡出现时，语音字幕退到它上方，绝不叠在一起。 */
+#view-lobby .workspace-voice-caption.shift-up{transform:translateY(-100%);margin-top:-14px}
+@media(max-width:849px){#view-lobby .workspace-voice-caption{padding:14px;border-radius:18px}}

@@ -1,0 +1,79 @@
+/* Scoped to the service-start overlay; startup menu and workspace stay unchanged. */
+#loading-overlay.whale-loading{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;overflow:auto;background:#132c44 url('/assets/whale-maid/cafe.png') center/cover no-repeat;color:#edf9ff;font-family:var(--font-ui,system-ui,sans-serif)}
+#loading-overlay.whale-loading::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,#0c2448c9,#17384b60 48%,#112742b5),linear-gradient(0deg,#0c1c3de8,transparent 85%);pointer-events:none}
+#loading-overlay .whale-loading-card{position:relative;width:min(620px,100%);box-sizing:border-box;padding:36px 38px 26px;border:1px solid #d7f4ff55;border-radius:26px;background:linear-gradient(140deg,#123148ed,#192b48eb);box-shadow:0 24px 90px #04132966,0 1px #fff2 inset;color:#edf9ff}
+.whale-loading-eyebrow{color:#9edbea;font-size:10px;letter-spacing:.24em;margin-bottom:14px}.whale-loading-card h1{font-family:var(--font-ui,system-ui,sans-serif);font-size:clamp(23px,4vw,30px);color:#f5fbff;letter-spacing:.05em;margin:0 0 12px;line-height:1.4}.whale-loading-card #loading-status{color:#d2e5f0;font-size:13px;line-height:1.7;min-height:44px;overflow-wrap:anywhere;margin:0}
+.whale-loading-progress{position:relative;padding-top:116px;margin:8px 10px 12px}.whale-loading-track{position:relative;height:12px;border-radius:20px;background:#071d37;box-shadow:0 0 0 1px #b0e6ef40,inset 0 2px 5px #0004;overflow:visible}.whale-loading-fill{position:absolute;inset:0 auto 0 0;width:var(--boot-progress,8%);border-radius:20px;background:linear-gradient(90deg,#6384e9,#8cd9ee 65%,#d2fff2);box-shadow:0 0 20px #85deec66;transition:width .65s ease}
+.whale-loading-runner{position:absolute;left:var(--boot-progress,8%);bottom:9px;width:100px;height:110px;transform:translateX(-50%);transition:left .65s ease;filter:drop-shadow(0 5px 5px #061b3c66)}.whale-loading-meta{display:flex;justify-content:space-between;gap:12px;margin:15px 0 18px;font-size:11px;color:#a8ccdc}.whale-loading-meta strong{color:#d4fbf3;font-variant-numeric:tabular-nums;font-size:15px}.whale-loading-steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 20px}.whale-loading-steps li{flex:1;border-top:2px solid #6f96b34d;padding-top:8px;font-size:10px;color:#8facc1}.whale-loading-steps li.current{color:#e1fff8;border-color:#9ef3de}.whale-loading-steps li.done{color:#b2e6e3;border-color:#74c3d5}.whale-loading-details{border-top:1px solid #baddea25;padding-top:12px}.whale-loading-details summary{cursor:pointer;color:#a4c9da;font-size:11px}.whale-loading-card #loading-logs{margin:10px 0 0;max-height:105px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#071a2bad;border:1px solid #b7deec25;border-radius:10px;padding:12px;color:#c0d6e6;font:10px/1.7 ui-monospace,monospace}.whale-loading-note{color:#8eafc5;font-size:10px;line-height:1.7;margin:16px 0 0}.whale-loading-retry{margin:12px 0;border:1px solid #bbdffb88;border-radius:10px;padding:9px 17px;color:#edfaff;background:#315471;cursor:pointer}.whale-loading-retry[hidden]{display:none}.whale-loading-retry:focus-visible,.whale-loading-details summary:focus-visible{outline:2px solid #a9ffe3;outline-offset:4px}.whale-loading.is-error .whale-loading-fill{background:#e8b579;box-shadow:none}.whale-loading.is-error .whale-loading-runner *,.whale-loading.is-complete .whale-loading-runner *{animation-play-state:paused}
+@media(max-width:540px){#loading-overlay.whale-loading{padding:16px}.whale-loading-card#whale-loading-card{padding:25px 22px 20px;border-radius:20px}.whale-loading-progress{margin-left:24px;margin-right:24px}.whale-loading-steps{gap:5px}.whale-loading-steps li{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.whale-loading-runner *{animation:none!important}.whale-loading-fill,.whale-loading-runner{transition:none}}
+
+/* User-provided 61-frame chibi sequence; fixed registration prevents pose jitter. */
+.whale-loading-progress{padding-top:144px}
+.whale-loading-runner{width:128px;height:128px;bottom:5px;left:clamp(38px,var(--boot-progress,8%),calc(100% - 38px))}
+.whale-loading-sprite{display:block;width:128px;height:128px;background:url('/assets/whale-maid/loading-chibi-sheet-clean.png?v=20261019-edge1') 0 0/1024px 1024px no-repeat;animation:whale-chibi-frames 4.88s steps(1,end) infinite}
+.whale-loading.is-error .whale-loading-sprite,.whale-loading.is-complete .whale-loading-sprite{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.whale-loading-sprite{animation:none!important}}
+@keyframes whale-chibi-frames{
+0.000000%{background-position:0px 0px}
+1.639344%{background-position:-128px 0px}
+3.278689%{background-position:-256px 0px}
+4.918033%{background-position:-384px 0px}
+6.557377%{background-position:-512px 0px}
+8.196721%{background-position:-640px 0px}
+9.836066%{background-position:-768px 0px}
+11.475410%{background-position:-896px 0px}
+13.114754%{background-position:0px -128px}
+14.754098%{background-position:-128px -128px}
+16.393443%{background-position:-256px -128px}
+18.032787%{background-position:-384px -128px}
+19.672131%{background-position:-512px -128px}
+21.311475%{background-position:-640px -128px}
+22.950820%{background-position:-768px -128px}
+24.590164%{background-position:-896px -128px}
+26.229508%{background-position:0px -256px}
+27.868852%{background-position:-128px -256px}
+29.508197%{background-position:-256px -256px}
+31.147541%{background-position:-384px -256px}
+32.786885%{background-position:-512px -256px}
+34.426230%{background-position:-640px -256px}
+36.065574%{background-position:-768px -256px}
+37.704918%{background-position:-896px -256px}
+39.344262%{background-position:0px -384px}
+40.983607%{background-position:-128px -384px}
+42.622951%{background-position:-256px -384px}
+44.262295%{background-position:-384px -384px}
+45.901639%{background-position:-512px -384px}
+47.540984%{background-position:-640px -384px}
+49.180328%{background-position:-768px -384px}
+50.819672%{background-position:-896px -384px}
+52.459016%{background-position:0px -512px}
+54.098361%{background-position:-128px -512px}
+55.737705%{background-position:-256px -512px}
+57.377049%{background-position:-384px -512px}
+59.016393%{background-position:-512px -512px}
+60.655738%{background-position:-640px -512px}
+62.295082%{background-position:-768px -512px}
+63.934426%{background-position:-896px -512px}
+65.573770%{background-position:0px -640px}
+67.213115%{background-position:-128px -640px}
+68.852459%{background-position:-256px -640px}
+70.491803%{background-position:-384px -640px}
+72.131148%{background-position:-512px -640px}
+73.770492%{background-position:-640px -640px}
+75.409836%{background-position:-768px -640px}
+77.049180%{background-position:-896px -640px}
+78.688525%{background-position:0px -768px}
+80.327869%{background-position:-128px -768px}
+81.967213%{background-position:-256px -768px}
+83.606557%{background-position:-384px -768px}
+85.245902%{background-position:-512px -768px}
+86.885246%{background-position:-640px -768px}
+88.524590%{background-position:-768px -768px}
+90.163934%{background-position:-896px -768px}
+91.803279%{background-position:0px -896px}
+93.442623%{background-position:-128px -896px}
+95.081967%{background-position:-256px -896px}
+96.721311%{background-position:-384px -896px}
+98.360656%{background-position:-512px -896px}
+100%{background-position:0 0}}

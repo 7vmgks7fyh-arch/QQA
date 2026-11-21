@@ -1,0 +1,11 @@
+/* Keep motion on small composited surfaces, rather than re-filtering moving scenery. */
+body.workspace-lobby .view.active{animation:motion-view-in .18s ease-out}
+@keyframes motion-view-in{from{opacity:0}to{opacity:1}}
+body.workspace-lobby :is(.session-item,.chat-item,.sitem){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease!important}
+body.workspace-lobby :is(#tabs,.list-pane){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.workspace-lobby.workspace-panel-open :is(.workspace-bg,.workspace-rays,#workspace-character),body.wl-page-hidden :is(.workspace-bg,.workspace-rays,#workspace-character){animation-play-state:paused!important}
+body.workspace-lobby.workspace-panel-open #workspace-particles{visibility:hidden}
+/* Filtering a full-height animated alpha image repeatedly rasterizes its silhouette. */
+body.workspace-lobby #workspace-character{filter:none!important;transition:opacity .22s;will-change:transform}
+body.workspace-lobby.workspace-panel-open #workspace-character{will-change:auto}
+@media(prefers-reduced-motion:reduce){body.workspace-lobby .view.active{animation:none}}

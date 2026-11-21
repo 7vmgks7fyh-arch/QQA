@@ -1,0 +1,13 @@
+/* Only the 64px sprite is interactive; the rest of the road stays click-through. */
+#companion-road .companion-runners{overflow:visible;pointer-events:none}
+#companion-road .road-runner{width:64px;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;animation-name:companion-draggable-lap}
+#companion-road .road-runner i{pointer-events:none;transform-origin:50% 12%}
+@keyframes companion-draggable-lap{from{transform:translate3d(-70px,0,0)}to{transform:translate3d(calc(100vw + 10px),0,0)}}
+#companion-road .road-runner.is-held{position:fixed;left:var(--grab-x);top:var(--grab-y);bottom:auto;animation:none!important;transform:none!important;z-index:100;cursor:grabbing;will-change:left,top;filter:drop-shadow(0 12px 6px #091a354d)}
+#companion-road .road-runner.is-held i{animation:companion-held .5s ease-in-out infinite alternate;transform:rotate(var(--grab-tilt,0deg)) scale(1.08)}
+#companion-road .road-runner.is-held i:before{animation-play-state:paused!important;transform:translate3d(-192px,0,0)!important}
+@keyframes companion-held{from{rotate:-9deg;translate:0 -3px}to{rotate:9deg;translate:0 2px}}
+#companion-road .road-runner.just-landed i{transform-origin:center bottom;animation:companion-land .4s ease-out}
+@keyframes companion-land{0%{transform:translateY(-22px) scale(.92,1.1)}45%{transform:translateY(0) scale(1.12,.85)}75%{transform:translateY(-5px) scale(.96,1.04)}100%{transform:translateY(0) scale(1)}}
+body.companion-dragging,body.companion-dragging *{cursor:grabbing!important;user-select:none!important}
+@media(prefers-reduced-motion:reduce){#companion-road .road-runner.is-held i,#companion-road .road-runner.just-landed i{animation:none;transform:none}}

@@ -1,0 +1,455 @@
+/* QQAgent · dark teal / warm cream management pages.
+ * Load AFTER workbench-seasalt.css. Shell and workbench-deep activation are owned
+ * by the host stylesheet/script. No selectors below reach another view or modal.
+ * Existing .active/.leaving display, setcard folding and native controls survive.
+ */
+
+/* Local aliases override the earlier sea-salt palette only inside these views. */
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) {
+  --ss-paper: #f8f6f1;
+  --ss-surface: #0a1825;
+  --ss-wash: #eeeee5;
+  --ss-blue: #e2ebe2;
+  --ss-line: #dcded3;
+  --ss-line-strong: #b8c7ba;
+  --ss-ink: #203444;
+  --ss-muted: #53655f;
+  --ss-faint: #62716a;
+  --ss-accent: #365e4c;
+  --ss-ok: #35634c;
+  --ss-ok-soft: #e5eee3;
+  --ss-ok-line: #a7c3ac;
+  --ss-warn: #815f2a;
+  --ss-warn-soft: #f4ead4;
+  --ss-warn-line: #d8c196;
+  --ss-err: #96494b;
+  --ss-err-soft: #f6e8e3;
+  --ss-err-line: #d9b3aa;
+  --ss-shadow: 0 5px 18px #00000014;
+  --bg0: #0a1825;
+  --bg1: #f8f6f1;
+  --bg2: #eeeee5;
+  --bg3: #e2ebe2;
+  --bd: #dcded3;
+  --bd2: #b8c7ba;
+  --tx: #203444;
+  --tx2: #53655f;
+  --tx3: #62716a;
+  --ac: #365e4c;
+  --ac-soft: #e2ebe2;
+  --ac-line: #abc4b2;
+  --ok: #35634c;
+  --ok-soft: #e5eee3;
+  --ok-line: #a7c3ac;
+  --warn: #815f2a;
+  --warn-soft: #f4ead4;
+  --warn-line: #d8c196;
+  --err: #96494b;
+  --err-soft: #f6e8e3;
+  --err-line: #d9b3aa;
+  --bg: #f8f6f1;
+  --bg-2: #eeeee5;
+  --bg-3: #e2ebe2;
+  --text: #203444;
+  --muted: #53655f;
+  --faint: #62716a;
+  --border: #dcded3;
+  --accent: #365e4c;
+  --green: #35634c;
+  --red: #96494b;
+  --orange: #815f2a;
+  --hover: #e9eee4;
+  --active: #e2ebe2;
+  --inset-bg: #eeeee5;
+  --vn-paper: #f8f6f1;
+  --vn-ink: #203444;
+  --vn-line: #dcded3;
+  --vn-accent: #365e4c;
+  --vn-accent-soft: #e2ebe2;
+  --vn-accent-line: #abc4b2;
+  min-width: 0;
+  background: #0a1825 !important;
+  color: #e7e9df;
+  color-scheme: light;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) > :is(.usage-pane, .snowluma-pane, .settings-pane) {
+  min-width: 0;
+  padding: 30px clamp(18px, 3vw, 42px) 44px;
+  background: #0a1825 !important;
+  color: #e7e9df;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-wrap {
+  width: 100%;
+  max-width: 1120px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-head {
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 18px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma) :is(.usage-head h2, .snowluma-page-card > h2),
+body.workspace-lobby.workbench-deep #layout #view-settings #settings-form > h3 {
+  color: #f0eee5;
+  font-size: clamp(22px, 2.1vw, 28px);
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-h3 {
+  color: #dce6dc;
+  font-size: 15px;
+  margin: 25px 0 12px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-wrap > .hint {
+  color: #bdcbc6;
+  font-size: 12px;
+  line-height: 1.85;
+  max-width: 100%;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-wrap > .hint code {
+  color: #e1dbbf;
+  background: #1a303b;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-days {
+  flex-wrap: wrap;
+  gap: 9px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .uc-tag {
+  color: #c0d5c5;
+  background: #1b342f;
+  border: 1px solid #3b5d50;
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .module-search {
+  flex: 1 1 210px;
+  max-width: 390px;
+  min-width: 0;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 13px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 21px 23px;
+  border: 1px solid #dcded3 !important;
+  border-radius: 13px !important;
+  background: #f8f6f1 !important;
+  color: #203444;
+  box-shadow: 0 5px 16px #00000014;
+  opacity: 1;
+}
+/* Purely decorative icon block: the template has no real icon/status node.
+ * Empty content avoids fabricating a control, a capability or status text. */
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard::before {
+  content: '';
+  display: block;
+  width: 52px;
+  aspect-ratio: 1;
+  border: 1px solid #b3c8b8;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8aac98, #cad8bd);
+  box-shadow: inset 0 0 0 13px #f8f6f13d;
+  pointer-events: none;
+}
+body.workspace-lobby.workbench-deep #layout #view-plugins .mcard::before {
+  background: linear-gradient(135deg, #c8ad7e, #e7d5ae);
+  border-color: #d3bf96;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard:hover {
+  border-color: #91af9c !important;
+  background: #fbfaf5 !important;
+  box-shadow: 0 6px 20px #00000020;
+  transform: none;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard.mcard-on {
+  border-color: #a7c3ac !important;
+  background: #f8f6f1 !important;
+  box-shadow: inset 4px 0 #7ea994, 0 5px 16px #00000014;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard.mcard-dep {
+  border-color: #d8c196 !important;
+  background: #f8f6f1 !important;
+  box-shadow: inset 4px 0 #c0a16c;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard.mcard-broken {
+  border-color: #d9b3aa !important;
+  background: #f8f6f1 !important;
+  box-shadow: inset 4px 0 #b97f77;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard.mcard-off::before {
+  background: #d8ddd4;
+  border-color: #c5cdc2;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-main { gap: 8px; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-name {
+  color: #203444;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .skill-card__ver {
+  display: inline-block;
+  color: #667363;
+  background: #eceee3;
+  border: 1px solid #d9dece;
+  border-radius: 5px;
+  padding: 1px 6px;
+  margin-left: 6px;
+  font: 11px/1.5 var(--font-mono, monospace);
+  vertical-align: middle;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-tool-id {
+  color: #48604e;
+  background: #e9eddf;
+  border-color: #d1dbc8;
+  border-radius: 5px;
+  padding: 2px 7px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: #53655f;
+  font-size: 12.5px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-err {
+  color: #96494b;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-dep .mcard-err { color: #815f2a; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-acts { gap: 8px; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) :is(.mcard-gear, .mcard-upload) {
+  width: 38px;
+  height: 38px;
+  background: #eeeee5;
+  color: #3f5d4d;
+  border: 1px solid #bdc9b8;
+  border-radius: 9px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) :is(.mcard-gear, .mcard-upload):hover {
+  background: #dce8d9;
+  color: #244d3d;
+}
+
+/* Actual sidebar and actual fold cards, not a replacement settings form. */
+body.workspace-lobby.workbench-deep #layout #view-settings #settings-sidebar {
+  flex: 0 0 214px;
+  width: 214px;
+  min-width: 0;
+  padding: 22px 15px;
+  background: #102330 !important;
+  border-color: #28414b !important;
+  color: #cad7ce;
+  gap: 6px;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings .settings-runstate {
+  padding: 13px;
+  background: #182f39;
+  color: #dce6dc;
+  border: 1px solid #34504e !important;
+  border-radius: 11px;
+  line-height: 1.6;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings .settings-runstate .muted { color: #b8c9bd; overflow-wrap: anywhere; }
+body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu { gap: 6px; }
+body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu-item {
+  padding: 11px 13px;
+  color: #c7d4cc;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  line-height: 1.5;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu-item:hover {
+  color: #edf0e6;
+  background: #1b3640;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu-item.active {
+  background: #29483f;
+  color: #e2ebd8;
+  border-color: #446957;
+  box-shadow: inset 3px 0 #7ea994;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu-item.egg-hot {
+  color: #e2cfab;
+  border: 1px dashed #6b664e;
+  background: #243436;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings #settings-form > :is(.setsub, .hint) { color: #bdcbc6; line-height: 1.8; }
+body.workspace-lobby.workbench-deep #layout #view-settings #settings-form > h3 { margin-bottom: 9px; }
+body.workspace-lobby.workbench-deep #layout #view-settings :is(.setcard, .price-card, .tool-category, .tool-card, .tier-bar, .tier-param, .health-card, .prompt-preview-card, .collapsible) {
+  background: #f8f6f1 !important;
+  border: 1px solid #dcded3 !important;
+  color: #203444;
+  border-radius: 13px !important;
+  box-shadow: 0 5px 16px #00000014;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings .setcard + .setcard { margin-top: 16px; }
+body.workspace-lobby.workbench-deep #layout #view-settings .setcard-head { padding: 19px 21px; gap: 13px; }
+body.workspace-lobby.workbench-deep #layout #view-settings .setcard-head:hover { background: #eeeee5; }
+body.workspace-lobby.workbench-deep #layout #view-settings .setcard-head h4 { color: #203444; font-size: 15px; }
+body.workspace-lobby.workbench-deep #layout #view-settings .sc-ico {
+  width: 39px;
+  height: 39px;
+  background: #dfe8d8;
+  color: #365e4c;
+  border: 1px solid #c2d1b9;
+  border-radius: 10px;
+}
+body.workspace-lobby.workbench-deep #layout #view-settings .sc-ico.gray { background: #eee5d3; color: #815f2a; border-color: #dbccae; }
+body.workspace-lobby.workbench-deep #layout #view-settings :is(.sc-sub, .sc-val) { color: #62716a; overflow-wrap: anywhere; }
+body.workspace-lobby.workbench-deep #layout #view-settings .sc-val { max-width: 45%; white-space: normal; }
+body.workspace-lobby.workbench-deep #layout #view-settings .setcard-body { padding-left: 21px; padding-right: 21px; }
+body.workspace-lobby.workbench-deep #layout #view-settings .fold-inner { border-color: #dcded3; }
+/* Do not override fold-body grid rows/closed overflow: JS owns folding. */
+body.workspace-lobby.workbench-deep #layout #view-settings :is(.field, .sr-r, .field-row, .checkbox-row, .setrow) { min-width: 0; }
+body.workspace-lobby.workbench-deep #layout #view-settings :is(.field label, .hint, .muted, .setrow .sr-l span) { color: #53655f; }
+body.workspace-lobby.workbench-deep #layout #view-settings :is(.setcard, .price-card, .tool-category) :is(h3, h4, strong) { color: #203444; }
+body.workspace-lobby.workbench-deep #layout #view-settings .field > div { max-width: 100%; flex-wrap: wrap; }
+body.workspace-lobby.workbench-deep #layout #view-settings :is(.switch, .checkbox-row) { line-height: 1.7; }
+body.workspace-lobby.workbench-deep #layout #view-settings .switch .track { background: #bdc7ba; }
+body.workspace-lobby.workbench-deep #layout #view-settings .switch input:checked ~ .track { background: #6c967e; }
+body.workspace-lobby.workbench-deep #layout #view-settings .switch input:focus-visible ~ .track { outline: 2px solid #577e64; outline-offset: 3px; }
+
+/* SnowLuma: existing connection/kernel/service controls and real logs. */
+body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-page-card { max-width: 1040px; gap: 18px; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma :is(.quick-start-section, .snowluma-qq-section, .sl-log-block) {
+  background: #f8f6f1 !important;
+  color: #203444;
+  border: 1px solid #dcded3 !important;
+  border-radius: 13px !important;
+  padding: 21px 24px;
+  box-shadow: 0 5px 16px #00000014 !important;
+  min-width: 0;
+}
+body.workspace-lobby.workbench-deep #layout #view-snowluma .quick-start-section { margin-bottom: 0 !important; border-left: 4px solid #bfa16e !important; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-qq-section { gap: 12px; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-state-row { color: #53655f; overflow-wrap: anywhere; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-state-row strong { color: #203444; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma :is(.muted, .hint) { color: #62716a; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-actions { padding-top: 12px; border-top: 1px solid #dcded3; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .sl-sep { border-color: #2c444c; margin: 0; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .sl-log-head { color: #43594b; line-height: 1.7; margin-bottom: 7px; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-qq-section .sl-log-block { padding: 12px 0 0; border: 0 !important; box-shadow: none !important; }
+body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-logs-view {
+  background: #edeee6;
+  color: #405349;
+  border: 1px solid #d6ddcf;
+  border-radius: 9px;
+  padding: 13px 15px;
+  max-width: 100%;
+  /* Existing max-height and overflow:auto intentionally retain log follow-tail. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-snowluma, #view-settings) .dot-on { background: #527c60; box-shadow: none; }
+body.workspace-lobby.workbench-deep #layout :is(#view-snowluma, #view-settings) .dot-off { background: #87938b; box-shadow: none; }
+
+/* Shared controls are limited to these four roots, never shell or overlays. */
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) .btn {
+  background: #eeeee5;
+  color: #365e4c;
+  border: 1px solid #b8c7ba;
+  border-radius: 8px;
+  box-shadow: none;
+  min-height: 34px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(.btn-primary, button[type='submit'], #skills-add-btn, #plugins-add-btn) {
+  background: #7ea994 !important;
+  color: #142b25 !important;
+  border: 1px solid #93b6a2 !important;
+  box-shadow: none;
+  filter: none;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) .btn-danger {
+  background: #f6e8e3;
+  color: #96494b !important;
+  border-color: #d9b3aa !important;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) button:disabled { opacity: .58; cursor: not-allowed; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='hidden']), textarea, select) {
+  background: #fffdf7 !important;
+  color: #203444;
+  border: 1px solid #b8c7ba !important;
+  border-radius: 8px !important;
+  min-width: 0;
+  max-width: 100%;
+  box-shadow: none;
+  color-scheme: light;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(input, textarea)::placeholder { color: #6c7a70; opacity: 1; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(input, select, textarea):focus {
+  border-color: #6c967e !important;
+  outline: 2px solid #a4bea5 !important;
+  outline-offset: 2px;
+  box-shadow: none;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(input[type='checkbox'], input[type='radio']) { accent-color: #527c60; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(button, [role='button']):focus-visible {
+  outline: 2px solid #a4bea5;
+  outline-offset: 3px;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(.badge, .tag, .chip, .tool-dep) {
+  color: #53655f;
+  background: #eeeee5 !important;
+  border-color: #d1d9ca !important;
+  box-shadow: none;
+}
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(.badge.ok, .vbadge.ok) { color: #35634c; background: #e5eee3 !important; border-color: #a7c3ac !important; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) :is(.badge.warn, .vbadge.unk) { color: #815f2a; background: #f4ead4 !important; border-color: #d8c196 !important; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) .badge.err { color: #96494b; background: #f6e8e3 !important; border-color: #d9b3aa !important; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) .badge.ac { color: #365e4c; background: #e2ebe2 !important; border-color: #abc4b2 !important; }
+body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) .empty-hint { color: #bdcbc6; line-height: 1.8; }
+body.workspace-lobby.workbench-deep #layout #view-settings :is(.setcard, .tool-category) .empty-hint { color: #62716a; }
+
+@media (max-width: 900px) {
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) > :is(.usage-pane, .snowluma-pane, .settings-pane) { padding: 24px 20px 34px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings #settings-sidebar { width: 174px; flex-basis: 174px; padding: 18px 10px; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard { padding: 18px; gap: 13px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .setcard-head { flex-wrap: wrap; padding: 17px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .sc-val { max-width: 100%; }
+}
+@media (max-width: 680px) {
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .module-grid { grid-template-columns: 1fr; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins, #view-snowluma, #view-settings) > :is(.usage-pane, .snowluma-pane, .settings-pane) { padding: 20px 14px 32px; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-head { gap: 10px; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-head h2 { flex: 1 1 55%; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .module-search { order: 3; flex: 1 1 100%; max-width: none; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .usage-days { margin-left: 0; flex: 1 1 100%; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard { grid-template-columns: 38px minmax(0, 1fr); gap: 12px; padding: 17px 15px; align-items: start; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard::before { width: 38px; border-radius: 9px; box-shadow: inset 0 0 0 9px #f8f6f13d; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-name { font-size: 15px; }
+  body.workspace-lobby.workbench-deep #layout :is(#view-skills, #view-plugins) .mcard-acts { grid-column: 2; justify-self: end; margin-left: 0; }
+  body.workspace-lobby.workbench-deep #layout #view-settings { flex-direction: column; overflow-y: auto; }
+  body.workspace-lobby.workbench-deep #layout #view-settings #settings-form { flex: 0 0 auto; overflow: visible; }
+  body.workspace-lobby.workbench-deep #layout #view-settings #settings-sidebar { flex: 0 0 auto; width: 100%; max-height: none; overflow: visible; padding: 12px; border-right: 0; border-bottom: 1px solid #28414b; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .settings-runstate { display: flex; margin-bottom: 10px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu-item { width: auto; padding: 8px 10px; font-size: 12px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .settings-menu-item.egg-hot { margin: 0; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .setcard-head { padding: 16px; gap: 10px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .setcard-body { padding-left: 16px; padding-right: 16px; }
+  body.workspace-lobby.workbench-deep #layout #view-settings .field { flex-basis: 100%; min-width: 0; }
+  body.workspace-lobby.workbench-deep #layout #view-settings :is(.setrow, .sr-r, .pc-row) { flex-wrap: wrap; }
+  body.workspace-lobby.workbench-deep #layout #view-snowluma :is(.quick-start-section, .snowluma-qq-section, .sl-log-block) { padding: 18px 16px; }
+  body.workspace-lobby.workbench-deep #layout #view-snowluma .snowluma-actions .btn { flex: 0 1 auto; }
+  body.workspace-lobby.workbench-deep #layout #view-snowluma .sl-log-level { margin-left: 0; }
+}

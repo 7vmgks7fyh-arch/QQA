@@ -1,0 +1,858 @@
+/* ══════════════════════════════════════════════════════════════
+   QQ Agent · Visual Novel Edition
+   完整保留原有功能，采用 AnimaVN 视觉语言重新设计
+   ══════════════════════════════════════════════════════════════ */
+
+/* ══ 1. Design Tokens ══ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  
+  /* AnimaVN 浅色优雅风格 */
+  --ink: #2a2a33;
+  --ink-dim: rgba(42, 42, 51, 0.56);
+  --ink-faint: rgba(42, 42, 51, 0.28);
+  --paper: #fbfaf8;
+  --paper-warm: #fefdfb;
+  --line: rgba(42, 42, 51, 0.18);
+  --line-soft: rgba(42, 42, 51, 0.08);
+  --acc: #6ab6e8;
+  --acc-soft: rgba(106, 182, 232, 0.12);
+  --acc-line: rgba(106, 182, 232, 0.35);
+  --ok: #4aaf77;
+  --ok-soft: rgba(74, 175, 119, 0.10);
+  --ok-line: rgba(74, 175, 119, 0.35);
+  --warn: #dd9f3f;
+  --warn-soft: rgba(221, 159, 63, 0.10);
+  --warn-line: rgba(221, 159, 63, 0.35);
+  --err: #d67a7f;
+  --err-soft: rgba(214, 122, 127, 0.10);
+  --err-line: rgba(214, 122, 127, 0.35);
+  
+  /* 字体 */
+  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --latin: 'Cormorant Garamond', 'EB Garamond', Garamond, 'Palatino Linotype', Palatino, serif;
+  --sans: 'Noto Sans SC', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+  
+  /* 圆角 */
+  --r-xs: 0.4vh;
+  --r-sm: 0.6vh;
+  --r-md: 0.8vh;
+  --r-lg: 1.2vh;
+  --r-full: 999px;
+  
+  /* 动画 */
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  
+  /* 阴影 */
+  --shadow-sm: 0 0.2vh 0.6vh rgba(60, 50, 70, 0.08);
+  --shadow-md: 0 0.5vh 1.5vh rgba(60, 50, 70, 0.12);
+  --shadow-lg: 0 1vh 3vh rgba(60, 50, 70, 0.18);
+  
+  /* 旧变量兼容（保持 JS 兼容性） */
+  --bg: var(--paper);
+  --bg0: var(--paper);
+  --bg1: var(--paper-warm);
+  --bg2: #f5f3f0;
+  --bg3: #ebe8e4;
+  --bd: var(--line);
+  --bd2: var(--line-soft);
+  --tx: var(--ink);
+  --tx2: var(--ink-dim);
+  --tx3: var(--ink-faint);
+  --ac: var(--acc);
+  --text: var(--ink);
+  --muted: var(--ink-dim);
+  --faint: var(--ink-faint);
+  --border: var(--line);
+  --accent: var(--acc);
+  --green: var(--ok);
+  --red: var(--err);
+  --orange: var(--warn);
+  --layer-0: var(--paper);
+  --layer-1: var(--paper-warm);
+  --layer-2: var(--bg2);
+  --layer-3: var(--bg3);
+  --hover: rgba(106, 182, 232, 0.06);
+  --active: rgba(106, 182, 232, 0.12);
+  --overlay: rgba(251, 250, 248, 0.96);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  
+  /* 暗色模式：保持深色但更温暖 */
+  --ink: #e3e6ef;
+  --ink-dim: rgba(227, 230, 239, 0.62);
+  --ink-faint: rgba(227, 230, 239, 0.32);
+  --paper: #15151a;
+  --paper-warm: #1a1a20;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --acc: #6ab6e8;
+  --acc-soft: rgba(106, 182, 232, 0.12);
+  --acc-line: rgba(106, 182, 232, 0.35);
+  
+  --bg: #15151a;
+  --bg0: #15151a;
+  --bg1: #1a1a20;
+  --bg2: #20212a;
+  --bg3: #28293a;
+  --bd: rgba(255, 255, 255, 0.12);
+  --bd2: rgba(255, 255, 255, 0.06);
+  --tx: #e3e6ef;
+  --tx2: rgba(227, 230, 239, 0.62);
+  --tx3: rgba(227, 230, 239, 0.32);
+  --hover: rgba(255, 255, 255, 0.045);
+  --active: rgba(255, 255, 255, 0.08);
+  --overlay: rgba(21, 21, 26, 0.94);
+  
+  --shadow-sm: 0 0.2vh 0.6vh rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 0.5vh 1.5vh rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 1vh 3vh rgba(0, 0, 0, 0.5);
+}
+
+/* ══ 2. Reset & Base ══ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: clamp(13px, 1.8vh, 16px);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  outline: none;
+}
+
+input, textarea, select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0.6vh 1vh;
+  outline: none;
+  transition: border-color var(--dur-fast);
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--acc);
+}
+
+img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+a {
+  color: var(--acc);
+  text-decoration: none;
+  transition: opacity var(--dur-fast);
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: var(--r-full);
+  transition: background var(--dur-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-dim);
+}
+
+/* ══ 3. Stage Layout（舞台布局）══ */
+.vn-stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 背景层 */
+.vn-bgs {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--bg2);
+}
+
+.vn-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.vn-bg.active {
+  opacity: 1;
+}
+
+.vn-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: ken-burns 20s ease-in-out infinite alternate;
+}
+
+@keyframes ken-burns {
+  from { transform: scale(1.08) translate(-0.8%, 0.4%); }
+  to { transform: scale(1.02); }
+}
+
+/* 角色立绘 */
+.vn-sprite {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28vw;
+  height: 85vh;
+  pointer-events: none;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.vn-sprite-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: vn-breathe 5.5s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+@keyframes vn-breathe {
+  50% { transform: translateY(-0.6%) scale(1.008); }
+}
+
+.vn-sprite img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: 
+    brightness(1.05) 
+    contrast(1.05)
+    drop-shadow(-6px 0 24px rgba(60, 50, 70, 0.3))
+    drop-shadow(0 8px 40px rgba(60, 50, 70, 0.2));
+}
+
+.vn-sprite-glow {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  height: 350px;
+  background: radial-gradient(ellipse, var(--acc-soft) 0%, transparent 65%);
+  filter: blur(60px);
+  animation: vn-glow-pulse 4s ease-in-out infinite;
+  opacity: 0.6;
+}
+
+@keyframes vn-glow-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+/* 白纱渐变层 */
+.vn-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg,
+    var(--overlay) 0%,
+    rgba(251, 250, 248, 0.88) 22%,
+    rgba(251, 250, 248, 0.45) 38%,
+    rgba(251, 250, 248, 0) 52%
+  );
+  z-index: 10;
+  pointer-events: none;
+}
+
+[data-theme='dark'] .vn-veil {
+  background: linear-gradient(100deg,
+    rgba(21, 21, 26, 0.94) 0%,
+    rgba(21, 21, 26, 0.85) 22%,
+    rgba(21, 21, 26, 0.40) 38%,
+    rgba(21, 21, 26, 0) 52%
+  );
+}
+
+/* 暖光效果 */
+.vn-bloom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(75vh 55vh at 82% 15%, rgba(255, 248, 235, 0.35), transparent 70%);
+  mix-blend-mode: screen;
+  z-index: 11;
+  opacity: 0.8;
+}
+
+[data-theme='dark'] .vn-bloom {
+  background: radial-gradient(75vh 55vh at 82% 15%, rgba(106, 182, 232, 0.08), transparent 70%);
+}
+
+/* Canvas 光尘 */
+.vn-motes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 12;
+}
+
+/* 装饰画框 */
+.vn-frame {
+  position: absolute;
+  inset: 2.4vh;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  outline: 1px solid var(--line-soft);
+  outline-offset: 0.5vh;
+  pointer-events: none;
+  z-index: 13;
+  opacity: 0.5;
+}
+
+.vn-frame .star {
+  position: absolute;
+  width: 2vh;
+  height: 2vh;
+  fill: currentColor;
+  color: var(--paper);
+  filter: drop-shadow(0 0 0.3vh var(--line));
+}
+
+.vn-frame .star:nth-child(1) { left: -1vh; top: -1vh; }
+.vn-frame .star:nth-child(2) { right: -1vh; top: -1vh; }
+.vn-frame .star:nth-child(3) { left: -1vh; bottom: -1vh; }
+.vn-frame .star:nth-child(4) { right: -1vh; bottom: -1vh; }
+
+/* ══ 4. Top Bar（顶栏）══ */
+.vn-topbar {
+  position: relative;
+  z-index: 100;
+  height: 64px;
+  padding: 0 2.5vh;
+  display: flex;
+  align-items: center;
+  gap: 2vh;
+  background: var(--overlay);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+.vn-brand {
+  display: flex;
+  align-items: center;
+  gap: 1.5vh;
+  margin-right: auto;
+}
+
+.vn-brand-icon {
+  width: 4.5vh;
+  height: 4.5vh;
+  background: linear-gradient(135deg, #7ec4f8 0%, #5ba3e0 100%);
+  border-radius: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4vh;
+  box-shadow: 
+    0 0.4vh 1.2vh rgba(106, 182, 232, 0.25),
+    inset 0 0.1vh 0.2vh rgba(255, 255, 255, 0.3);
+}
+
+.vn-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2vh;
+}
+
+.vn-brand-title {
+  font: 700 clamp(16px, 2.2vh, 20px) / 1.1 var(--serif);
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.vn-brand-sub {
+  font: 500 clamp(10px, 1.3vh, 12px) / 1 var(--sans);
+  letter-spacing: 0.25em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+}
+
+.vn-status-chips {
+  display: flex;
+  align-items: center;
+  gap: 1.5vh;
+  font-size: clamp(12px, 1.6vh, 14px);
+  color: var(--ink-dim);
+}
+
+.vn-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6vh;
+  padding: 0.6vh 1.2vh;
+  background: var(--line-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  transition: all var(--dur-fast);
+}
+
+.vn-chip:hover {
+  background: var(--hover);
+  border-color: var(--acc-line);
+}
+
+.vn-dot {
+  width: 0.8vh;
+  height: 0.8vh;
+  border-radius: 50%;
+  background: var(--tx3);
+}
+
+.vn-dot.on {
+  background: var(--ok);
+  animation: vn-pulse 2s ease-in-out infinite;
+}
+
+@keyframes vn-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.vn-sep {
+  width: 1px;
+  height: 1.8vh;
+  background: var(--line);
+}
+
+/* ══ 5. Navigation Tabs ══ */
+.vn-nav {
+  position: relative;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 0.5vh;
+  padding: 0 2.5vh;
+  height: 52px;
+  background: var(--overlay);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.vn-nav::-webkit-scrollbar {
+  height: 4px;
+}
+
+.vn-tab {
+  position: relative;
+  padding: 1vh 2vh;
+  font: 600 clamp(13px, 1.7vh, 15px) / 1 var(--serif);
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  border-radius: var(--r-sm);
+  transition: all var(--dur-fast);
+  white-space: nowrap;
+}
+
+.vn-tab::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.8vh;
+  width: 0;
+  height: 2px;
+  background: var(--acc);
+  transform: translateX(-50%);
+  transition: width var(--dur-base) var(--ease-out);
+}
+
+.vn-tab:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.vn-tab.active {
+  color: var(--acc);
+}
+
+.vn-tab.active::before {
+  width: 60%;
+}
+
+.vn-nav-spacer {
+  flex: 1;
+  min-width: 2vh;
+}
+
+.vn-nav-btn {
+  padding: 0.8vh 1.5vh;
+  font: 600 clamp(12px, 1.5vh, 14px) / 1 var(--sans);
+  color: var(--ink);
+  background: var(--line-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition: all var(--dur-fast);
+  white-space: nowrap;
+}
+
+.vn-nav-btn:hover {
+  background: var(--acc-soft);
+  border-color: var(--acc-line);
+  color: var(--acc);
+}
+
+/* ══ 6. Main Layout ══ */
+.vn-main {
+  position: relative;
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.vn-view {
+  position: absolute;
+  inset: 0;
+  display: none;
+  opacity: 0;
+  transition: opacity var(--dur-base);
+}
+
+.vn-view.active {
+  display: flex;
+  opacity: 1;
+}
+
+/* 侧边栏 + 详情页布局 */
+.vn-sidebar {
+  width: 380px;
+  flex-shrink: 0;
+  background: var(--overlay);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.vn-sidebar-head {
+  padding: 2vh 2.5vh;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.vn-sidebar-title {
+  font: 600 clamp(14px, 1.9vh, 16px) / 1 var(--serif);
+  letter-spacing: 0.1em;
+  color: var(--ink);
+}
+
+.vn-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5vh;
+}
+
+.vn-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+/* ══ 7. Cards & Lists ══ */
+.vn-card {
+  padding: 2vh 2.5vh;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  margin-bottom: 1.5vh;
+  transition: all var(--dur-fast);
+  cursor: pointer;
+}
+
+.vn-card:hover {
+  background: var(--hover);
+  border-color: var(--acc-line);
+  transform: translateX(0.5vh);
+}
+
+.vn-card.active {
+  background: var(--acc-soft);
+  border-color: var(--acc-line);
+}
+
+.vn-card-title {
+  font: 600 clamp(14px, 1.8vh, 16px) / 1.3 var(--serif);
+  color: var(--ink);
+  margin-bottom: 0.8vh;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vn-card-preview {
+  font-size: clamp(12px, 1.5vh, 14px);
+  color: var(--ink-dim);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vn-card-meta {
+  margin-top: 1vh;
+  font-size: clamp(11px, 1.4vh, 13px);
+  color: var(--ink-faint);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 徽章 */
+.vn-badge {
+  display: inline-block;
+  padding: 0.3vh 0.8vh;
+  font: 600 clamp(10px, 1.3vh, 12px) / 1 var(--sans);
+  border-radius: var(--r-xs);
+}
+
+.vn-badge.running {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid var(--ok-line);
+}
+
+.vn-badge.done {
+  background: var(--acc-soft);
+  color: var(--acc);
+  border: 1px solid var(--acc-line);
+}
+
+.vn-badge.error {
+  background: var(--err-soft);
+  color: var(--err);
+  border: 1px solid var(--err-line);
+}
+
+/* ══ 8. Messages（对话气泡）══ */
+.vn-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 3vh;
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+}
+
+.vn-message {
+  max-width: 70%;
+  padding: 2vh 2.5vh;
+  border-radius: var(--r-lg);
+  font: 500 clamp(14px, 1.9vh, 16px) / 1.7 var(--serif);
+  letter-spacing: 0.04em;
+  animation: vn-msg-in 0.4s ease both;
+}
+
+@keyframes vn-msg-in {
+  from { opacity: 0; transform: translateY(1vh); }
+}
+
+.vn-message.user {
+  align-self: flex-end;
+  background: var(--acc-soft);
+  border: 1px solid var(--acc-line);
+  color: var(--ink);
+}
+
+.vn-message.assistant {
+  align-self: flex-start;
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.vn-message-name {
+  display: block;
+  font: 700 clamp(12px, 1.6vh, 14px) / 1 var(--serif);
+  letter-spacing: 0.15em;
+  color: var(--acc);
+  margin-bottom: 1vh;
+}
+
+/* ══ 9. Buttons ══ */
+.vn-btn {
+  padding: 1vh 2vh;
+  font: 600 clamp(13px, 1.7vh, 15px) / 1 var(--sans);
+  color: var(--ink);
+  background: var(--paper-warm);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition: all var(--dur-fast);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vn-btn:hover {
+  background: var(--hover);
+  border-color: var(--acc-line);
+  transform: translateY(-1px);
+}
+
+.vn-btn:active {
+  transform: translateY(0);
+}
+
+.vn-btn-primary {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+
+.vn-btn-primary:hover {
+  background: #5ba3e0;
+  border-color: #5ba3e0;
+}
+
+.vn-btn-danger {
+  background: var(--err-soft);
+  border-color: var(--err-line);
+  color: var(--err);
+}
+
+.vn-btn-danger:hover {
+  background: var(--err);
+  color: #fff;
+}
+
+/* ══ 10. Empty & Loading States ══ */
+.vn-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1.5vh;
+  font: 500 clamp(15px, 2vh, 18px) / 1 var(--serif);
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+
+.vn-loading {
+  text-align: center;
+  padding: 3vh;
+  font: italic clamp(14px, 1.8vh, 16px) / 1 var(--latin);
+  color: var(--ink-dim);
+}
+
+/* ══ 11. Utility Classes ══ */
+.hidden {
+  display: none !important;
+}
+
+.muted {
+  color: var(--ink-dim);
+}
+
+.faint {
+  color: var(--ink-faint);
+}
+
+/* ══ 12. Responsive & Motion ══ */
+@media (max-width: 1024px) {
+  .vn-sidebar {
+    width: 320px;
+  }
+  
+  .vn-sprite {
+    width: 25vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01s !important;
+    transition-duration: 0.01s !important;
+  }
+  
+  .vn-bg img {
+    animation: none;
+  }
+  
+  .vn-sprite-in {
+    animation: none;
+  }
+}
+
+/* ══ 13. 原有功能组件兼容 ══ */
+/* 保持旧类名工作，映射到新设计 */
+.session-card { composes: vn-card; }
+.message { composes: vn-message; }
+.badge { composes: vn-badge; }
+.btn { composes: vn-btn; }
+.empty-hint { composes: vn-empty; }
+.loading { composes: vn-loading; }

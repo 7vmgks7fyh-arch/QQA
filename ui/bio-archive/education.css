@@ -1,0 +1,58 @@
+:root {
+  color-scheme: dark;
+  --page: #141823;
+  --card: #1c2331;
+  --text: #f5e8e2;
+  --muted: #beb7c5;
+  --edge: #3b3b4c;
+  --peach: #efb7a7;
+  font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; min-height: 100vh; background: radial-gradient(ellipse at 15% -20%,#392e3a 0%,transparent 54%),var(--page); color: var(--text); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #f3c1b4; outline-offset: 3px; }
+.lesson { max-width: 1170px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 38px) 22px; }
+.mast, .bar, .caption { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mast { border-bottom: 1px solid #423a47; padding-bottom: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-size: 13px; font-weight: 650; }
+.brand span { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 7px; background: #dca795; color: #322335; font: 750 14px Consolas,monospace; }
+.pill { color: var(--peach); border: 1px solid #694c59; border-radius: 15px; padding: 4px 9px; white-space: nowrap; font-size: 11px; }
+h1 { margin: 15px 0 5px; font-size: clamp(24px, 4.1vw, 40px); letter-spacing: .035em; line-height: 1.13; }
+.intro { margin: 0 0 13px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(214px, 285px); align-items: start; gap: 13px; }
+.figure, .controls { border: 1px solid var(--edge); border-radius: 14px; overflow: hidden; background: var(--card); }
+.figure { display: flex; flex-direction: column; }
+.bar { background: #2b2d3b; min-height: 38px; padding: 7px 12px; font-size: 12px; }
+.bar span { font: 600 10px Consolas,monospace; letter-spacing: .1em; color: var(--peach); }
+#diagram { display: block; width: 100%; height: clamp(338px, calc(100vh - 233px), 652px); background: #f4e8db; }
+.labels { fill: #674254; font-size: 15px; font-weight: 680; }
+.tag { font-size: 13px; font-weight: 700; }
+.caption { justify-content: flex-start; flex-wrap: wrap; column-gap: 20px; min-height: 34px; padding: 7px 12px; background: #252938; color: #ddd5dd; font-size: 11px; }
+.caption i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; background: #9bbece; }
+.caption span + span i { background: #e0bd77; }
+.controls { padding: 14px; display: grid; gap: 12px; }
+.kicker { color: var(--peach); margin: 0; font-size: 12px; font-weight: 720; letter-spacing: .08em; }
+.steps { display: grid; gap: 6px; }
+.steps button { display: flex; align-items: center; gap: 7px; padding: 7px 9px; text-align: left; border: 1px solid #47414f; border-radius: 7px; background: #242737; color: var(--text); font-size: 12px; }
+.steps button:hover { background: #343247; }
+.steps button[aria-pressed=true] { background: #503744; border-color: #ad7c83; color: #ffe3d8; }
+.steps button span { color: var(--peach); font: 670 11px Consolas,monospace; }
+.lesson-text { border-top: 1px solid var(--edge); padding-top: 9px; min-height: 106px; }
+.lesson-text h2 { margin: 0 0 5px; font-size: 17px; }
+.lesson-text p, .note { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.65; }
+.scrub { color: #e7d5d5; font-size: 11px; }
+.scrub input { display: block; width: 100%; height: 18px; margin: 4px 0 0; accent-color: #d698a0; }
+.transport { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 7px; }
+.transport button { color: #f3dfde; border: 1px solid #6b5360; border-radius: 7px; background: #332a39; padding: 7px 5px; font-size: 12px; }
+.transport button[data-play] { color: #362337; background: #e5ada0; border-color: #f5c0b0; font-weight: 720; }
+.transport button:hover { filter: brightness(1.15); }
+.note { border-top: 1px solid var(--edge); padding-top: 8px; font-size: 11px; }
+@media (max-width: 650px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+  #diagram { height: clamp(280px, 72vw, 530px); }
+  .steps { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .steps button { padding-inline: 5px; gap: 4px; }
+  .lesson-text { min-height: 0; }
+}

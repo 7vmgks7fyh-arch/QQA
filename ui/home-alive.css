@@ -1,0 +1,106 @@
+/* 主界面「活起来」（2026-11-01）：配合 home-alive.js。
+   约束：整个应用是纯 CPU 光栅（electron 关了硬件加速），这里只动 transform / translate / scale / opacity，
+   要重绘的效果只放在很小的元素上（标题扫光、按钮扫光、1px 光线、圆环）。
+   全部挂在 body:not(.wl-motion-off) 下：左侧「动态 · 关」或系统「减少动态效果」时一律静止。 */
+
+/* ── 0. 性能：主界面面板去掉 backdrop-filter（面板本来就是 80%+ 不透明，模糊几乎看不出，
+      但软件合成时每一帧都要对整块背景重新模糊）；底色略加深补偿 ── */
+body.home-d{--hd-glass:#0b1828de}
+body.home-d:not(.workspace-panel-open) :is(#topbar,#tabs,#view-lobby,#companion-bubble,.companion-road,#workspace-usage-widget),
+body.home-d:not(.workspace-panel-open) :is(#topbar,#tabs,#view-lobby,#companion-bubble,.companion-road) *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+@property --ha-ring{syntax:'<percentage>';inherits:false;initial-value:0%}
+
+/* ── 1. 入场：切回主界面时各块错落浮现（只在 body.ha-enter 的 1.6 秒内） ── */
+@keyframes ha-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+@keyframes ha-slide{from{opacity:0;translate:22px 0}to{opacity:1;translate:0 0}}
+@keyframes ha-fade{from{opacity:0}to{opacity:1}}
+body.home-d.ha-pre:not(.wl-motion-off) [data-ha-in]{opacity:0}
+body.home-d.ha-enter:not(.wl-motion-off) [data-ha-in=rise]{animation:ha-rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--ha-i,0) * 65ms)}
+body.home-d.ha-enter:not(.wl-motion-off) [data-ha-in=slide]{animation:ha-slide .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--ha-i,0) * 70ms + 120ms)}
+body.home-d.ha-enter:not(.wl-motion-off) #workspace-live-character{animation:ha-fade .9s ease-out both}
+
+/* ── 2. 立绘：呼吸摆动 / 发梢 / 视线全在骨骼里做（workspace-rig.css 有意禁止给立绘加 CSS 动画，下半身要钉住）；
+      这里只给视差层提示合成，视差由 JS 写 translate ── */
+body.home-d .workspace-bg,body.home-d .workspace-rays,body.home-d #workspace-particles{will-change:transform}
+
+/* ── 3. 右栏卡片 ── */
+/* 会话中心：每 9 秒一道斜向扫光 */
+body.home-d .hd-sessions{position:relative}
+body.home-d .hd-sessions:after{content:'';position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;background:linear-gradient(105deg,transparent,#ffffff26 50%,transparent);translate:-120% 0;opacity:0}
+@keyframes ha-sweep{0%{translate:-120% 0;opacity:0}6%{opacity:1}22%{translate:290% 0;opacity:1}23%,100%{translate:290% 0;opacity:0}}
+body.home-d:not(.wl-motion-off) .hd-sessions:after{animation:ha-sweep 9s ease-in-out 2s infinite}
+body.home-d .hd-sessions-head .hd-go{display:inline-block;transition:translate .2s}
+body.home-d .hd-sessions-head:hover .hd-go{translate:3px -3px}
+body.home-d .hd-recent button{transition:translate .18s,background-color .18s}
+body.home-d .hd-recent button:hover{translate:3px 0}
+
+/* 四张入口卡：悬停浮起 + 扫光，图标平时慢慢上下飘 */
+body.home-d .hd-tile{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s}
+body.home-d .hd-tile:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 16px 30px #00000070}
+body.home-d .hd-tile:active{transform:translateY(-1px) scale(.99)}
+body.home-d .hd-tile:after{content:'';position:absolute;inset:0 auto 0 0;width:45%;pointer-events:none;background:linear-gradient(105deg,transparent,#ffffff30 50%,transparent);translate:-110% 0;opacity:0}
+body.home-d:not(.wl-motion-off) .hd-tile:hover:after{animation:ha-tile-sweep .8s ease-out}
+@keyframes ha-tile-sweep{from{translate:-110% 0;opacity:1}to{translate:260% 0;opacity:1}}
+@keyframes ha-bob{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -4px;rotate:-4deg}}
+body.home-d:not(.wl-motion-off) .hd-tile .hd-i{animation:ha-bob 6s ease-in-out infinite}
+body.home-d:not(.wl-motion-off) .hd-tile:nth-child(2) .hd-i{animation-delay:-1.5s}
+body.home-d:not(.wl-motion-off) .hd-tile:nth-child(3) .hd-i{animation-delay:-3s}
+body.home-d:not(.wl-motion-off) .hd-tile:nth-child(4) .hd-i{animation-delay:-4.5s}
+body.home-d .hd-tile .hd-i{transition:opacity .2s,scale .25s}
+body.home-d .hd-tile:hover .hd-i{opacity:.4;scale:1.12}
+
+/* 情绪圆环：数值变化时圆环顺着走过去；入场时从 0 扫到当前值 */
+body.home-d #home-emotion .home-metric:before{--ha-ring:var(--value,0%);background:conic-gradient(var(--tone) var(--ha-ring),#ffffff1a 0);transition:--ha-ring 1.3s cubic-bezier(.2,.8,.2,1)}
+body.home-d.ha-enter-ring #home-emotion .home-metric:before{--ha-ring:0%;transition:none}
+body.home-d #home-emotion .home-metric{transition:translate .2s}
+body.home-d #home-emotion .home-metric:hover{translate:0 -3px}
+
+/* ── 4. 左侧细节 ── */
+/* 眉标：菱形慢慢转，末尾一个终端光标 */
+body.home-d .ha-diamond{display:inline-block;margin-right:.35em}
+@keyframes ha-spin{0%,70%{rotate:0deg;scale:1}85%{rotate:180deg;scale:1.25}100%{rotate:180deg;scale:1}}
+body.home-d:not(.wl-motion-off) .ha-diamond{animation:ha-spin 5s cubic-bezier(.6,0,.2,1) infinite}
+body.home-d #view-lobby .wl-intro .wl-eyebrow:after{content:'▍';margin-left:.3em;color:var(--hd-acc);opacity:.85}
+@keyframes ha-caret{0%,49%{opacity:.85}50%,100%{opacity:0}}
+body.home-d:not(.wl-motion-off) #view-lobby .wl-intro .wl-eyebrow:after{animation:ha-caret 1.1s steps(1) infinite}
+
+/* 标题第二行：每 7 秒一道光从字上扫过（叠一层同样的字，只给它做渐变裁切，原字的阴影不受影响） */
+body.home-d #view-lobby .wl-intro h1 span[data-ha-text]{position:relative;display:inline-block}
+body.home-d #view-lobby .wl-intro h1 span[data-ha-text]:after{content:attr(data-ha-text);position:absolute;left:0;top:0;white-space:nowrap;text-shadow:none;color:transparent;background:linear-gradient(100deg,transparent 35%,#b9f0ff 47%,#ffffff 50%,#b9f0ff 53%,transparent 65%) no-repeat;background-size:250% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;pointer-events:none}
+@keyframes ha-shine{0%,62%{background-position:120% 0}88%,100%{background-position:-20% 0}}
+body.home-d:not(.wl-motion-off) #view-lobby .wl-intro h1 span[data-ha-text]:after{animation:ha-shine 7s ease-in-out 1.2s infinite}
+
+/* 当前角色头像：外圈一道光慢慢转；悬停的头像浮起 */
+body.home-d #workspace-character-select .wl-character-dot{position:relative;transition:border-color .16s,box-shadow .16s,translate .2s}
+body.home-d #workspace-character-select button:hover .wl-character-dot{translate:0 -3px}
+body.home-d #workspace-character-select button[aria-pressed=true] .wl-character-dot:after{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 62%,var(--character-color,#6cc6ff) 88%,transparent 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));pointer-events:none}
+@keyframes ha-orbit{to{rotate:360deg}}
+body.home-d:not(.wl-motion-off) #workspace-character-select button[aria-pressed=true] .wl-character-dot:after{animation:ha-orbit 3.2s linear infinite}
+
+/* 按钮：悬停微微抬起 */
+body.home-d #view-lobby .wl-controls button,body.home-d #view-lobby .workspace-voice-controls button{transition:translate .18s,border-color .18s,color .18s}
+body.home-d #view-lobby .wl-controls button:hover,body.home-d #view-lobby .workspace-voice-controls button:hover{translate:0 -2px;border-color:#7cd3ff80;color:#fff}
+
+/* ── 5. 对话框：顶边一道光来回流动；发送键每 6 秒扫一次光 ── */
+body.home-d #view-lobby .companion-composer:before{background:linear-gradient(90deg,transparent,#7ee0d0 50%,transparent) no-repeat;background-size:34% 100%;background-position:50% 0}
+@keyframes ha-flow{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+body.home-d:not(.wl-motion-off) #view-lobby .companion-composer:before{animation:ha-flow 6s ease-in-out infinite}
+body.home-d.workspace-lobby #companion-send{position:relative;overflow:hidden;transition:translate .18s,filter .18s}
+body.home-d.workspace-lobby #companion-send:hover{translate:0 -2px}
+body.home-d.workspace-lobby #companion-send:after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(105deg,transparent,#ffffff59 50%,transparent);translate:-120% 0;pointer-events:none}
+@keyframes ha-btn-sweep{0%,80%{translate:-120% 0}100%{translate:300% 0}}
+body.home-d:not(.wl-motion-off).workspace-lobby #companion-send:after{animation:ha-btn-sweep 6s ease-in-out 3s infinite}
+
+/* 不在主界面 / 页面隐藏时，主界面这些循环动画都暂停 */
+body.home-d:is(.workspace-panel-open,.wl-page-hidden) :is(.hd-tile .hd-i,.ha-diamond),
+body.home-d:is(.workspace-panel-open,.wl-page-hidden) .hd-sessions:after,
+body.home-d:is(.workspace-panel-open,.wl-page-hidden) #companion-send:after,
+body.home-d:is(.workspace-panel-open,.wl-page-hidden) #view-lobby .companion-composer:before,
+body.home-d:is(.workspace-panel-open,.wl-page-hidden) #view-lobby .wl-intro .wl-eyebrow:after,
+body.home-d:is(.workspace-panel-open,.wl-page-hidden) #view-lobby .wl-intro h1 span[data-ha-text]:after,
+body.home-d:is(.workspace-panel-open,.wl-page-hidden) #workspace-character-select .wl-character-dot:after{animation-play-state:paused!important}
+
+@media (prefers-reduced-motion:reduce){
+  body.home-d [data-ha-in],body.home-d #workspace-live-character,body.home-d .hd-tile .hd-i,body.home-d .ha-diamond,body.home-d .hd-sessions:after,body.home-d #companion-send:after,body.home-d #view-lobby .companion-composer:before,body.home-d #view-lobby .wl-intro h1 span[data-ha-text]:after,body.home-d #workspace-character-select .wl-character-dot:after{animation:none!important}
+}

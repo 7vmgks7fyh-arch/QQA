@@ -1,0 +1,297 @@
+/* 侧边栏页面精修（2026-11-11）：存档、记忆两页重做，用量页小修。只改样子，不动任何逻辑和 DOM。
+   · 记忆页原来在带「看谁的记忆」条时整页变成竖排，列表压在详情上面 —— 改成左列表、右详情的两栏。
+   · 存档 / 记忆共用一套：深色玻璃面板、带小标的标题、圆角头像、选中行的光条、胶囊按钮、聊天气泡、可折叠的印象卡。
+   · workbench-d.css 里的同类规则是 #layout 叠三次再加 !important，这里叠四次才能盖过它。 */
+
+#layout#layout#layout#layout :is(#view-chats, #view-memory) { --pp-acc: var(--ab-acc, #5cc8ff); --pp-line: rgba(255, 255, 255, .08); gap: 14px !important; background: none !important; }
+
+/* ── 记忆页：两栏 ── */
+#layout#layout#layout#layout #view-memory.cs-on.active { display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 14px !important; }
+#layout#layout#layout#layout #view-memory.cs-on > .cs-bar { grid-column: 1 / -1; margin: 0 !important; padding: 10px 16px !important; border-radius: 18px !important;
+  border: 1px solid color-mix(in srgb, var(--pp-acc) 16%, var(--pp-line)) !important; background: linear-gradient(180deg, rgba(14, 27, 58, .86), rgba(7, 14, 34, .9)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+#layout#layout#layout#layout #view-memory.cs-on > .list-pane { height: auto !important; max-height: none !important; min-height: 0; }
+#layout#layout#layout#layout #view-memory.cs-on > .detail-pane { width: auto !important; height: auto !important; min-height: 0; min-width: 0; }
+
+/* ── 左：列表面板 ── */
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .list-pane { position: relative; overflow: hidden; border-radius: 22px !important;
+  border: 1px solid color-mix(in srgb, var(--pp-acc) 18%, var(--pp-line)) !important;
+  background: linear-gradient(180deg, rgba(14, 27, 58, .92), rgba(6, 12, 30, .95)) !important;
+  box-shadow: 0 24px 60px rgba(0, 3, 14, .45), inset 0 1px 0 rgba(255, 255, 255, .09) !important; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .list-pane::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 130px; pointer-events: none;
+  background: radial-gradient(80% 100% at 30% 0, color-mix(in srgb, var(--pp-acc) 20%, transparent), transparent 72%); }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .list-head { position: relative; display: flex; flex-direction: column; align-items: stretch; text-align: left !important; gap: 8px; height: auto !important; padding: 22px 22px 0 !important;
+  border: 0 !important; background: none !important; font-size: 20px !important; font-weight: 800 !important; letter-spacing: .05em; line-height: 1.2; color: #fff !important; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .list-head::before { font: 600 9.5px/1 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .34em; color: color-mix(in srgb, var(--pp-acc) 78%, #fff); }
+#layout#layout#layout#layout #view-chats .list-head::before { content: "ARCHIVE · 存档"; }
+#layout#layout#layout#layout #view-memory .list-head::before { content: "MEMORY · 印象"; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .list-head::after { content: ""; height: 1px; margin-top: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--pp-acc) 60%, transparent), var(--pp-line) 45%, transparent); }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 12px 10px 16px !important; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items)::-webkit-scrollbar { width: 6px; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items)::-webkit-scrollbar-thumb { border-radius: 6px; background: rgba(255, 255, 255, .14); }
+
+/* 列表行 */
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .chat-item { position: relative; flex: none; grid-template-columns: 44px minmax(0, 1fr) !important; column-gap: 12px !important; width: auto !important; margin: 0 !important;
+  padding: 11px 12px !important; border-radius: 15px !important; border: 1px solid transparent !important; background: transparent !important; box-shadow: none !important; cursor: pointer;
+  transition: background .25s, border-color .25s, transform .2s; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .chat-item:hover { background: rgba(255, 255, 255, .05) !important; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .chat-item:active { transform: scale(.985); }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .chat-item.selected { background: linear-gradient(90deg, color-mix(in srgb, var(--pp-acc) 22%, transparent), color-mix(in srgb, var(--pp-acc) 6%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--pp-acc) 38%, transparent) !important; box-shadow: 0 10px 24px rgba(0, 4, 16, .38), inset 0 1px 0 rgba(255, 255, 255, .09) !important; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .chat-item.selected::before { content: ""; position: absolute; left: -1px; top: 24%; bottom: 24%; width: 3px; border-radius: 3px; background: linear-gradient(180deg, #fff, var(--pp-acc)); box-shadow: 0 0 10px var(--pp-acc); }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .wd-av { width: 44px !important; height: 44px !important; border-radius: 14px !important; display: grid; place-items: center; font-size: 15px !important; font-weight: 800 !important; color: #fff !important;
+  box-shadow: 0 8px 16px rgba(0, 4, 16, .42), inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -8px 14px rgba(0, 0, 0, .12) !important; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .wd-av-l { background: linear-gradient(140deg, #46d9c8, #2a80e4) !important; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .wd-av-p { background: linear-gradient(140deg, #ff93b5, #a66bff) !important; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .chat-item-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .session-chat { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px !important; font-weight: 650 !important; letter-spacing: .02em; color: #f3f7ff !important; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .chat-item-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; font-size: 11.5px !important; color: rgba(190, 208, 238, .62) !important; }
+#layout#layout#layout#layout :is(#chat-items, #memory-items) .session-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; font: 500 10px/1.4 ui-monospace, "SF Mono", Consolas, monospace !important; color: rgba(170, 190, 224, .5) !important; }
+#layout#layout#layout#layout #chat-items .session-meta > span:first-child { padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .07); color: rgba(214, 228, 250, .78); }
+#layout#layout#layout#layout #chat-items .session-meta > span:last-child { margin-left: auto; }
+#layout#layout#layout#layout #memory-items .mem-del-chat { opacity: 0; transition: opacity .2s; }
+#layout#layout#layout#layout #memory-items .chat-item:is(:hover, :focus-within, .selected) .mem-del-chat { opacity: 1; }
+
+/* ── 右：详情面板 ── */
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .detail-pane { position: relative; padding: 0 28px 28px !important; border-radius: 22px !important;
+  border: 1px solid color-mix(in srgb, var(--pp-acc) 14%, var(--pp-line)) !important;
+  background: linear-gradient(180deg, rgba(11, 22, 48, .92), rgba(5, 10, 26, .96)) !important;
+  box-shadow: 0 24px 60px rgba(0, 3, 14, .45), inset 0 1px 0 rgba(255, 255, 255, .08) !important; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .detail-pane::-webkit-scrollbar { width: 8px; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .detail-pane::-webkit-scrollbar-thumb { border-radius: 8px; border: 2px solid transparent; background: rgba(255, 255, 255, .16) padding-box; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .detail-header { position: sticky; top: 0; z-index: 3; margin: 0 -28px 4px !important; padding: 26px 28px 18px !important; border: 0 !important;
+  background: linear-gradient(180deg, rgba(11, 22, 48, .985) 78%, rgba(11, 22, 48, 0)) !important; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .detail-header h2 { margin: 0 !important; font-size: 23px !important; font-weight: 800 !important; letter-spacing: .04em; line-height: 1.25; color: #fff !important; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .detail-header .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px !important; font-size: 12px !important; color: rgba(190, 208, 238, .6) !important; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .detail-header .sub > span:first-child { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 11px; letter-spacing: .02em; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .empty-hint { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 60%; font-size: 13px !important; letter-spacing: .2em; color: rgba(190, 208, 238, .5) !important; }
+
+/* 胶囊按钮 */
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .btn.btn-small { height: 28px !important; min-width: 0; padding: 0 13px !important; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .12) !important;
+  background: rgba(255, 255, 255, .06) !important; color: rgba(226, 238, 255, .88) !important; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .03em; line-height: 1 !important; box-shadow: none !important;
+  transition: background .2s, border-color .2s, color .2s, transform .15s; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .btn.btn-small:hover { background: rgba(255, 255, 255, .13) !important; border-color: color-mix(in srgb, var(--pp-acc) 55%, transparent) !important; color: #fff !important; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .btn.btn-small:active { transform: scale(.95); }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .btn.btn-small.btn-danger { border-color: rgba(255, 110, 140, .36) !important; background: rgba(255, 90, 120, .1) !important; color: #ff9db0 !important; }
+#layout#layout#layout#layout :is(#view-chats, #view-memory) .btn.btn-small.btn-danger:hover { background: rgba(255, 90, 120, .22) !important; border-color: rgba(255, 120, 150, .7) !important; color: #fff !important; }
+#layout#layout#layout#layout #memory-items .btn.btn-small { height: 22px !important; padding: 0 9px !important; font-size: 10.5px !important; }
+
+/* ── 存档：工具条 + 聊天气泡 ── */
+#layout#layout#layout#layout #view-chats .chat-toolbar { align-items: center; gap: 8px !important; margin: 0 0 18px !important; padding: 10px 12px !important; border-radius: 18px !important; border: 1px solid var(--pp-line) !important; background: rgba(255, 255, 255, .04) !important; }
+#layout#layout#layout#layout #view-chats .chat-toolbar .inp { flex: 1; min-width: 0; height: 34px !important; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .1) !important; background: rgba(3, 8, 22, .7) !important; color: #fff !important; font-size: 12.5px !important; box-shadow: none !important; outline: none; transition: border-color .2s, box-shadow .2s; }
+#layout#layout#layout#layout #view-chats .chat-toolbar .inp:focus { border-color: color-mix(in srgb, var(--pp-acc) 70%, transparent) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--pp-acc) 15%, transparent) !important; }
+#layout#layout#layout#layout #view-chats .chat-toolbar .inp::placeholder { color: rgba(190, 208, 238, .4); }
+#layout#layout#layout#layout #view-chats .archive-table td.t { font: 500 10.5px/1.4 ui-monospace, "SF Mono", Consolas, monospace !important; letter-spacing: .02em; color: rgba(170, 190, 224, .46) !important; }
+#layout#layout#layout#layout #view-chats .archive-table td.w { font-size: 11.5px !important; font-weight: 700 !important; color: rgba(214, 228, 250, .8) !important; }
+#layout#layout#layout#layout #view-chats .archive-table td.w.self { color: color-mix(in srgb, var(--pp-acc) 70%, #fff) !important; }
+#layout#layout#layout#layout #view-chats .archive-table td.text { padding: 10px 15px !important; border-radius: 6px 18px 18px 18px !important; border: 1px solid rgba(255, 255, 255, .08) !important; background: rgba(255, 255, 255, .065) !important; color: #edf3ff !important;
+  font-size: 13.5px !important; line-height: 1.7 !important; box-shadow: 0 8px 20px rgba(0, 4, 16, .25) !important; }
+#layout#layout#layout#layout #view-chats .archive-table td.w.self ~ td.text { border-radius: 18px 6px 18px 18px !important; border-color: transparent !important; color: #fff !important;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--pp-acc) 62%, #2f6fe4), #3d55dc) !important; box-shadow: 0 10px 24px rgba(30, 70, 190, .38), inset 0 1px 0 rgba(255, 255, 255, .22) !important; }
+#layout#layout#layout#layout #view-chats .list-more { padding: 18px 0 4px; font-size: 11px; letter-spacing: .14em; color: rgba(170, 190, 224, .45) !important; text-align: center; }
+
+/* ── 记忆：每位群友一张可折叠的印象卡 ── */
+#layout#layout#layout#layout #view-memory .mem-fold { margin: 0 0 12px !important; border-radius: 18px !important; border: 1px solid var(--pp-line) !important; background: rgba(255, 255, 255, .035) !important; box-shadow: none !important; overflow: hidden; transition: border-color .3s, background .3s; }
+#layout#layout#layout#layout #view-memory .mem-fold:hover { background: rgba(255, 255, 255, .05) !important; }
+#layout#layout#layout#layout #view-memory .mem-fold[open] { border-color: color-mix(in srgb, var(--pp-acc) 30%, transparent) !important; background: linear-gradient(180deg, color-mix(in srgb, var(--pp-acc) 9%, transparent), rgba(255, 255, 255, .03) 46%) !important; }
+#layout#layout#layout#layout #view-memory .mem-fold > summary { display: flex; align-items: center; gap: 12px; padding: 15px 18px !important; border: 0 !important; background: none !important; cursor: pointer; list-style: none; }
+#layout#layout#layout#layout #view-memory .mem-fold > summary::-webkit-details-marker { display: none; }
+#layout#layout#layout#layout #view-memory .mem-fold > summary::before { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid color-mix(in srgb, var(--pp-acc) 80%, #fff); border-bottom: 2px solid color-mix(in srgb, var(--pp-acc) 80%, #fff); transform: rotate(-45deg); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+#layout#layout#layout#layout #view-memory .mem-fold[open] > summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+#layout#layout#layout#layout #view-memory .mem-fold > summary::after { display: none !important; }
+#layout#layout#layout#layout #view-memory .mem-who { flex: 1; min-width: 0; font-size: 14.5px !important; font-weight: 700 !important; letter-spacing: .02em; color: #fff !important; }
+#layout#layout#layout#layout #view-memory .mem-who .muted { margin-left: 6px; font: 500 11px/1 ui-monospace, "SF Mono", Consolas, monospace; color: rgba(170, 190, 224, .5) !important; }
+#layout#layout#layout#layout #view-memory .mem-actions { display: flex; gap: 6px; opacity: .55; transition: opacity .2s; }
+#layout#layout#layout#layout #view-memory .mem-fold:is(:hover, [open], :focus-within) .mem-actions { opacity: 1; }
+#layout#layout#layout#layout #view-memory .mem-fold .coll-body { margin: 0 18px 18px !important; padding: 14px 18px !important; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .06); border-left: 2px solid color-mix(in srgb, var(--pp-acc) 60%, transparent); background: rgba(3, 8, 22, .45) !important;
+  font-size: 13.5px !important; line-height: 1.95 !important; letter-spacing: .01em; color: rgba(228, 238, 252, .9) !important; }
+
+/* ── 用量页：小修 ── */
+#layout#layout#layout#layout #view-usage .usage-head h2 { display: flex; flex-direction: column; gap: 9px; font-size: 27px !important; font-weight: 800 !important; letter-spacing: .04em; }
+#layout#layout#layout#layout #view-usage .usage-head h2::before { content: "USAGE · COST"; font: 600 9.5px/1 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .34em; color: color-mix(in srgb, var(--ab-acc, #5cc8ff) 78%, #fff); }
+#layout#layout#layout#layout #view-usage .usage-days { align-self: flex-end; border-radius: 999px !important; padding: 4px !important; }
+#layout#layout#layout#layout #view-usage .usage-days .btn { border-radius: 999px !important; transition: background .2s, color .2s; }
+#layout#layout#layout#layout #view-usage .usage-days .btn.btn-primary { background: var(--ab-acc, #5cc8ff) !important; color: #04101f !important; font-weight: 700; }
+#layout#layout#layout#layout #view-usage .usage-card { border-radius: 20px !important; transition: transform .25s cubic-bezier(.16, 1, .3, 1), border-color .25s, box-shadow .25s; }
+#layout#layout#layout#layout #view-usage .usage-card.clickable:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(0, 4, 16, .45) !important; }
+#layout#layout#layout#layout #view-usage .usage-card .uc-value { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+#layout#layout#layout#layout #view-usage .usage-h3 { display: flex; align-items: center; gap: 10px; margin: 30px 0 12px !important; font-size: 15px !important; font-weight: 700 !important; letter-spacing: .08em; }
+#layout#layout#layout#layout #view-usage .usage-h3::before { content: ""; width: 3px; height: 14px; border-radius: 3px; background: linear-gradient(180deg, #fff, var(--ab-acc, #5cc8ff)); box-shadow: 0 0 8px var(--ab-acc, #5cc8ff); }
+#layout#layout#layout#layout #view-usage .usage-table thead th { font-size: 11px !important; letter-spacing: .12em; color: rgba(170, 190, 224, .62) !important; }
+#layout#layout#layout#layout #view-usage .usage-table tbody td { font-variant-numeric: tabular-nums; transition: background .2s; }
+#layout#layout#layout#layout #view-usage .usage-table.clickable tbody tr:hover td { background: rgba(255, 255, 255, .05) !important; }
+
+/* ══ 设置页 ══
+   左边导航和右边内容各是一块玻璃面板；折叠卡的头部固定深色（原来某些主题下展开的那张卡头部会变成米白色，字看不清）；
+   输入框、下拉、开关、按钮统一成一套。折叠展开靠的 grid-template-rows 动画和各种 display 都不碰。 */
+#layout#layout#layout#layout #view-settings { --pp-acc: var(--ab-acc, #5cc8ff); --pp-line: rgba(255, 255, 255, .08); gap: 14px !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+
+/* 左：导航 */
+#layout#layout#layout#layout #settings-sidebar { position: relative; width: 236px !important; flex: none; padding: 16px 14px 18px !important; border-radius: 22px !important; overflow: hidden auto;
+  border: 1px solid color-mix(in srgb, var(--pp-acc) 18%, var(--pp-line)) !important; background: linear-gradient(180deg, rgba(14, 27, 58, .92), rgba(6, 12, 30, .95)) !important;
+  box-shadow: 0 24px 60px rgba(0, 3, 14, .45), inset 0 1px 0 rgba(255, 255, 255, .09) !important; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .14) transparent; }
+#layout#layout#layout#layout #settings-sidebar .settings-runstate { position: relative; flex: none; height: auto !important; min-height: 0 !important; max-height: none !important; margin: 0 0 14px !important; padding: 14px 16px !important; border-radius: 16px !important;
+  border: 1px solid color-mix(in srgb, var(--pp-acc) 26%, transparent) !important; background: linear-gradient(150deg, color-mix(in srgb, var(--pp-acc) 16%, rgba(10, 20, 46, .9)), rgba(6, 12, 30, .9)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1) !important; }
+#layout#layout#layout#layout #settings-sidebar .rs-title { margin-bottom: 8px; font: 600 9.5px/1 ui-monospace, "SF Mono", Consolas, monospace !important; letter-spacing: .26em; color: color-mix(in srgb, var(--pp-acc) 78%, #fff) !important; }
+#layout#layout#layout#layout #settings-sidebar .rs-row { display: flex; align-items: center; gap: 8px; font-size: 13px !important; font-weight: 700; color: #fff !important; }
+#layout#layout#layout#layout #settings-sidebar .rs-row.muted { margin-top: 5px; font: 500 11px/1.4 ui-monospace, "SF Mono", Consolas, monospace !important; font-weight: 500 !important; color: rgba(200, 216, 244, .7) !important; word-break: break-all; }
+#layout#layout#layout#layout #settings-sidebar .dot.dot-on { box-shadow: 0 0 0 4px rgba(95, 240, 165, .16), 0 0 10px rgba(95, 240, 165, .8); animation: pp-pulse 2.4s ease-in-out infinite; }
+#layout#layout#layout#layout #settings-sidebar .settings-menu { display: flex; flex-direction: column; gap: 3px; }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item { position: relative; grid-template-columns: 34px minmax(0, 1fr) !important; gap: 2px 12px !important; align-items: center; width: 100%; padding: 9px 12px !important; border-radius: 14px !important;
+  border: 1px solid transparent !important; background: transparent !important; box-shadow: none !important; text-align: left; font-size: 14px !important; font-weight: 700 !important; letter-spacing: .02em; color: rgba(232, 240, 255, .86) !important;
+  transition: background .25s, border-color .25s, color .25s, transform .15s; }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item:hover { background: rgba(255, 255, 255, .05) !important; color: #fff !important; }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item:active { transform: scale(.98); }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item .wd-mi { grid-row: span 2; width: 34px !important; height: 34px !important; border-radius: 11px !important; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .05) !important; color: rgba(214, 228, 250, .8); transition: background .25s, color .25s, box-shadow .25s; }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item .wd-ms { font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0; color: rgba(180, 198, 228, .55) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item.active { color: #fff !important; background: linear-gradient(90deg, color-mix(in srgb, var(--pp-acc) 22%, transparent), color-mix(in srgb, var(--pp-acc) 6%, transparent)) !important;
+  border-color: color-mix(in srgb, var(--pp-acc) 38%, transparent) !important; box-shadow: 0 10px 24px rgba(0, 4, 16, .36), inset 0 1px 0 rgba(255, 255, 255, .09) !important; }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item.active::before { content: ""; position: absolute; left: -1px; top: 24%; bottom: 24%; width: 3px; border-radius: 3px; background: linear-gradient(180deg, #fff, var(--pp-acc)); box-shadow: 0 0 10px var(--pp-acc); }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item.active .wd-mi { border-color: transparent; background: linear-gradient(140deg, color-mix(in srgb, var(--pp-acc) 70%, #fff), var(--pp-acc)) !important; color: #04101f; box-shadow: 0 6px 16px color-mix(in srgb, var(--pp-acc) 40%, transparent); }
+#layout#layout#layout#layout #settings-sidebar .settings-menu-item.active .wd-ms { color: rgba(226, 238, 255, .72) !important; }
+
+/* 右：内容 */
+#layout#layout#layout#layout #settings-form { position: relative; flex: 1; min-width: 0; padding: 30px 36px 40px !important; border-radius: 22px !important;
+  border: 1px solid color-mix(in srgb, var(--pp-acc) 14%, var(--pp-line)) !important; background: linear-gradient(180deg, rgba(11, 22, 48, .92), rgba(5, 10, 26, .96)) !important;
+  box-shadow: 0 24px 60px rgba(0, 3, 14, .45), inset 0 1px 0 rgba(255, 255, 255, .08) !important; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent; }
+#layout#layout#layout#layout #settings-form::-webkit-scrollbar { width: 8px; }
+#layout#layout#layout#layout #settings-form::-webkit-scrollbar-thumb { border-radius: 8px; border: 2px solid transparent; background: rgba(255, 255, 255, .16) padding-box; }
+#layout#layout#layout#layout #settings-form > h3 { display: flex; flex-direction: column; gap: 10px; margin: 0 0 8px !important; font-size: 29px !important; font-weight: 800 !important; letter-spacing: .04em; line-height: 1.2; color: #fff !important; }
+#layout#layout#layout#layout #settings-form > h3::before { content: "SETTINGS"; font: 600 9.5px/1 ui-monospace, "SF Mono", Consolas, monospace; letter-spacing: .36em; color: color-mix(in srgb, var(--pp-acc) 78%, #fff); }
+#layout#layout#layout#layout #settings-form > h3:not(:first-child) { margin-top: 40px !important; }
+#layout#layout#layout#layout #settings-form > .setsub { margin: 0 0 22px !important; font-size: 13px !important; letter-spacing: .03em; color: rgba(190, 208, 238, .62) !important; }
+
+/* 折叠卡 */
+#layout#layout#layout#layout #settings-form .setcard { position: relative; margin: 0 0 14px !important; border-radius: 20px !important; overflow: hidden;
+  border: 1px solid var(--pp-line) !important; background: linear-gradient(160deg, rgba(20, 36, 74, .62), rgba(8, 15, 36, .7)) !important; box-shadow: 0 14px 34px rgba(0, 3, 14, .3), inset 0 1px 0 rgba(255, 255, 255, .07) !important;
+  transition: border-color .3s, box-shadow .3s; }
+#layout#layout#layout#layout #settings-form .setcard:hover { border-color: color-mix(in srgb, var(--pp-acc) 32%, transparent) !important; }
+#layout#layout#layout#layout #settings-form .setcard.open { border-color: color-mix(in srgb, var(--pp-acc) 38%, transparent) !important; box-shadow: 0 20px 46px rgba(0, 3, 14, .42), 0 0 40px color-mix(in srgb, var(--pp-acc) 8%, transparent), inset 0 1px 0 rgba(255, 255, 255, .09) !important; }
+#layout#layout#layout#layout #settings-form .setcard.open::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 120px; pointer-events: none; background: radial-gradient(70% 100% at 18% 0, color-mix(in srgb, var(--pp-acc) 16%, transparent), transparent 72%); }
+#layout#layout#layout#layout #settings-form .setcard-head { position: relative; gap: 16px !important; padding: 18px 22px !important; border: 0 !important; background: transparent !important; background-image: none !important; cursor: pointer; }
+#layout#layout#layout#layout #settings-form .setcard-head:hover { background: rgba(255, 255, 255, .03) !important; }
+#layout#layout#layout#layout #settings-form .setcard .sc-ico { flex: none; width: 46px !important; height: 46px !important; border-radius: 15px !important; display: grid; place-items: center; font-size: 21px !important;
+  border: 1px solid color-mix(in srgb, var(--pp-acc) 30%, transparent) !important; background: linear-gradient(150deg, color-mix(in srgb, var(--pp-acc) 26%, rgba(12, 24, 54, .9)), rgba(8, 15, 36, .9)) !important;
+  box-shadow: 0 8px 18px rgba(0, 4, 16, .4), inset 0 1px 0 rgba(255, 255, 255, .16) !important; filter: none !important; }
+#layout#layout#layout#layout #settings-form .setcard .sc-ico.gray { border-color: var(--pp-line) !important; background: rgba(255, 255, 255, .05) !important; }
+#layout#layout#layout#layout #settings-form .setcard.open .sc-ico.gray { border-color: color-mix(in srgb, var(--pp-acc) 30%, transparent) !important; background: linear-gradient(150deg, color-mix(in srgb, var(--pp-acc) 26%, rgba(12, 24, 54, .9)), rgba(8, 15, 36, .9)) !important; }
+#layout#layout#layout#layout #settings-form .setcard-head h4 { margin: 0 !important; font-size: 16px !important; font-weight: 700 !important; letter-spacing: .03em; color: #fff !important; }
+#layout#layout#layout#layout #settings-form .setcard-head .sc-sub { margin-top: 4px !important; font-size: 12px !important; letter-spacing: .02em; color: rgba(190, 208, 238, .6) !important; }
+#layout#layout#layout#layout #settings-form .setcard-head .sc-val { flex: none; padding: 7px 14px !important; border-radius: 999px !important; border: 1px solid color-mix(in srgb, var(--pp-acc) 36%, transparent) !important; background: color-mix(in srgb, var(--pp-acc) 12%, transparent) !important;
+  font: 600 12px/1 ui-monospace, "SF Mono", Consolas, monospace !important; letter-spacing: .02em; color: color-mix(in srgb, var(--pp-acc) 60%, #fff) !important; }
+#layout#layout#layout#layout #settings-form .setcard-head .chev-r { flex: none; color: rgba(190, 208, 238, .5) !important; transition: transform .3s cubic-bezier(.16, 1, .3, 1), color .3s; }
+#layout#layout#layout#layout #settings-form .setcard.open .setcard-head .chev-r { color: var(--pp-acc) !important; }
+#layout#layout#layout#layout #settings-form .setcard .fold-body { padding-left: 22px !important; padding-right: 22px !important; }
+#layout#layout#layout#layout #settings-form .setcard.open .fold-inner { padding-top: 16px !important; border-top: 1px solid var(--pp-line); }
+
+/* 表单 */
+#layout#layout#layout#layout #settings-form .field { margin-bottom: 16px; }
+#layout#layout#layout#layout #settings-form .field > label, #layout#layout#layout#layout #settings-form .field-row label:not(.switch) { display: block; margin-bottom: 7px; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .06em; color: rgba(200, 216, 244, .72) !important; }
+#layout#layout#layout#layout #settings-form .field-row { gap: 16px !important; }
+#layout#layout#layout#layout #settings-form :is(input[type=text], input[type=number], input[type=password], input[type=url], input[type=search], input:not([type]), select, textarea) {
+  min-height: 40px; padding: 9px 14px !important; border-radius: 12px !important; border: 1px solid rgba(255, 255, 255, .1) !important; background-color: rgba(3, 8, 22, .62) !important; color: #f1f6ff !important;
+  font-size: 13.5px !important; box-shadow: inset 0 1px 0 rgba(0, 0, 0, .25) !important; outline: none; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+#layout#layout#layout#layout #settings-form :is(input[type=text], input[type=number], input[type=password], input[type=url], input[type=search], input:not([type]), select, textarea):hover { border-color: rgba(255, 255, 255, .2) !important; }
+#layout#layout#layout#layout #settings-form :is(input[type=text], input[type=number], input[type=password], input[type=url], input[type=search], input:not([type]), select, textarea):focus {
+  border-color: color-mix(in srgb, var(--pp-acc) 72%, transparent) !important; background-color: rgba(3, 8, 22, .82) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--pp-acc) 15%, transparent) !important; }
+#layout#layout#layout#layout #settings-form :is(input, textarea)::placeholder { color: rgba(170, 190, 224, .4); }
+#layout#layout#layout#layout #settings-form input[type=number] { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+#layout#layout#layout#layout #settings-form textarea { padding: 12px 14px !important; border-radius: 14px !important; line-height: 1.7; }
+#layout#layout#layout#layout #settings-form select { padding-right: 36px !important; -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%239fb4d6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 13px center !important; background-size: 12px !important; }
+#layout#layout#layout#layout #settings-form select option { background: #0a1630; color: #f1f6ff; }
+#layout#layout#layout#layout #settings-form input[type=checkbox]:not(.switch input) { accent-color: var(--pp-acc); }
+#layout#layout#layout#layout #settings-form .hint { margin-top: 7px; font-size: 11.5px !important; line-height: 1.65; color: rgba(170, 190, 224, .58) !important; }
+#layout#layout#layout#layout #settings-form code { padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); font: 500 11.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace; color: color-mix(in srgb, var(--pp-acc) 55%, #fff); }
+
+/* 开关 */
+#layout#layout#layout#layout #settings-form .checkbox-row { padding: 10px 14px; margin-bottom: 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .05); background: rgba(255, 255, 255, .03); }
+#layout#layout#layout#layout #settings-form .switch .track { flex: none; background: rgba(255, 255, 255, .14) !important; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .4) !important; transition: background .25s, box-shadow .25s; }
+#layout#layout#layout#layout #settings-form .switch .thumb { background: #fff !important; box-shadow: 0 2px 6px rgba(0, 4, 16, .5) !important; }
+#layout#layout#layout#layout #settings-form .switch input:checked + .track { background: linear-gradient(90deg, color-mix(in srgb, var(--pp-acc) 78%, #fff), var(--pp-acc)) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--pp-acc) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .3) !important; }
+#layout#layout#layout#layout #settings-form .switch input:focus-visible + .track { outline: 2px solid var(--pp-acc); outline-offset: 2px; }
+
+/* 按钮 */
+#layout#layout#layout#layout #settings-form .btn:not(.persona-chat-btn):not(.ac-peak-btn) { min-height: 34px; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .13) !important; background: rgba(255, 255, 255, .06) !important;
+  color: rgba(232, 240, 255, .9) !important; font-size: 12.5px !important; font-weight: 600 !important; letter-spacing: .03em; box-shadow: none !important; transition: background .2s, border-color .2s, color .2s, transform .15s, filter .2s; }
+#layout#layout#layout#layout #settings-form .btn:not(.persona-chat-btn):not(.ac-peak-btn):hover { background: rgba(255, 255, 255, .13) !important; border-color: color-mix(in srgb, var(--pp-acc) 55%, transparent) !important; color: #fff !important; }
+#layout#layout#layout#layout #settings-form .btn:not(.persona-chat-btn):not(.ac-peak-btn):active { transform: scale(.96); }
+#layout#layout#layout#layout #settings-form .btn.btn-small:not(.persona-chat-btn) { min-height: 30px; padding: 0 13px !important; font-size: 12px !important; }
+#layout#layout#layout#layout #settings-form .btn.btn-primary { border-color: transparent !important; background: linear-gradient(135deg, color-mix(in srgb, var(--pp-acc) 78%, #fff), var(--pp-acc)) !important; color: #04101f !important; font-weight: 800 !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--pp-acc) 32%, transparent) !important; }
+#layout#layout#layout#layout #settings-form .btn.btn-primary:hover { filter: brightness(1.08); color: #04101f !important; }
+#layout#layout#layout#layout #settings-form .btn.btn-danger { border-color: rgba(255, 110, 140, .36) !important; background: rgba(255, 90, 120, .1) !important; color: #ff9db0 !important; }
+#layout#layout#layout#layout #settings-form .btn.btn-danger:hover { background: rgba(255, 90, 120, .22) !important; border-color: rgba(255, 120, 150, .7) !important; color: #fff !important; }
+
+/* 卡里的小块：价格卡、工具分类 */
+#layout#layout#layout#layout #settings-form .price-card { border-radius: 16px !important; border: 1px solid var(--pp-line) !important; background: rgba(3, 8, 22, .45) !important; box-shadow: none !important; }
+#layout#layout#layout#layout #settings-form .tool-category { margin-bottom: 10px; border-radius: 16px !important; border: 1px solid var(--pp-line) !important; background: rgba(255, 255, 255, .03) !important; overflow: hidden; }
+#layout#layout#layout#layout #settings-form .tool-card { border-radius: 14px !important; border: 1px solid rgba(255, 255, 255, .07) !important; background: rgba(3, 8, 22, .4) !important; transition: border-color .25s, background .25s; }
+#layout#layout#layout#layout #settings-form .tool-card .tool-name { color: #f3f7ff !important; font-weight: 700; }
+#layout#layout#layout#layout #settings-form .tool-card .tool-summary { color: rgba(190, 208, 238, .68) !important; line-height: 1.65; }
+#layout#layout#layout#layout #settings-form .tool-category-name { color: #fff !important; font-weight: 700; }
+#layout#layout#layout#layout #settings-form .tool-card:hover { border-color: color-mix(in srgb, var(--pp-acc) 36%, transparent) !important; }
+
+/* ══ 弹窗（模型配置 / 模型管理 / 其他 .modal-overlay 弹窗）══
+   workbench-seasalt.css 给「开着面板时的弹窗」里的输入框写了白底 !important，而文字颜色跟的是深色主题的浅色，
+   结果白底浅字看不清。这里把弹窗里的输入框、下拉、按钮统一成深色。
+   :is(#pp, …) 里那个 #pp 不对应任何元素，只是借它把选择器抬到 ID 级，好盖过那条规则。 */
+:is(#pp, .modal-overlay, .model-modal-overlay) { --pp-acc: var(--ab-acc, #5cc8ff); --pp-line: rgba(255, 255, 255, .09); background-color: rgba(2, 6, 18, .66) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(.modal, .model-modal) { border-radius: 24px !important; border: 1px solid color-mix(in srgb, var(--pp-acc) 24%, var(--pp-line)) !important;
+  background: linear-gradient(180deg, rgba(14, 27, 58, .98), rgba(6, 12, 30, .99)) !important; color: #eaf2ff !important;
+  box-shadow: 0 40px 100px rgba(0, 3, 14, .72), 0 0 60px color-mix(in srgb, var(--pp-acc) 9%, transparent), inset 0 1px 0 rgba(255, 255, 255, .12) !important; }
+:is(#pp, .model-modal-overlay) .model-modal-head { padding: 22px 26px 16px !important; border-bottom: 1px solid var(--pp-line) !important; background: radial-gradient(70% 160% at 20% 0, color-mix(in srgb, var(--pp-acc) 16%, transparent), transparent 70%) !important;
+  font-size: 19px !important; font-weight: 800 !important; letter-spacing: .05em; color: #fff !important; }
+:is(#pp, .model-modal-overlay) .model-modal-body { padding: 22px 26px !important; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .16) transparent; }
+:is(#pp, .model-modal-overlay) .model-modal-foot { gap: 10px !important; padding: 16px 26px 22px !important; border-top: 1px solid var(--pp-line) !important; background: none !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(.model-modal-close, .modal-close) { width: 32px !important; height: 32px !important; min-width: 0; padding: 0 !important; border-radius: 50% !important; border: 1px solid rgba(255, 255, 255, .13) !important;
+  background: rgba(255, 255, 255, .06) !important; color: rgba(226, 238, 255, .82) !important; font-size: 16px !important; line-height: 1 !important; box-shadow: none !important; transition: transform .35s cubic-bezier(.16, 1, .3, 1), background .25s, color .25s; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(.model-modal-close, .modal-close):hover { transform: rotate(90deg); background: rgba(255, 255, 255, .15) !important; color: #fff !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(h2, h3, h4, strong, b) { color: #fff !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(label, .checkbox-row label) { color: rgba(206, 222, 248, .82) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .field > label { display: block; margin-bottom: 7px; font-size: 12px !important; font-weight: 600 !important; letter-spacing: .06em; color: rgba(200, 216, 244, .72) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(.hint, .muted, small, p) { color: rgba(176, 196, 228, .66) !important; }
+
+/* 输入框 / 下拉 / 文本框：深底亮字 */
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea) {
+  min-height: 40px; padding: 9px 14px !important; border-radius: 12px !important; border: 1px solid rgba(255, 255, 255, .12) !important; background-color: rgba(3, 8, 22, .72) !important; background-image: none;
+  color: #f1f6ff !important; -webkit-text-fill-color: #f1f6ff !important; caret-color: var(--pp-acc); font-size: 13.5px !important; box-shadow: inset 0 1px 0 rgba(0, 0, 0, .25) !important; outline: none !important;
+  transition: border-color .2s, box-shadow .2s, background-color .2s; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):hover { border-color: rgba(255, 255, 255, .24) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):focus {
+  border-color: color-mix(in srgb, var(--pp-acc) 74%, transparent) !important; background-color: rgba(3, 8, 22, .9) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--pp-acc) 16%, transparent) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(input, textarea)::placeholder { color: rgba(170, 190, 224, .42) !important; -webkit-text-fill-color: rgba(170, 190, 224, .42) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(input, select, textarea):disabled { opacity: .55; }
+:is(#pp, .modal-overlay, .model-modal-overlay) select { padding-right: 36px !important; -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%239fb4d6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 13px center !important; background-size: 12px !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) select option { background: #0a1630 !important; color: #f1f6ff !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) textarea { padding: 12px 14px !important; border-radius: 14px !important; line-height: 1.7; }
+:is(#pp, .modal-overlay, .model-modal-overlay) input:is([type=checkbox], [type=radio]) { accent-color: var(--pp-acc); }
+:is(#pp, .modal-overlay, .model-modal-overlay) .checkbox-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 10px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .06); background: rgba(255, 255, 255, .035); }
+
+/* 按钮 */
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn { min-height: 34px; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid rgba(255, 255, 255, .14) !important; background: rgba(255, 255, 255, .07) !important;
+  color: rgba(232, 240, 255, .92) !important; -webkit-text-fill-color: currentColor; font-size: 12.5px !important; font-weight: 600 !important; letter-spacing: .03em; box-shadow: none !important; white-space: nowrap;
+  transition: background .2s, border-color .2s, color .2s, transform .15s, filter .2s; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn:hover { background: rgba(255, 255, 255, .14) !important; border-color: color-mix(in srgb, var(--pp-acc) 55%, transparent) !important; color: #fff !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn:active { transform: scale(.96); }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn.btn-small { min-height: 30px; padding: 0 13px !important; font-size: 12px !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn.btn-primary { border-color: transparent !important; background: linear-gradient(135deg, color-mix(in srgb, var(--pp-acc) 78%, #fff), var(--pp-acc)) !important; color: #04101f !important; font-weight: 800 !important; box-shadow: 0 8px 20px color-mix(in srgb, var(--pp-acc) 32%, transparent) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn.btn-primary:hover { filter: brightness(1.08); color: #04101f !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn.btn-danger { border-color: rgba(255, 110, 140, .4) !important; background: rgba(255, 90, 120, .12) !important; color: #ff9db0 !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn.btn-danger:hover { background: rgba(255, 90, 120, .24) !important; border-color: rgba(255, 120, 150, .7) !important; color: #fff !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) .btn:disabled { opacity: .45; }
+
+/* 模型管理：左侧提供商列表 */
+:is(#pp, .model-modal-overlay) .model-modal-left { border-right: 1px solid var(--pp-line) !important; background: rgba(3, 8, 22, .35) !important; }
+:is(#pp, .model-modal-overlay) .mm-prov { margin: 2px 0; padding: 9px 12px !important; border-radius: 12px !important; border: 1px solid transparent !important; background: transparent !important; color: rgba(226, 238, 255, .86) !important; font-size: 13px; cursor: pointer; transition: background .2s, border-color .2s; }
+:is(#pp, .model-modal-overlay) .mm-prov:hover { background: rgba(255, 255, 255, .06) !important; }
+:is(#pp, .model-modal-overlay) .mm-prov.active { background: linear-gradient(90deg, color-mix(in srgb, var(--pp-acc) 22%, transparent), color-mix(in srgb, var(--pp-acc) 6%, transparent)) !important; border-color: color-mix(in srgb, var(--pp-acc) 40%, transparent) !important; color: #fff !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) :is(table, th, td) { color: #e6effc !important; border-color: var(--pp-line) !important; }
+:is(#pp, .modal-overlay, .model-modal-overlay) th { color: rgba(176, 196, 228, .7) !important; }
+
+@keyframes pp-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #layout#layout#layout#layout #settings-sidebar .dot.dot-on { animation: none; }
+  #layout #view-settings * { transition-duration: .01s !important; }
+  #layout :is(#view-chats, #view-memory, #view-usage) * { transition-duration: .01s !important; }
+}

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QQ Agent</title>
+  <!-- 内容安全策略：控制台只应加载本机资源。
+       首屏主题预置脚本必须内联（否则会闪白），用它的 sha256 hash 精确放行 ——
+       不再用 'unsafe-inline'（页面多处 innerHTML 拼接，一旦任何一处被注入，
+       unsafe-inline 会让 onerror= 等内联代码直接执行，CSP 形同虚设）。
+       内联样式仍放行（style-src）：主题/布局大量使用内联 style 属性。
+       2026-09-26 例外：意见收集/金句上传引入阿里云验证码 2.0（防垃圾上传），
+       官方要求必须动态加载 o.alicdn.com 的 SDK 并直连 aliyuncs 验签域，
+       故 script-src / connect-src / frame-src / worker-src 增列对应来源，
+       其余仍锁死在 'self'。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HJ5DwBIuT8nMl6SGSb24X9oSvsfDcsGPIkCgmk97V7I=' https://o.alicdn.com https://kondius.cn; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; media-src 'self' data: blob: https://*.mzstatic.com https://*.itunes.apple.com https://*.music.126.net; connect-src 'self' https://itunes.apple.com https://lrclib.net https://kondius.cn https://*.aliyuncs.com https://*.alicdn.com; frame-src 'self' http://127.0.0.1:3218 https://*.aliyuncs.com https://*.alicdn.com https://kondius.cn; worker-src 'self' blob: https://*.alicdn.com https://kondius.cn; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="/theme-vn.css" />
+  <link rel="stylesheet" href="/view-transition.css?v=20261018-perf4" />
+<link rel="stylesheet" href="/workspace-lobby.css?v=20261019-picker-hit2" />
+  <link rel="stylesheet" href="/whale-loading.css?v=20261019-edge1" />
+  <link rel="stylesheet" href="/workbench-seasalt.css?v=20261017-2" />
+  <link rel="stylesheet" href="/session-journal.css?v=20261017-2" />
+  <link rel="stylesheet" href="/companion-road.css?v=20261017-2" />
+  <link rel="stylesheet" href="/motion-performance.css?v=20261017-2" />
+  <link rel="stylesheet" href="/workbench-deep.css?v=20261018-1" />
+  <link rel="stylesheet" href="/workbench-management.css?v=20261018-1" />
+  <script>
+    /* 主题预置：在样式生效前就定好 data-theme，避免首屏闪白/闪黑。
+       只认 dark / light，非法值回退暗色。
+       这里只做"应用"，真正的切换逻辑与持久化在前端脚本。 */
+    (function () {
+      try {
+        var saved = localStorage.getItem('qqa-theme') || '';
+        var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+<link rel="stylesheet" href="/companion-chat.css?v=20261019-mouth1" />
+<link rel="stylesheet" href="/rainy-scene.css?v=20261101-1" />
+<!-- extension-manager:begin（由「扩展管理器」插件安装；关掉插件会精确删掉这一段） -->
+<script defer src="/extension-manager-host.js"></script>
+<!-- extension-manager:end -->
+</head>
+<body class="workspace-lobby home-d">
+  <div id="view-transition" aria-hidden="true"><i class="vt-far"></i><i class="vt-c1"></i><i class="vt-c2"></i><i class="vt-c3"></i><i class="vt-wisp"></i></div>
+  <div id="workspace-scene" aria-hidden="true"><div class="workspace-bg"></div><div class="workspace-shade"></div><div class="workspace-rays"></div><canvas id="workspace-particles"></canvas><div class="rainy-layer" id="rainy-layer" hidden><div class="rainy-bg" id="rainy-bg"></div><div class="rainy-frame" id="rainy-frame"><video class="rainy-video on" id="rainy-video-bed" src="/rainy-room/bed.mp4" poster="/rainy-room/stills/bed-dark.jpg" muted playsinline loop preload="auto"></video><video class="rainy-video" id="rainy-video-desk" src="/rainy-room/desk.mp4" poster="/rainy-room/stills/desk.jpg" muted playsinline loop preload="auto"></video><video class="rainy-video" id="rainy-video-bed2" src="/rainy-room/bed2.mp4" poster="/rainy-room/stills/bed-lamp.jpg" muted playsinline loop preload="auto"></video><video class="rainy-video" id="rainy-video-todesk" src="/rainy-room/todesk.mp4" muted playsinline preload="auto"></video><video class="rainy-video" id="rainy-video-tobed" src="/rainy-room/tobed.mp4" muted playsinline preload="auto"></video><canvas id="rainy-rain"></canvas><div class="rainy-glow lamp" id="rainy-lamp"></div><div class="rainy-glow phone" id="rainy-phone"></div><div class="rainy-glow face" id="rainy-face"></div><div class="rainy-flash" id="rainy-flash"></div></div><div class="rainy-vignette"></div></div></div>
+  <button type="button" id="workspace-character" aria-label="点击DeepSeek切换动作与表情"><img id="workspace-character-image" src="/assets/workspace-characters/deepseek/01-wave.webp" alt="DeepSeek · 挥手"><span id="workspace-live-character" aria-hidden="true"></span></button>
+  <header id="topbar">
+    <div class="brand">QQ Agent <span class="brand-sub">鲸屿终端</span></div>
+    <div class="top-status">
+      <!-- 状态胶囊带：窄窗口下横向滚动（不折行、不裁切）；右侧控件固定可见 -->
+      <div class="top-chips">
+        <span id="onebot-dot" class="dot dot-off" title="OneBot 连接状态"></span>
+        <span id="onebot-label" class="muted">OneBot 未连接</span>
+        <span class="sep"></span>
+        <span id="model-label" class="muted">模型：-</span>
+        <span class="sep"></span>
+        <span id="usage-label" class="muted">今日：-</span>
+        <span class="sep"></span>
+        <span id="search-count-label" class="muted" title="今日联网搜索次数（web_search / web_fetch）">搜索：-</span>
+      </div>
+      <span class="sep"></span>
+      <!-- 就绪进度指示器：4 圆点 = QQ运行 / SnowLuma运行 / OneBot连接 / 配置完成 -->
+      <span id="readiness-dots" class="readiness-dots" title="就绪进度：点击跳转到对应设置">
+        <span class="rdot" data-target="snowluma" title="QQ 内核未运行"></span>
+        <span class="rdot" data-target="snowluma" title="SnowLuma 未运行"></span>
+        <span class="rdot" data-target="snowluma" title="OneBot 未连接"></span>
+        <span class="rdot" data-target="settings" title="配置未完成"></span>
+      </span>
+      <button id="theme-btn" class="icon-btn" title="切换主题（暗 ↔ 亮）" aria-label="切换主题"></button>
+      <button id="pause-btn" class="btn btn-small">暂停</button>
+    </div>
+  </header>
+
+  <section id="companion-road" aria-label="鲸屿伙伴跑道">
+    <div class="companion-road-scenery" aria-hidden="true"></div>
+    <div class="companion-runners" aria-hidden="true">
+      <span class="road-runner" style="--lap:31s;--delay:-4s;--sprite:url('/assets/runners/blue_maid.png')"><i></i></span>
+      <span class="road-runner" style="--lap:36s;--delay:-13s;--sprite:url('/assets/runners/white_dragon.png')"><i></i></span>
+      <span class="road-runner" style="--lap:33s;--delay:-21s;--sprite:url('/assets/runners/blue_hanfu.png')"><i></i></span>
+      <span class="road-runner" style="--lap:39s;--delay:-29s;--sprite:url('/assets/runners/orange_victorian.png')"><i></i></span>
+      <span class="road-runner" style="--lap:35s;--delay:-31s;--sprite:url('/assets/runners/gothic_lolita.png')"><i></i></span>
+    </div>
+    <label class="road-motion-control" title="暂停或继续伙伴跑步"><input id="road-motion-pause" type="checkbox" aria-label="暂停伙伴跑步"><span>休息一下</span></label>
+    <details class="road-status"><summary title="查看连接状态和暂停操作">连接 / 状态</summary><div class="road-status-panel"><p>详细连接状态见顶栏指示灯。</p><div id="banner" class="banner hidden" role="status" aria-live="polite"></div></div></details>
+  </section>
+
+  <div id="loading-overlay" class="loading-overlay whale-loading" style="--boot-progress:8%" role="region" aria-label="QQ Agent 启动进度" aria-busy="true">
+    <div class="whale-loading-card" id="whale-loading-card">
+      <div class="whale-loading-eyebrow">WHALE'S JOURNEY / 与你相逢之前</div>
+      <h1>小鲸鱼，正在为你开路<span aria-hidden="true">…</span></h1>
+      <p id="loading-status" role="status" aria-live="polite">正在唤醒 QQ Agent 服务，请稍候…</p>
+      <div class="whale-loading-progress">
+        <div class="whale-loading-track" id="loading-progress" role="progressbar" aria-label="启动阶段进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" aria-valuetext="准备启动">
+          <div class="whale-loading-fill"></div>
+          <div class="whale-loading-runner" aria-hidden="true">
+            <span class="whale-loading-sprite"></span>
+          </div>
+        </div>
+      </div>
+      <div class="whale-loading-meta"><span id="loading-stage">准备出发</span><strong id="loading-percent">8%</strong></div>
+      <ol class="whale-loading-steps" aria-label="启动步骤"><li class="current" data-boot-step="0">唤醒服务</li><li data-boot-step="1">连接终端</li><li data-boot-step="2">读取配置</li><li data-boot-step="3">进入鲸屿</li></ol>
+      <button id="loading-retry" class="whale-loading-retry" type="button" hidden>重新尝试</button>
+      <details class="whale-loading-details"><summary>查看启动日志</summary><pre id="loading-logs"></pre></details>
+      <p class="whale-loading-note">按启动阶段显示进度 · 小鲸鱼会在服务就绪后陪你进入主界面</p>
+    </div>
+  </div>
+
+  <nav id="tabs">
+    <button class="tab active" data-tab="lobby">主界面</button>
+    <button class="tab" data-tab="characters">角色</button>
+    <button class="tab" data-tab="moments">朋友圈</button>
+    <button class="tab" data-tab="messages">消息</button>
+    <button class="tab" data-tab="games">游戏</button>
+    <button class="tab" data-tab="models">模型</button>
+    <button class="tab" data-tab="sessions">会话</button>
+    <button class="tab" data-tab="chats">存档</button>
+    <button class="tab" data-tab="story">剧情</button>
+    <button class="tab" data-tab="memory">记忆</button>
+    <button class="tab" data-tab="usage">用量</button>
+    <button class="tab" data-tab="skills">技能</button>
+    <button class="tab" data-tab="plugins">插件</button>
+    <button class="tab" data-tab="snowluma">SnowLuma</button>
+    <button class="tab" data-tab="settings">设置</button>
+    <button class="tab" data-tab="emotion">情绪</button>
+    <button class="tab" data-tab="bio-archive" type="button" aria-controls="view-bio-archive">子宫</button>
+    <button class="tab" data-tab="shihai">识海</button>
+    <button class="tab" data-tab="schedule">日程表</button>
+    <button class="tab" data-tab="house">小屋</button>
+    <!-- 社区功能（右侧）：金句上传 / 意见收集。金句勾选模式下「确认金句」出现在最左 -->
+    <span class="nav-spacer"></span>
+    <button class="nav-btn hidden" id="quote-confirm-btn">确认金句</button>
+    <button class="nav-btn" id="quote-btn" title="把机器人的精彩发言收录到金句墙">金句上传</button>
+    <button class="nav-btn" id="feedback-btn" title="向作者反馈意见和建议">意见收集</button>
+    <a class="nav-btn" id="mobile-pair-btn" href="/pair" target="_blank" rel="noopener" title="配对手机，用 iPhone 遥控这个控制台">配对手机</a>
+    <button class="nav-btn nav-btn-market" id="skill-market-btn" title="打开 Skill 市场">Skill 市场</button>
+    <button class="nav-btn nav-btn-market" id="plugin-market-btn" title="打开插件市场">插件市场</button>
+    <button class="nav-btn nav-btn-persona" id="persona-plaza-btn" title="打开人设广场">人设广场</button>
+    <button class="nav-btn nav-btn-hot" id="open-site-btn" title="打开 QQ Agent 网站">打开网站！</button>
+  </nav>
+
+  <main id="layout">
+    <section id="view-lobby" class="view active" aria-label="鲸屿主工作台">
+      <div class="wl-intro"><div class="wl-eyebrow">◆ COMMAND CENTER / 01</div><h1>欢迎回来，<br><span>今天也一起吧。</span></h1><p>鲸屿终端已就绪 · 你的故事正在继续</p><div class="wl-companion"><small>YOUR COMPANION</small><h2><span id="workspace-companion-name">DeepSeek</span> <span>✦</span></h2><div class="wl-character-picker"><div class="wl-picker-label">切换角色 <small>CHOOSE COMPANION</small></div><div id="workspace-character-select" class="wl-character-options" role="group" aria-label="选择陪伴角色"><button type="button" data-character-id="deepseek" aria-pressed="true"><i class="wl-character-dot"></i><span>DeepSeek</span><b aria-hidden="true">✓</b></button><button type="button" data-character-id="claude" aria-pressed="false"><i class="wl-character-dot"></i><span>Claude</span><b aria-hidden="true">✓</b></button><button type="button" data-character-id="gpt" aria-pressed="false"><i class="wl-character-dot"></i><span>GPT</span><b aria-hidden="true">✓</b></button><button type="button" data-character-id="qwen" aria-pressed="false"><i class="wl-character-dot"></i><span>Qwen</span><b aria-hidden="true">✓</b></button></div></div><p id="workspace-pose">日常 · 待机</p><p id="workspace-hint">动作与表情会自动变化 · 点点她试试</p></div><div class="wl-controls"><button id="workspace-motion" type="button" aria-pressed="true">动态 · 开</button></div><details id="workspace-action-panel"><summary>骨骼与动作 · 调整</summary><label>动作 <select aria-label="角色动作"></select></label><div><button type="button" data-action-play>播放</button><button type="button" data-action-sequence>连贯演示</button><button type="button" data-action-stop>自然收势</button></div><label><input type="checkbox" data-bones-visible> 显示骨架</label><label>关节检查 <select data-bone-picker aria-label="选择骨骼关节"></select></label><label>关节偏转 <input data-bone-angle type="range" min="-2" max="2" step="0.1" value="0" aria-label="骨骼偏转角度"><output data-bone-value>0°</output></label><button type="button" data-bone-reset>骨骼归零</button><small>原版立绘使用全身骨骼；动作姿势使用局部微动骨架。单层素材不支持完整走路或大幅肢体动作。</small></details></div>
+      <nav class="wl-menu" aria-label="工作台主要功能"><div class="wl-eyebrow">WORKSPACE / 功能入口</div><button type="button" class="wl-card wl-primary" data-workspace-tab="sessions"><small>CONVERSATIONS</small><strong>会话中心 <span>↗</span></strong><p>查看运行过程，继续处理日常</p></button><div class="wl-grid"><button class="wl-card" type="button" data-workspace-tab="chats"><strong>聊天存档</strong><small>ARCHIVE / 01</small></button><button class="wl-card" type="button" data-workspace-tab="memory"><strong>记忆</strong><small>MEMORIES / 02</small></button><button class="wl-card" type="button" data-workspace-tab="skills"><strong>技能</strong><small>SKILLS / 03</small></button><button class="wl-card" type="button" data-workspace-tab="plugins"><strong>插件</strong><small>EXTENSIONS / 04</small></button></div><button class="wl-card wl-slim" type="button" data-workspace-tab="snowluma">SnowLuma <small>QQ 连接管理</small><span>→</span></button></nav>
+      <section id="companion-bubble" class="companion-bubble" aria-label="角色回复" hidden><header><span class="companion-dot"></span><strong id="workspace-dialogue-name">DeepSeek</strong><small id="companion-status">陪伴中</small></header><p id="companion-reply" aria-live="polite">你来啦。今天有什么想和我说的吗？</p><footer><span>✧ 主人会话 · QQ 同步</span><button type="button" id="companion-expand" aria-expanded="false">展开</button></footer></section><section class="wl-dialogue companion-composer" aria-label="与角色聊天"><div class="rainy-switch" id="rainy-switch"><button id="workspace-scene-toggle" type="button" class="rs-scene" title="切换场景：咖啡厅 / 深海回廊 / 雨夜房间">场景 · 咖啡厅</button><div class="rs-actions" role="group" aria-label="她在做什么"><button type="button" data-rainy-state="idle" aria-pressed="true">发呆</button><button type="button" data-rainy-state="phone" aria-pressed="false">看手机</button><button type="button" data-rainy-state="desk" aria-pressed="false">玩电脑</button></div><span class="rs-hint" id="rainy-hint">来消息会自己看手机</span></div><p class="rainy-reply" id="rainy-reply" hidden><b>她</b><span></span></p><header class="companion-composer-head"><strong id="companion-chat-title">和 DeepSeek 聊聊</strong><small>COMPANION CHAT</small><button type="button" id="companion-history">对话记录</button><button type="button" id="companion-new">清空输入</button></header><form id="companion-form"><label for="companion-input" hidden>发送给角色的消息</label><textarea id="companion-input" rows="2" maxlength="4000" aria-label="发送给角色的消息" placeholder="想说什么都可以，我会认真听……"></textarea><button type="submit" id="companion-send">发送 ↑</button><button type="button" id="companion-stop" hidden>停止</button></form><footer><span id="companion-feedback" role="status">Enter 发送 · Shift + Enter 换行</span><span id="companion-model">使用终端已配置模型</span></footer><p id="workspace-dialogue" hidden></p><p id="workspace-asset-warning" role="status" hidden>角色素材加载失败，聊天与工作台功能仍可使用。</p></section><dialog id="companion-history-dialog"><header><strong>陪伴对话记录</strong><button type="button" id="companion-history-close">关闭 ✕</button></header><p>与配置的主人 QQ 共用最近 100 条聊天记录、人设、情绪和长期记忆；首页发送会进入真实主人私聊，回复同步到 QQ。切换立绘只改变外观。</p><div id="companion-history-content"></div></dialog>
+      <div class="wl-bottom"><button type="button" data-workspace-tab="usage">用量统计<small>USAGE</small></button><button type="button" data-workspace-tab="settings">终端设置<small>SETTINGS</small></button></div>
+    </section>
+    <!-- 会话视图 -->
+    <section id="view-sessions" class="view">
+      <aside class="journal-companion" aria-label="小鲸鱼陪伴区">
+        <div class="journal-eyebrow">YOUR DAILY COMPANION</div><h1>每一次对话，<br>都值得被珍藏。</h1><p>把日常的小事，慢慢说给我听。</p>
+        <img class="journal-character" src="/assets/whale-maid/tea.png" alt="端茶的女仆鲸鱼娘" decoding="async">
+        <div class="journal-companion-note"><strong>小鲸鱼</strong><small>陪伴中 · ♡</small><p>今天也辛苦啦。<br>我们的故事，都好好收在这里。</p></div>
+      </aside>
+      <aside id="session-list" class="list-pane">
+        <div class="journal-list-heading"><div><h2>会话手帐</h2><span>CONVERSATIONS & LITTLE MOMENTS</span></div><span id="session-count"></span></div>
+        <div id="session-sources" class="journal-sources" role="tablist" aria-label="切换看谁的会话"></div>
+        <div class="journal-search"><label for="session-search">搜索会话</label><input id="session-search" type="search" placeholder="搜索联系人、关键词…" autocomplete="off"></div>
+        <div class="journal-filters" role="group" aria-label="会话分类"><button type="button" data-session-filter="all" aria-pressed="true">全部</button><button type="button" data-session-filter="private" aria-pressed="false">私聊</button><button type="button" data-session-filter="group" aria-pressed="false">群聊</button><button type="button" data-session-filter="active" aria-pressed="false">运行中</button></div>
+        <div class="list-head muted"><span class="journal-list-label">会话记录</span><button class="list-head-btn" id="session-broadcast-btn" title="给选中的群/私聊批量发送一条消息">群发</button><button class="list-head-btn" id="session-clear-btn" title="清空全部已结束的会话记录（保留运行中/等待中的）">清空</button></div>
+        <div id="session-items"></div>
+        <div id="session-more" class="list-more muted"></div>
+        <div class="list-resizer" id="session-list-resizer" title="拖动调整侧栏宽度"></div>
+      </aside>
+      <div class="journal-detail-shell">
+        <div id="session-detail" class="detail-pane"><div class="empty-hint">← 选择左侧会话查看对话</div></div>
+        <form id="journal-composer" class="journal-composer" hidden>
+          <label for="journal-message">手动回复到 QQ</label><textarea id="journal-message" rows="2" placeholder="写下要发送给当前联系人的消息…" maxlength="10000"></textarea>
+          <div class="journal-composer-bar"><span id="journal-send-target">以机器人身份发送 · 不触发模型</span><button type="submit" id="journal-send-btn">发送 ↗</button></div>
+          <p id="journal-send-status" role="status" aria-live="polite">Ctrl / ⌘ + Enter 发送；发送前需确认收件人</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- 存档视图 -->
+    <section id="view-chats" class="view">
+      <aside id="chat-list" class="list-pane">
+        <div class="list-head muted">消息存档</div>
+        <div id="chat-items"></div>
+        <div class="list-resizer" id="chat-list-resizer" title="拖动调整侧栏宽度"></div>
+      </aside>
+      <div id="chat-detail" class="detail-pane">
+        <div class="empty-hint">← 选择会话查看消息存档</div>
+      </div>
+    </section>
+
+    <!-- SnowLuma 视图 -->
+    <section id="view-snowluma" class="view">
+      <div id="snowluma-page" class="snowluma-pane"></div>
+    </section>
+
+    <!-- 记忆视图 -->
+    <section id="view-memory" class="view">
+      <aside id="memory-list" class="list-pane">
+        <div class="list-head muted">记忆</div>
+        <div id="memory-items"></div>
+        <div class="list-resizer" id="memory-list-resizer" title="拖动调整侧栏宽度"></div>
+      </aside>
+      <div id="memory-detail" class="detail-pane">
+        <div class="empty-hint">← 选择会话查看记忆</div>
+      </div>
+    </section>
+
+    <!-- 用量视图 -->
+    <section id="view-usage" class="view">
+      <div id="usage-page" class="usage-pane"></div>
+    </section>
+
+    <!-- 技能视图：从设置页独立出来（原先和模型/聊天设置挤在一起，找不到） -->
+    <section id="view-skills" class="view">
+      <div id="skills-page" class="usage-pane"></div>
+    </section>
+
+    <!-- 插件视图：与技能并列的独立页签。
+         两型的区别在"谁决定何时执行"（确定性 vs 模型决定），是使用者最关心的一件事，
+         所以分成两页各自成组 —— 混在一页里既看不出类型，也数不清各有多少。 -->
+    <section id="view-plugins" class="view">
+      <div id="plugins-page" class="usage-pane"></div>
+    </section>
+
+    <!-- 设置视图 -->
+    <section id="view-settings" class="view">
+      <aside id="settings-sidebar" class="settings-sidebar"></aside>
+      <div id="settings-form" class="settings-pane"></div>
+    </section>
+    <section id="view-emotion" class="view" aria-label="情绪与内心世界">
+      <div id="emotion-page"></div>
+    </section>
+    <section id="view-bio-archive" class="view" aria-label="子宫状态档案">
+      <div id="bio-archive-page"></div>
+    </section>
+    <section id="view-characters" class="view" aria-label="角色">
+      <div id="characters-page"></div>
+    </section>
+    <section id="view-moments" class="view" aria-label="朋友圈">
+      <div id="moments-page"></div>
+    </section>
+    <section id="view-messages" class="view" aria-label="消息">
+      <div id="squad-chat"></div>
+    </section>
+    <section id="view-games" class="view" aria-label="游戏">
+      <div id="squad-game"></div>
+    </section>
+    <section id="view-models" class="view" aria-label="模型">
+      <div id="models-page"></div>
+    </section>
+    <section id="view-story" class="view" aria-label="剧情">
+      <iframe id="story-frame" style="border:0;width:100%;height:100%;display:block;" title="剧情 · 模型之间" allow="autoplay"></iframe>
+    </section>
+    <section id="view-shihai" class="view" aria-label="识海">
+      <iframe id="shihai-frame" src="/shihai.html" style="border:0;width:100%;height:100%;display:block;" title="识海"></iframe>
+    </section>
+    <section id="view-schedule" class="view" aria-label="日程表">
+      <iframe id="schedule-frame" src="/schedule.html" style="border:0;width:100%;height:100%;display:block;" title="日程表"></iframe>
+    </section>
+    <section id="view-house" class="view" aria-label="小屋">
+      <iframe id="house-frame" src="/house.html?hour=15&amp;v=complete-street-20261031" style="border:0;width:100%;height:100%;display:block;" title="小屋"></iframe>
+    </section>
+  </main>
+
+  <!-- M9 拆分：ESM 桥（vendor 模块 → window）先执行；其后 12 段普通脚本按 defer 顺序执行，
+       module 与 defer 共享同一条按文档顺序的延迟队列，保证桥先于 00-core.js。 -->
+  <script type="module" src="/app.js"></script>
+  <script defer src="/app/00-core.js?v=20261031-moments1"></script>
+  <script defer src="/app/01-boot.js"></script>
+  <script defer src="/app/session-conversation.js?v=20261017-2"></script>
+  <script defer src="/app/02-sse-sessions.js?v=20261120-emotion"></script>
+  <script defer src="/app/03-snowluma.js"></script>
+  <script defer src="/app/04-archive-usage.js"></script>
+  <script defer src="/app/05-memory-settings.js"></script>
+  <script defer src="/app/06-settings-render.js"></script>
+  <script defer src="/app/07-settings-events.js"></script>
+  <script defer src="/app/08-modals.js"></script>
+  <script defer src="/app/09-community.js"></script>
+  <script defer src="/app/10-feedback.js"></script>
+  <script defer src="/app/12-concept2-ui.js"></script>
+  <link rel="stylesheet" href="/emotion-page.css?v=20261021-live-flow5" />
+  <script defer src="/app/16-emotion-dashboard.js?v=20261021-live-flow5"></script>
+  <script defer src="/app/15-emotion-page.js?v=20261021-reference2"></script>
+  <link rel="stylesheet" href="/bio-archive/archive.css?v=8" />
+  <script defer src="/bio-archive/archive.js?v=9"></script>
+  <script defer src="/app/11-init.js?v=20261119-bio-archive"></script>
+  <script defer src="/app/14-usage-widget.js?v=20261019-left-stack1"></script>
+  
+  <script defer src="/workspace-characters.js?v=20261018-1"></script>
+  <link rel="stylesheet" href="/workspace-rig.css?v=20261021-touch-regions2" />
+  <script defer src="/workspace-rig-data.js?v=20261018-live1"></script>
+  <script defer src="/workspace-actions.js?v=20261019-still-idle1"></script>
+  <script defer src="/workspace-pose-rig-data.js?v=20261021-feature-face1"></script>
+  <script defer src="/workspace-skeleton.js?v=20261019-pose2"></script>
+  <script defer src="/workspace-rig-mesh.js?v=20261101-alive1"></script>
+  <script defer src="/character-face.js?v=20261021-original-eyes2"></script>
+  <script defer src="/workspace-rig.js?v=20261101-alive1"></script>
+  <!-- Experimental layered arm pilot disabled by user request; original skeleton, speech and small expressions remain enabled. -->
+  <script defer src="/workspace-lobby.js?v=20261101-alive1"></script>
+  <script defer src="/companion-chat.js?v=20261031-d1"></script>
+<script defer src="/rainy-scene.js?v=20261101-1"></script>
+  <script defer src="/workspace-touch-regions.js?v=20261021-all-poses1"></script>
+  <script defer src="/workspace-touch-erogenous.js?v=20261021-intimate1"></script>
+  <script defer src="/workspace-touch-calibration-data.js?v=20261024-livechat10"></script>
+  <script defer src="/workspace-touch-calibration.js?v=20261024-livechat10"></script>
+  <script defer src="/workspace-interactions.js?v=20261024-livechat10"></script>
+  <link rel="stylesheet" href="/workspace-voice-controls.css?v=20261024-livechat10" />
+  <link rel="stylesheet" href="/workspace-voice.css?v=20261024-livechat10" />
+  <script defer src="/workspace-voice-manifest.js?v=20261024-livechat10"></script>
+  <script defer src="/workspace-voice.js?v=20261024-livechat10"></script>
+  <link rel="stylesheet" href="/companion-drag.css?v=20261018-1" />
+  <script defer src="/companion-drag.js?v=20261018-1"></script>
+  <!-- Approved glass homepage, native controls retained. -->
+  <link rel="stylesheet" href="/home-glass.css?v=20261021-live-flow5" />
+  <script defer src="/home-glass.js?v=20261031-d1"></script>
+  <script defer src="/home-music-player.js?v=20261103-mini1"></script>
+  <script defer src="/home-music-effects.js?v=20261021-1"></script>
+  <script defer src="/home-music-rhythm.js?v=20261021-1"></script>
+  <!-- 音乐律动（2026-11-03）：真实频谱驱动的光环 / 冲击波 / 粒子，见 home-music-pulse.js -->
+  <script defer src="/home-music-pulse.js?v=20261103-3"></script>
+  <!-- 毛玻璃迷你播放条（2026-11-03）：重排上面播放器的按钮，见 home-music-mini.js -->
+  <script defer src="/home-music-mini.js?v=20261103-1"></script>
+  <script defer src="/home-music-lyrics.js?v=20261103-stage1"></script>
+  <!-- 自动找歌词（2026-11-03）：本地歌曲去 lrclib.net 找带时间轴的 LRC，见 home-lyrics-auto.js -->
+  <script defer src="/home-lyrics-auto.js?v=20261103-4"></script>  <!-- D 方案主界面（2026-10-31）：常驻侧栏 + 顶部状态条 + 右侧卡片栏；body 去掉 home-d 即回旧版 -->
+  <link rel="stylesheet" href="/home-d.css?v=20261031-4" />
+  <script defer src="/home-d.js?v=20261119-bio-archive"></script>
+  <!-- 主界面动态感（2026-11-01）：入场错落 / 视差 / 卡片与圆环动效；去掉这两行即回到静态版 -->
+  <link rel="stylesheet" href="/home-alive.css?v=20261101-1" />
+  <script defer src="/home-alive.js?v=20261101-1"></script>
+  <script defer src="/story-tab.js?v=20261115-cine"></script>
+  <!-- 多角色（2026-10-31）：角色页签 + 首页立绘切换联动 -->
+  <!-- 闪光卡（2026-11-03）：角色页签的卡片 -->
+  <link rel="stylesheet" href="/holo-cards.css?v=20261103-3" />
+  <script defer src="/holo-cards.js?v=20261103-2"></script>
+  <link rel="stylesheet" href="/characters-page.css?v=20261106-accounts" />
+  <script defer src="/characters-page.js?v=20261106-accounts"></script>
+  <!-- D 方案工作台深色皮肤（2026-10-31）：设置/用量/技能/插件等页 -->
+  <link rel="stylesheet" href="/workbench-d.css?v=20261031-7" />
+  <script defer src="/workbench-d.js?v=20261031-3"></script>
+  <!-- 角色朋友圈（2026-10-31） -->
+  <link rel="stylesheet" href="/moments-page.css?v=20261104-photo" />
+  <script defer src="/moments-page.js?v=20261104-photo"></script>
+  <!-- 角色群聊 / 谁是卧底 / 模型卡片（2026-10-31，后端见 src/squad.js） -->
+  <link rel="stylesheet" href="/squad.css?v=20261031-av1" />
+  <script defer src="/squad-common.js?v=20261031-av1"></script>
+  <script defer src="/squad-chat.js?v=20261031-2"></script>
+  <link rel="stylesheet" href="/squad-game.css?v=20261031-6" />
+  <!-- 立直麻将（2026-10-31）：规则引擎 / 牌面 / 牌桌，要排在 squad-game.js 前面 -->
+  <link rel="stylesheet" href="/mahjong.css?v=20261031-mj8" />
+  <script defer src="/mahjong-engine.js?v=20261031-mj8"></script>
+  <script defer src="/mahjong-tiles.js?v=20261031-mj8"></script>
+  <script defer src="/mahjong.js?v=20261031-mj8"></script>
+  <link rel="stylesheet" href="/shellcore-host.css?v=20261101-entry1" />
+  <script defer src="/shellcore-host.js?v=20261101-entry1"></script>
+  <!-- 独醒 · AI 剧本杀（2026-11-01，来自 github.com/tpxbps/sober-alone，MIT；剧本和真相在后端 /api/sober），要排在 squad-game.js 前面 -->
+  <link rel="stylesheet" href="/sober.css?v=20261101-so3" />
+  <script defer src="/sober.js?v=20261101-so3"></script>
+  <link rel="stylesheet" href="/sober-full.css?v=20261101-entry2" />
+  <script defer src="/sober-full.js?v=20261101-entry1"></script>
+  <link rel="stylesheet" href="/chaos-host.css?v=20261101-hd2" />
+  <script defer src="/chaos-host.js?v=20261101-bb4"></script>
+  <script defer src="/squad-game.js?v=20261101-cx2"></script>
+  <script defer src="/models-page.js?v=20261031-2"></script>
+  <!-- 四位角色各自的情绪 / 日程 / 小屋 / 记忆 / 识海（2026-10-31，后端 src/cast-life.js + src/life-world.js） -->
+  <link rel="stylesheet" href="/cast-switch.css?v=20261031-2" />
+  <script defer src="/cast-switch.js?v=20261031-realworld1"></script>
+  <!-- 深海舞台皮肤（2026-11-03）：首页 + 图标侧栏；情绪卡片里「皮肤」按钮可切回经典，见 home-abyss.js -->
+  <link rel="stylesheet" href="/home-abyss.css?v=20261103-5" />
+  <script defer src="/home-abyss.js?v=20261103-2"></script>
+  <!-- 舞台歌词（2026-11-03）：深海皮肤下对话框上方的大号律动歌词，见 home-lyrics-stage.js -->
+  <!-- 2026-11-11 停用：歌词改由播放场景右侧显示（home-music-vinyl.js），对话框上方这组不再加载。要恢复就把下一行的注释去掉 -->
+  <!-- <script defer src="/home-lyrics-stage.js?v=20261103-1"></script> -->
+  <!-- 播放场景（2026-11-11）：播放时左右两栏缓缓淡出，换成圆形黑胶播放器 + 滚动歌词；暂停再回来，见 home-music-vinyl.js（要排在 home-d.js 后面，右栏是它生成的） -->
+  <script defer src="/home-music-vinyl.js?v=20261111-6"></script>
+  <!-- 搜歌面板换装（2026-11-11）：只改样式 + 标出正在播放的那一行，见 home-music-search.js -->
+  <script defer src="/home-music-search.js?v=20261111-1"></script>
+  <!-- 侧边栏页面精修（2026-11-11）：存档、记忆两页重做，用量页小修，见 pages-polish.css -->
+  <link rel="stylesheet" href="/pages-polish.css?v=20261111-3" />
+  <!-- 角色切换 · 全屏转场（2026-11-11）：每个角色一个世界（深海 / 书卷 / 白龙 / 青花），见 home-cast-fx.js -->
+  <script defer src="/home-cast-fx.js?v=20261111-3"></script>
+
+  <!-- 阿里云验证码 2.0（意见收集/金句上传共用）：容器常驻；AliyunCaptchaConfig 与
+       SDK 动态加载都在 10-feedback.js 内（CSP 不放行无 hash 内联脚本）。 -->
+  <div id="captcha-element"></div>
+  <button id="captcha-trigger" type="button" aria-label="人机验证触发器（隐藏元素，SDK 内部使用）" style="position:fixed;left:-9999px;top:0" aria-hidden="true" tabindex="-1"></button>
+
+  <!-- 左下角用量统计卡片 -->
+  <div id="workspace-usage-widget" style="display: none;">
+    <div class="usage-widget-header">
+      <span class="usage-widget-title">用量统计</span>
+      <a href="#" class="usage-widget-link" id="usage-detail-link">详情 ↗</a>
+    </div>
+    
+    <div class="usage-widget-section">
+      <div class="usage-widget-label">
+        <span class="label-text">今日</span>
+        <span class="usage-widget-value" id="usage-today-value">¥0.00</span>
+      </div>
+      <div class="usage-widget-bar">
+        <div class="usage-widget-bar-fill" id="usage-today-bar" style="width: 0%"></div>
+      </div>
+      <div class="usage-widget-detail">
+        <span id="usage-today-detail">平稳 · 日均¥0</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -61,3 +61,6 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+*.bak*
+_ui-backups*/
+*.before-*

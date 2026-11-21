@@ -1,0 +1,11 @@
+/* Voice controls hug the existing lobby controls; the speech bubble reuses the original companion bubble look. */
+#view-lobby .workspace-voice-controls{margin:10px 0 0;padding:10px 12px;border:1px solid #b6d8df45;border-radius:13px;background:#17394d75;color:#d7e9e9;box-sizing:border-box;font-size:11px;max-width:285px}
+#view-lobby .workspace-voice-buttons{display:flex;gap:7px;flex-wrap:wrap}
+#view-lobby .workspace-voice-controls button{font:inherit;color:inherit;cursor:pointer;padding:6px 10px;border:1px solid #adcfd455;border-radius:9px;background:#2b506277}
+#view-lobby .workspace-voice-controls button[aria-pressed=true]{border-color:#a1e7da;background:#67b9b52a}
+#view-lobby .workspace-voice-controls button:disabled{opacity:.5;cursor:default}
+#view-lobby .workspace-voice-volume{display:flex;align-items:center;gap:10px;margin-top:9px;font-size:10px}
+#view-lobby .workspace-voice-volume input{flex:1;min-width:0;accent-color:#afdaca}
+#view-lobby .workspace-voice-controls p{margin:6px 0 0;font-size:10px;line-height:1.5;color:#bdd8dd}
+#view-lobby .workspace-voice-caption[hidden],#view-lobby .workspace-voice-controls [hidden]{display:none!important}
+@media(max-width:849px){#view-lobby .workspace-voice-caption{padding:14px;border-radius:18px}}

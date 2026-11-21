@@ -1,0 +1,43 @@
+/* Scene blocking overrides the legacy single centered speaker. */
+#sprites{inset:10% 2% 14%;pointer-events:none}
+#sprites .actor,#sprites .actor.speaking{left:var(--stage-x);width:var(--stage-width);height:100%;bottom:0;transform:translateX(-50%);filter:none;opacity:.72;transition:left .5s ease,width .5s ease,opacity .3s ease}
+#sprites .actor.speaking{opacity:1}
+/* Only the focused character breathes: listeners stay still, reducing large-alpha compositing. */
+#sprites .actor:not(.speaking) img{animation-play-state:paused}
+.actor-gesture{height:100%;width:100%;transform-origin:50% 88%}
+#sprites .actor img{height:100%;width:100%;animation:idle 6s ease-in-out infinite;object-fit:contain;object-position:center bottom}
+/* Keep idle timing stable when speaker focus changes; one-shot cues live on the wrapper. */
+#sprites .actor[data-slot="1"] img{animation-delay:-1.7s}
+#sprites .actor[data-slot="2"] img{animation-delay:-3.4s}
+#sprites .actor[data-slot="3"] img{animation-delay:-5.1s}
+@media(max-width:550px){
+ #sprites{inset:14% 0 28%}
+ #sprites .actor{height:96%}
+ #sprites .actor[data-cast-size="1"]{width:86%;left:50%}
+ #sprites .actor[data-cast-size="2"]{width:70%}
+ #sprites .actor[data-cast-size="3"]{width:55%}
+ #sprites .actor[data-cast-size="4"]{width:38%}
+ #sprites .actor:not(.speaking){opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){.actor-gesture{transform:none!important}}
+body.motion-off .actor-gesture{transform:none!important}
+/* Standard keeps only the focused actor breathing; low is completely static.
+   Explicit selectors beat the actor opacity transition and the legacy idle rule. */
+body[data-quality="standard"] #sprites .actor:not(.speaking) img{animation-play-state:paused}
+body[data-quality="low"] #sprites .actor img,
+body.motion-off #sprites .actor img{animation:none!important;transform:none!important}
+body[data-quality="low"] #sprites .actor,
+body[data-quality="low"] #sprites .actor-gesture{transition:none!important;animation:none!important}
+body[data-quality="low"] #sprites .actor-gesture{transform:none!important}
+@media(prefers-reduced-motion:reduce){#sprites .actor img{animation:none!important;transform:none!important}#sprites .actor{transition:none!important}}
+/* Canvas follows the same authored sprite box and one-shot gesture wrapper. */
+#sprites .actor-gesture{position:relative}
+#sprites .actor .story-face-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;animation:idle 6s ease-in-out infinite}
+#sprites .actor.story-face-ready img{visibility:hidden}
+#sprites .actor:not(.speaking) .story-face-canvas{animation-play-state:paused}
+#sprites .actor[data-slot="1"] .story-face-canvas{animation-delay:-1.7s}
+#sprites .actor[data-slot="2"] .story-face-canvas{animation-delay:-3.4s}
+#sprites .actor[data-slot="3"] .story-face-canvas{animation-delay:-5.1s}
+#sprites .actor .story-face-canvas[hidden]{display:none!important}
+body.motion-off #sprites .story-face-canvas,body[data-quality="low"] #sprites .story-face-canvas{animation:none!important}
+@media(prefers-reduced-motion:reduce){#sprites .actor .story-face-canvas{animation:none!important}}

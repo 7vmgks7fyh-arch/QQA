@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>人类生殖过程 · 科普动画样稿</title>
+  <link rel="stylesheet" href="/bio-archive/education.css">
+  <script defer src="/bio-archive/education.js"></script>
+</head>
+<body>
+<main class="lesson">
+  <header class="mast">
+    <a href="/#bio-archive" class="brand"><span aria-hidden="true">Q</span> QQAgent 角色档案</a>
+    <span class="pill">独立科普样稿</span>
+  </header>
+  <h1>人类生殖过程</h1>
+  <p class="intro">沿暖色剖视图理解阴道、宫颈与宫腔的位置，以及精液和精子的不同去向。</p>
+  <div class="grid">
+    <section class="figure" aria-label="动画剖视图">
+      <div class="bar"><b>正面剖视示意</b><span>01 / BIOLOGY</span></div>
+      <svg id="diagram" viewBox="0 0 720 630" role="img" aria-labelledby="diagram-title diagram-description">
+        <title id="diagram-title">人类生殖过程的分段解剖示意</title>
+        <desc id="diagram-description">上方的宫腔与下方的阴道由狭窄的宫颈管相连。蓝色标记表示阴茎位置，淡金色区域表示阴道内精液的大致位置，移动的小点表示部分精子的可能路径。</desc>
+        <defs>
+          <radialGradient id="paper" r=".69"><stop stop-color="#fff7ef"/><stop offset="1" stop-color="#eee0d4"/></radialGradient>
+          <linearGradient id="muscle" x2="1" y2=".2"><stop stop-color="#a76371"/><stop offset=".26" stop-color="#dc9794"/><stop offset=".55" stop-color="#efb3a0"/><stop offset=".8" stop-color="#ca8086"/><stop offset="1" stop-color="#9c596c"/></linearGradient>
+          <linearGradient id="lining" x2=".07" y2="1"><stop stop-color="#854456"/><stop offset="1" stop-color="#512739"/></linearGradient>
+          <linearGradient id="mucosa" x2="1" y2=".16"><stop stop-color="#aa637e"/><stop offset=".44" stop-color="#e8aaa6"/><stop offset="1" stop-color="#a65f76"/></linearGradient>
+          <linearGradient id="marker" x2="1" y2=".12"><stop stop-color="#566f92"/><stop offset=".49" stop-color="#a6c2dd"/><stop offset="1" stop-color="#5c7e9e"/></linearGradient>
+          <linearGradient id="deposit" x2="0" y2="1"><stop stop-color="#ffe5b1" stop-opacity=".82"/><stop offset="1" stop-color="#deaf73" stop-opacity=".28"/></linearGradient>
+          <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.4"><feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#644656" flood-opacity=".17"/></filter>
+          <clipPath id="vaginal-clip">
+            <path d="M324 362C335 352 342 373 360 382C378 373 385 352 396 362C407 372 392 390 388 406C381 431 386 456 385 484C384 523 378 552 380 581L340 581C342 552 336 523 335 484C334 456 339 431 332 406C328 390 313 372 324 362Z"/>
+          </clipPath>
+          <g id="tube">
+            <path d="M272 166C248 166 234 158 219 148C202 135 180 133 163 145C154 151 147 163 145 176" fill="none" stroke="#915267" stroke-width="13" stroke-linecap="round"/>
+            <path d="M272 166C248 166 234 158 219 148C202 135 180 133 163 145C154 151 147 163 145 176" fill="none" stroke="#d8928f" stroke-width="9" stroke-linecap="round"/>
+            <path d="M145 171q-9 10-9 20m9-13q-2 11 4 16m0-17q4 9 9 11" fill="none" stroke="#c48287" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="174" cy="200" rx="27" ry="17" transform="rotate(-19 174 200)" fill="url(#muscle)" stroke="#9b5b70" stroke-width="1.5"/>
+            <g fill="#eeb5a2" stroke="#ab6e7c" stroke-width="1"><circle cx="163" cy="198" r="4.5"/><circle cx="177" cy="191" r="3.5"/><circle cx="184" cy="200" r="6"/><circle cx="172" cy="208" r="3.7"/></g>
+          </g>
+          <g id="folds">
+            <path d="M322 415q11-5 20 2m-20 15q9-3 19 3m-20 14q12-4 21 2m-23 17q13-5 23 0m-22 17q11-5 22-1m-22 16q9-3 21 0m-19 17q9-4 21 0m-18 17q9-2 19 1m-16 14q9-2 17 1" fill="none" stroke="#d899a3" stroke-width="4.8" stroke-linecap="round"/>
+            <path d="M323 414q11-4 18 2m-18 15q9-2 17 3m-18 14q12-3 19 2m-21 17q13-4 21 0m-20 17q11-4 20-1m-20 16q9-2 19 0m-17 17q9-3 19 0m-16 17q9-1 17 1m-14 14q9-1 15 1" fill="none" stroke="#f5b9b1" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+        </defs>
+        <rect width="720" height="630" fill="url(#paper)"/>
+        <path d="M75 72V53H94M626 53h19v19m0 484v19h-19M94 575H75v-19" fill="none" stroke="#d7b8af" stroke-width="1.2"/>
+        <path d="M360 73v497" fill="none" stroke="#d4b7b0" stroke-dasharray="2 6" opacity=".7"/>
+        <g filter="url(#shadow)">
+          <use href="#tube"/><use href="#tube" transform="translate(720 0) scale(-1 1)"/>
+          <g id="vaginal-section">
+            <path d="M340 581C328 568 323 546 319 520C314 490 314 464 316 439C319 410 316 398 307 381C302 369 308 350 320 344C333 338 345 349 360 355C375 349 387 338 400 344C412 350 418 369 413 381C404 398 401 410 404 439C406 464 406 490 401 520C397 546 392 568 380 581" fill="url(#mucosa)" stroke="#95556b" stroke-width="2.7"/>
+            <path d="M324 362C335 352 342 373 360 382C378 373 385 352 396 362C407 372 392 390 388 406C381 431 386 456 385 484C384 523 378 552 380 581L340 581C342 552 336 523 335 484C334 456 339 431 332 406C328 390 313 372 324 362Z" fill="#592f45"/>
+            <use href="#folds"/><use href="#folds" transform="translate(720 2) scale(-1 1)"/>
+            <path d="M320 405c-1 18-3 36 1 55m79-55c1 18 3 36-1 55" fill="none" stroke="#f2b5ae" stroke-opacity=".7" stroke-width="1.2"/>
+          </g>
+          <g id="uterus">
+            <path d="M259 177C258 145 287 121 323 108C349 99 371 99 397 108C433 121 462 145 461 177C460 213 438 244 414 270C394 291 385 309 386 330H334C335 309 326 291 306 270C282 244 260 213 259 177Z" fill="url(#muscle)" stroke="#884d62" stroke-width="2.7"/>
+            <path d="M267 175c2-29 24-46 58-59 26-9 44-9 70 0 34 13 56 30 58 59M270 195q16 44 59 79m121-79q-16 44-59 79M277 205q14 37 50 66m116-66q-14 37-50 66" fill="none" stroke="#f6c0ac" stroke-opacity=".74" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M279 167Q317 173 342 183Q360 189 378 183Q403 173 441 167C415 181 405 203 393 229C381 254 367 278 366 309H354C353 278 339 254 327 229C315 203 305 181 279 167Z" fill="url(#lining)" stroke="#e2a08f" stroke-width="2.1"/>
+            <path d="M300 174c23 11 36 39 46 64m74-64c-23 11-36 39-46 64m-64-64c22 13 33 38 40 57m60-57c-22 13-33 38-40 57" fill="none" stroke="#d48a89" stroke-opacity=".75" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+          <g id="cervix">
+            <path d="M334 306q26 8 52 0c-3 18 5 31 4 47-1 19-12 36-30 39-18-3-29-20-30-39-1-16 7-29 4-47Z" fill="url(#muscle)" stroke="#995970" stroke-width="2"/>
+            <path d="M354 303q6 3 12 0c-1 16 2 33 1 49-1 13-4 24-7 32-3-8-6-19-7-32-1-16 2-33 1-49Z" fill="#673448" stroke="#b46f79" stroke-width="1.2"/>
+            <path d="M360 326l-4 8 5 4 4 7-5 6-4 8 4 6" fill="none" stroke="#d99087" stroke-opacity=".77" stroke-width="1.1" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g clip-path="url(#vaginal-clip)">
+          <path id="deposit-area" d="M332 399Q340 390 351 395Q360 399 369 395Q380 390 388 399C388 414 382 427 384 437Q369 447 360 445Q351 447 336 437C338 427 332 414 332 399Z" fill="url(#deposit)" opacity="0"/>
+        </g>
+        <g id="position-marker" opacity="0">
+          <path id="position-shape" fill="url(#marker)" stroke="#476985" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <path id="position-highlight" fill="none" stroke="#c9deee" stroke-width="1.4" stroke-opacity=".68" stroke-linecap="round"/>
+          <g id="position-label">
+            <path d="M369 517h58l17 17h93" fill="none" stroke="#476985" stroke-width="1.2"/>
+            <text x="539" y="538" fill="#355675" class="tag">阴茎位置（简化）</text>
+          </g>
+        </g>
+        <g id="route" opacity="0">
+          <path id="route-line" d="M358 421C351 406 358 388 360 380C365 354 359 337 360 314C361 278 358 247 376 225Q391 208 408 202" fill="none" stroke="#fff1cd" stroke-width="1.5" stroke-dasharray="3 5"/>
+          <g id="sperm-marks" fill="#fff0b9" stroke="#a3774d" stroke-width=".5">
+            <circle r="3"/><circle r="2.6"/><circle r="3.1"/><circle r="2.7"/>
+          </g>
+        </g>
+        <g class="labels">
+          <path d="M377 211l81 14h145M373 339l92 1h138M332 465l-96 25H104" fill="none" stroke="#98737d" stroke-width="1.15"/>
+          <g fill="#fdf2e9" stroke="#975769" stroke-width="1.15"><circle cx="377" cy="211" r="2.5"/><circle cx="373" cy="339" r="2.5"/><circle cx="332" cy="465" r="2.5"/></g>
+          <text x="603" y="216" text-anchor="end">宫腔</text><text x="603" y="332" text-anchor="end">宫颈</text><text x="104" y="482">阴道</text>
+        </g>
+      </svg>
+      <div class="caption"><span><i></i> 蓝色：位置标记</span><span><i></i> 金色：沉积及移动示意</span></div>
+    </section>
+    <section class="controls" aria-label="动画控制">
+      <p class="kicker">过程拆解</p>
+      <div class="steps" role="group" aria-label="选择阶段">
+        <button type="button" data-step="0" aria-pressed="true"><span>01</span> 进入阴道</button>
+        <button type="button" data-step="1" aria-pressed="false"><span>02</span> 射精与沉积</button>
+        <button type="button" data-step="2" aria-pressed="false"><span>03</span> 精子移动</button>
+      </div>
+      <div class="lesson-text" aria-live="polite" aria-atomic="true">
+        <h2 data-heading>进入阴道</h2>
+        <p data-description>阴茎进入阴道。宫颈通过狭窄的宫颈管连接阴道和子宫，阴茎不会进入宫颈管或宫腔。</p>
+      </div>
+      <label class="scrub">动画进度 <input data-progress type="range" min="0" max="18" step=".1" value="0"></label>
+      <div class="transport"><button data-play type="button">▶ 播放</button><button data-reset type="button">从头开始</button></div>
+      <p class="note">示意图不按真实比例绘制，动画压缩了时间。精子移动不等于受孕。</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>解剖动画预览</title>
+<style>
+html,body{margin:0;padding:0;background:transparent}
+body{font:14px/1.45 system-ui,sans-serif;color:#252336}
+.viewer{max-width:1024px;margin:auto}
+.embedded{overflow:hidden}
+.embedded .controls{background:#231e31;border-color:#45374c;color:#f0dfed;padding:9px 10px;gap:8px}
+.embedded :is(.demo-picker,.speed-label,.meter label,#fluid-progress-value,#fluid-progress-status,#climax-value,#climax-status){color:#eedce9}
+.embedded .speed-options{background:#392d44}
+.embedded .speed-options span{padding-inline:7px}
+.stage{position:relative;width:100%;aspect-ratio:1024/700}
+.stage>canvas,.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.controls{box-sizing:border-box;display:flex;align-items:center;gap:20px;padding:12px 18px;
+  background:#f8f7fc;border-bottom:1px solid #e5e2ee}
+.controls[hidden]{display:none}
+.playback-options{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.demo-picker{display:flex;align-items:center;gap:7px;color:#514d65;white-space:nowrap}
+.demo-picker select{font:inherit;color:#372e50;background:#fff;border:1px solid #d9cfe9;border-radius:7px;padding:4px 6px;max-width:9em}
+.demo-picker select:focus-visible{outline:2px solid #54408c;outline-offset:2px}
+.stage .tool-demo-active :is(#pen-all,#pen-fluid-motion,#pen-junction){visibility:hidden}
+.mode-toggle{font:inherit;color:#574169;background:#f2ebf6;border:1px solid #d9c9e5;
+  border-radius:8px;padding:5px 10px;white-space:nowrap;cursor:pointer}
+.mode-toggle[aria-pressed="true"]{background:#693e7e;border-color:#693e7e;color:#fff}
+.mode-toggle:focus-visible{outline:2px solid #693e7e;outline-offset:2px}
+.mode-toggle:disabled{opacity:.65;cursor:default}
+.speeds{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;min-width:0}
+.speed-label{float:left;margin-right:2px;padding:0;color:#514d65;white-space:nowrap}
+.speed-options{display:flex;gap:2px;padding:3px;background:#edeaf5;border-radius:9px}
+.speed-options label{position:relative;display:block}
+.speed-options input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.speed-options span{display:block;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.speed-options input:checked+span{background:#54408c;color:#fff}
+.speed-options input:focus-visible+span{outline:2px solid #54408c;outline-offset:2px}
+.speeds:disabled{opacity:.65}
+.meters{flex:1;min-width:200px;margin-left:auto;max-width:380px;display:grid;gap:5px}
+.meter{display:flex;align-items:center;gap:8px;min-width:0}
+.meter label{white-space:nowrap;color:#514d65}
+.meter progress{flex:1;width:0;min-width:44px;height:8px;overflow:hidden;border:0;border-radius:6px;background:#e5e0ef;accent-color:#775db2}
+.meter progress::-webkit-progress-bar{background:#e5e0ef}
+.meter progress::-webkit-progress-value{background:#775db2;border-radius:6px}
+.meter progress::-moz-progress-bar{background:#775db2;border-radius:6px}
+#fluid-progress-status{min-width:3em;text-align:right;font-size:12px;color:#514d65;white-space:nowrap}
+#fluid-progress-value{width:4ch;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+#climax-progress{accent-color:#ae647b}
+#climax-progress::-webkit-progress-value{background:#ae647b}
+#climax-progress::-moz-progress-bar{background:#ae647b}
+#climax-value{width:4ch;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+#climax-status{min-width:3em;text-align:right;font-size:12px;color:#744457;white-space:nowrap}
+@media (max-width:760px){.controls{align-items:stretch;flex-direction:column;gap:8px;padding:9px 12px}.meters{margin:0;max-width:none;min-width:0}}
+</style></head>
+<body><main class="viewer">
+<div class="controls" id="playback-controls" hidden>
+  <div class="playback-options">
+  <label class="demo-picker">玩法
+    <select id="demo-select">
+      <option value="original">原有模式</option>
+      <option value="hand">手指</option>
+      <option value="dildo">假阳具</option>
+      <option value="wand">自慰棒</option>
+      <option value="bullet">震动弹</option>
+      <option value="roller">按摩滚轮</option>
+    </select>
+  </label>
+  <fieldset id="playback-speeds" class="speeds">
+    <legend class="speed-label">抽插速度</legend>
+    <div class="speed-options">
+      <label><input type="radio" name="speed" value="0.6"><span>慢</span></label>
+      <label><input type="radio" name="speed" value="1" checked><span>中</span></label>
+      <label><input type="radio" name="speed" value="1.5"><span>快</span></label>
+      <label><input type="radio" name="speed" value="2.2"><span>极快</span></label>
+    </div>
+  </fieldset>
+  <button type="button" class="mode-toggle" id="crazy-mode" aria-pressed="false" title="切换模式会从底部重新开始">疯狂模式</button>
+  </div>
+  <div class="meters">
+  <div class="meter">
+    <label for="fluid-progress" id="demo-progress-label">射精进度</label>
+    <progress id="fluid-progress" max="100" value="0"></progress>
+    <span id="fluid-progress-value" aria-hidden="true">0%</span>
+    <span id="fluid-progress-status" role="status">等待</span>
+  </div>
+  <div class="meter">
+    <label for="climax-progress" title="满格时触发三次短促收缩">高潮阈值</label>
+    <progress id="climax-progress" max="100" value="0"></progress>
+    <span id="climax-value" aria-hidden="true">0%</span>
+    <span id="climax-status" role="status">等待</span>
+  </div>
+  </div>
+</div>
+<div class="stage">
+<canvas id="body-stage" width="1024" height="700" aria-hidden="true"></canvas>
+<canvas id="organ-stage" width="1024" height="700" role="img" aria-label="子宫剖面与液体图层"></canvas>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="700" viewBox="0 0 1024 700">
+  <!-- ============================================================
+       penis-anim.svg —— 与 organ.webp 同画风的插入/射精动画层
+       坐标基准：腔道中心 x=511；宫颈内口 y≈330；入口 y=596
+       动画：penThrust（插入往复）· glansPulse（龟头充血）
+             ejacPulse / streamGrow / dripFall（射精）
+       ============================================================ -->
+  <style><![CDATA[
+    svg { --animation-cycle: 6000; }
+    #pen-all, #pen-fluid-motion { animation: penThrust calc(var(--animation-cycle) * 1ms) linear infinite; }
+    @keyframes penThrust {
+      0%, 100% { transform: translateY(272px); }
+      3%  { transform: translateY(272px); animation-timing-function: cubic-bezier(.36,0,.54,1); }
+      31% { transform: translateY(-4px); animation-timing-function: ease-in-out; }
+      38% { transform: translateY(2px); }
+      /* The visible stream ends at 54%; hold position for the next 1.08 s. */
+      72% { transform: translateY(2px); animation-timing-function: cubic-bezier(.53,0,.58,1); }
+      98% { transform: translateY(272px); }
+    }
+    #pen-glans { transform-origin: 511px 348px; animation: glansPulse calc(var(--animation-cycle) * 1ms) ease-in-out infinite; }
+    @keyframes glansPulse {
+      0%, 25%, 54%, 100% { transform: scale(1, 1); }
+      16%, 42% { transform: scale(1.045, .975); }
+    }
+    #pen-junction { animation: junctionGlow calc(var(--animation-cycle) * 1ms) ease-in-out infinite; }
+    @keyframes junctionGlow {
+      0%, 8%, 95%, 100% { opacity: 0; }
+      31%, 72% { opacity: .72; }
+    }
+    .fluid-pulse { opacity: 0; animation: ejacPulse calc(var(--animation-cycle) * 1ms) linear infinite; }
+    @keyframes ejacPulse {
+      0%, 28%  { opacity: 0; }
+      30%      { opacity: 1; }
+      33%      { opacity: .32; }
+      36%      { opacity: .98; }
+      39%      { opacity: .28; }
+      42%      { opacity: .92; }
+      45%      { opacity: .22; }
+      48%      { opacity: .58; }
+      54%, 100%{ opacity: 0; }
+    }
+    #pen-ejac-stream { transform-origin: 511px 347px; animation: streamGrow calc(var(--animation-cycle) * 1ms) linear infinite; }
+    @keyframes streamGrow {
+      0%, 28%  { transform: scale(1, .16); }
+      31%      { transform: scale(1.02, .92); }
+      34%      { transform: scale(1, 1); }
+      39%      { transform: scale(.99, .82); }
+      43%      { transform: scale(1, .96); }
+      47%      { transform: scale(.98, .58); }
+      54%, 100%{ transform: scale(1, .16); }
+    }
+    #pen-drip { animation: dripFall calc(var(--animation-cycle) * 1ms) linear infinite; }
+    @keyframes dripFall {
+      0%, 32%  { opacity: 0; transform: translateY(-6px); }
+      38%      { opacity: .8; transform: translateY(0); }
+      47%      { opacity: .6; transform: translateY(12px); }
+      54%      { opacity: .28; transform: translateY(24px); }
+      60%, 100%{ opacity: 0; transform: translateY(30px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #pen-all, #pen-fluid-motion, #pen-glans, #pen-junction, .fluid-pulse,
+      #pen-ejac-stream, #pen-drip { animation: none; }
+      #pen-all, #pen-fluid-motion { transform: translateY(10px); }
+    }
+  ]]></style>
+
+  <defs>
+    <linearGradient id="fleshBody" x1="0" y1=".26" x2="1" y2=".30">
+      <stop offset="0" stop-color="#603237"/>
+      <stop offset=".15" stop-color="#96544e"/>
+      <stop offset=".38" stop-color="#c08172"/>
+      <stop offset=".56" stop-color="#b67467"/>
+      <stop offset=".81" stop-color="#8e4e4b"/>
+      <stop offset="1" stop-color="#582d33"/>
+    </linearGradient>
+    <radialGradient id="glansBody" gradientUnits="userSpaceOnUse" cx="501" cy="357" r="61" fx="493" fy="347" gradientTransform="translate(0 -36) scale(1 1.1)">
+      <stop offset="0" stop-color="#d5a093"/>
+      <stop offset=".31" stop-color="#c4837b"/>
+      <stop offset=".58" stop-color="#ab6c70"/>
+      <stop offset=".83" stop-color="#854e58"/>
+      <stop offset="1" stop-color="#653943"/>
+    </radialGradient>
+    <radialGradient id="glansUndertone" cx=".75" cy=".66" r=".66">
+      <stop offset="0" stop-color="#633a55" stop-opacity=".27"/>
+      <stop offset="1" stop-color="#633a55" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shaftDepth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#50252c" stop-opacity=".52"/>
+      <stop offset=".23" stop-color="#6b3638" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#4a272d" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#32171d" stop-opacity=".65"/>
+    </linearGradient>
+    <linearGradient id="coronaShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d99a8b" stop-opacity="0"/>
+      <stop offset=".57" stop-color="#d79589" stop-opacity=".31"/>
+      <stop offset=".76" stop-color="#a66469" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#542c36" stop-opacity=".78"/>
+    </linearGradient>
+    <linearGradient id="cavityEdgeL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1d0d10" stop-opacity=".72"/>
+      <stop offset=".55" stop-color="#2a1216" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#2a1216" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cavityEdgeR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#1d0d10" stop-opacity=".72"/>
+      <stop offset=".55" stop-color="#2a1216" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#2a1216" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cavityDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0b0e" stop-opacity=".68"/>
+      <stop offset=".18" stop-color="#241014" stop-opacity=".3"/>
+      <stop offset=".6" stop-color="#241014" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#1a0b0e" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="semenStream" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fbf3e7" stop-opacity=".97"/>
+      <stop offset=".5" stop-color="#f2e3d0" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#e7d2bc" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="fluidThread" gradientUnits="userSpaceOnUse" x1="511" y1="347" x2="511" y2="281">
+      <stop offset="0" stop-color="#fff0df" stop-opacity=".76"/>
+      <stop offset=".28" stop-color="#eed5bd" stop-opacity=".78"/>
+      <stop offset=".75" stop-color="#e9bfaa" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#e1b899" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="surfaceWetSheen" x1="0" y1="0" x2="1" y2=".15">
+      <stop stop-color="#966b65" stop-opacity=".16"/>
+      <stop offset=".29" stop-color="#ffe1ca" stop-opacity=".36"/>
+      <stop offset=".43" stop-color="#fff4e5" stop-opacity=".77"/>
+      <stop offset=".57" stop-color="#ffd5bf" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#b67b75" stop-opacity=".06"/>
+    </linearGradient>
+    <linearGradient id="surfaceReleaseFilm" x1="0" y1="0" x2="1" y2=".12">
+      <stop stop-color="#e3b9a7" stop-opacity=".47"/>
+      <stop offset=".30" stop-color="#fff0db" stop-opacity=".97"/>
+      <stop offset=".62" stop-color="#f4dfce" stop-opacity=".89"/>
+      <stop offset="1" stop-color="#d8ad9f" stop-opacity=".49"/>
+    </linearGradient>
+    <linearGradient id="cervicalOpenings" gradientUnits="userSpaceOnUse" x1="511" y1="287" x2="511" y2="343">
+      <stop offset="0" stop-color="white" stop-opacity=".82"/>
+      <stop offset=".14" stop-color="white" stop-opacity=".82"/>
+      <stop offset=".26" stop-color="white" stop-opacity="0"/>
+      <stop offset=".64" stop-color="white" stop-opacity="0"/>
+      <stop offset=".82" stop-color="white" stop-opacity=".82"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="cervicalOcclusion" maskUnits="userSpaceOnUse" x="475" y="250" width="72" height="151">
+      <rect x="475" y="250" width="72" height="151" fill="url(#cervicalOpenings)"/>
+    </mask>
+    <radialGradient id="semenDrop" cx=".36" cy=".3" r=".74">
+      <stop offset="0" stop-color="#fffbf4" stop-opacity=".96"/>
+      <stop offset=".68" stop-color="#eedbc6" stop-opacity=".82"/>
+      <stop offset="1" stop-color="#c8a78e" stop-opacity=".3"/>
+    </radialGradient>
+    <radialGradient id="contactGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f6d7cd" stop-opacity=".85"/>
+      <stop offset=".55" stop-color="#c8837a" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#7a4442" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clipCavity">
+      <path d="M487 322 C479 372 487 432 481 482 C477 532 485 568 483 596 L539 596 C537 568 543 532 539 482 C533 432 541 372 535 322 Z"/>
+    </clipPath>
+    <clipPath id="clipEntrance"><rect width="1024" height="596"/></clipPath>
+    <clipPath id="clipEntranceMotion">
+      <path d="M0 0 H1024 V579 H548 C543 585 540 591 537 603
+               C535 616 528 628 518 633 Q511 637 503 632
+               C494 627 488 614 485 602 C482 590 480 584 474 579 H0 Z"/>
+    </clipPath>
+    <linearGradient id="entranceMotionGradient" gradientUnits="userSpaceOnUse" x1="511" y1="580" x2="511" y2="596">
+      <stop stop-color="white"/><stop offset=".34" stop-color="white" stop-opacity=".78"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="entranceMotionFade" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="700">
+      <rect width="1024" height="638" fill="url(#entranceMotionGradient)"/>
+    </mask>
+    <!-- 轮廓与裁切使用同一路径，动画缩放时不会露出分层边缘。 -->
+    <path id="shaftContour" d="M491 391
+      C494 412 491 428 487 446
+      C482 475 483 504 485 533
+      C488 563 485 590 484 617
+      C483 653 487 681 486 704
+      L538 704
+      C540 666 537 632 538 599
+      C540 566 538 542 537 513
+      C536 486 539 467 534 445
+      C530 426 528 408 532 391 Z"/>
+    <path id="glansContour" d="M508 331
+      C519 329 527 335 533 343
+      C540 353 540 364 542 375
+      C544 384 549 392 546 399
+      C542 407 533 412 522 413
+      C512 414 502 413 493 410
+      C484 407 478 403 477 397
+      C475 391 480 383 482 374
+      C485 364 484 356 488 348
+      C492 339 500 333 508 331 Z"/>
+    <clipPath id="clipShaft"><use href="#shaftContour"/></clipPath>
+    <clipPath id="clipGlans"><use href="#glansContour"/></clipPath>
+
+    <filter id="soften" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.021" numOctaves="2" seed="7" result="t"/>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="1.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="blur1"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="blur2"><feGaussianBlur stdDeviation="2.2"/></filter>
+    <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="blur7"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="grain" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" seed="13" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  
+  <defs>
+    <radialGradient id="entrance-skin-soft" cx=".48" cy=".47" r=".53">
+      <stop stop-color="#a96b67" stop-opacity=".78"/>
+      <stop offset=".51" stop-color="#d69484" stop-opacity=".67"/>
+      <stop offset="1" stop-color="#e7ad98" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="entrance-recess" gradientUnits="userSpaceOnUse" x1="511" y1="576" x2="511" y2="645">
+      <stop stop-color="#50303a" stop-opacity="0"/>
+      <stop offset=".15" stop-color="#50303a" stop-opacity=".15"/>
+      <stop offset=".36" stop-color="#673b41"/>
+      <stop offset=".64" stop-color="#60383f"/>
+      <stop offset="1" stop-color="#9a625f"/>
+    </linearGradient>
+    <linearGradient id="entrance-outer-left" x1="0" y1=".14" x2="1" y2=".67">
+      <stop stop-color="#f0bda8" stop-opacity=".25"/><stop offset=".37" stop-color="#d08b7c" stop-opacity=".84"/>
+      <stop offset=".71" stop-color="#a65f60"/><stop offset="1" stop-color="#804750"/>
+    </linearGradient>
+    <linearGradient id="entrance-outer-right" x1="1" y1=".16" x2="0" y2=".69">
+      <stop stop-color="#eeb6a3" stop-opacity=".23"/><stop offset=".38" stop-color="#c68174" stop-opacity=".87"/>
+      <stop offset=".73" stop-color="#a25a5e"/><stop offset="1" stop-color="#78434e"/>
+    </linearGradient>
+    <linearGradient id="entrance-wet-sheen" gradientUnits="userSpaceOnUse" x1="511" y1="583" x2="511" y2="642">
+      <stop stop-color="#fff0d8" stop-opacity="0"/>
+      <stop offset=".29" stop-color="#ffe2ca" stop-opacity=".80"/>
+      <stop offset=".78" stop-color="#ffe5ce" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#e5b7a0" stop-opacity=".12"/>
+    </linearGradient>
+  </defs>
+
+  <g id="entrance-base">
+    <path d="M503 558 C524 551 549 564 560 585 C576 614 558 643 538 655
+             C531 660 523 668 511 669 C499 668 486 660 478 651
+             C457 635 451 610 462 586 C470 570 484 561 503 558 Z"
+          fill="url(#entrance-skin-soft)"/>
+    <path d="M487 576 C497 577 503 582 512 582 C522 582 528 578 536 575
+             C539 592 536 612 528 624 C523 633 517 637 510 637
+             C502 637 495 631 491 622 C485 609 482 591 487 576 Z" fill="url(#entrance-recess)"/>
+  </g>
+
+  
+  <!-- ===== A. 腔内暗部：只压深两侧与上下端，保留 organ 的粉色腔壁可见 ===== -->
+  <g clip-path="url(#clipCavity)">
+    <rect x="470" y="316" width="88" height="392" fill="url(#cavityDeep)"/>
+    <rect x="470" y="316" width="18" height="392" fill="url(#cavityEdgeL)"/>
+    <rect x="534" y="316" width="24" height="392" fill="url(#cavityEdgeR)"/>
+    <ellipse cx="511" cy="344" rx="30" ry="20" fill="#1a0b0e" opacity=".45" filter="url(#blur7)"/>
+  </g>
+
+  
+  <defs>
+    <linearGradient id="residue-film" x1="0" y1="0" x2="1" y2=".06">
+      <stop stop-color="#f2ccb3" stop-opacity=".35"/>
+      <stop offset=".28" stop-color="#f5deca" stop-opacity=".86"/>
+      <stop offset=".52" stop-color="#f8e2ce" stop-opacity=".70"/>
+      <stop offset=".83" stop-color="#e9c7b7" stop-opacity=".78"/>
+      <stop offset="1" stop-color="#edc5ab" stop-opacity=".32"/>
+    </linearGradient>
+    <linearGradient id="residue-trail" gradientUnits="userSpaceOnUse" x1="511" y1="635" x2="511" y2="710">
+      <stop stop-color="#ffe7d0" stop-opacity=".67"/>
+      <stop offset=".48" stop-color="#ffe7d1" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#ffe7d4" stop-opacity=".48"/>
+    </linearGradient>
+    <linearGradient id="residue-leg-release" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#fff0de" stop-opacity=".97"/>
+      <stop offset=".58" stop-color="#f7dfce" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#e3b7a8" stop-opacity=".66"/>
+    </linearGradient>
+  </defs>
+  <g id="residue-canal" opacity="0" clip-path="url(#clipCavity)">
+    <path d="M491 325 C495 330 522 336 534 325 C532 354 538 376 532 399
+      C530 422 532 446 533 465 C537 486 530 512 534 535 C535 556 533 581 536 599
+      L487 599 C487 569 488 552 487 532 C484 510 491 486 488 463 C489 439 488 413 491 394
+      C495 370 488 348 491 325 Z" fill="url(#residue-film)"/>
+    <path d="M498 343 C492 369 504 398 496 421 C491 443 503 458 496 485
+      C493 508 501 529 495 548 C491 569 498 587 498 595
+      M527 357 Q523 373 526 388 M527 418 C523 439 531 462 525 478
+      M525 502 C522 527 531 541 524 563 Q521 580 525 590"
+      fill="none" stroke="#ffe7d0" stroke-opacity=".70" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+  <g data-runoff="release" data-delay="30" data-travel="870" data-feed="340"
+     opacity="0" clip-path="url(#clipCavity)">
+    <path d="M530 322 C522 351 534 375 528 411 S526 456 530 485
+      C536 513 522 544 528 572 Q533 585 529 609"
+      pathLength="1" fill="none" stroke="#ffedda" stroke-width="3.1" stroke-linecap="round"/>
+    <ellipse rx="2.9" ry="5.5" fill="#fff0db" stroke="#d7a89a" stroke-width=".8"/>
+  </g>
+  
+  <!-- 入口裁切保持固定，器官及其投影从底部进入。 -->
+  <g clip-path="url(#clipEntranceMotion)" mask="url(#entranceMotionFade)">
+  <g id="pen-all" filter="url(#soften)">
+    <g id="pen-shadow">
+      <path d="M482 384 C474 440 480 520 478 600 L480 700 L542 700 L544 600 C542 520 548 440 540 384 Z" fill="#1a0a0c" opacity=".34" filter="url(#blur4)"/>
+    </g>
+
+    <!-- 柱身：远端略收，侧缘轻微不对称；保留少量不规则的皮肤纹理。 -->
+    <g id="pen-shaft">
+      <use href="#shaftContour" fill="url(#fleshBody)"/>
+      <g clip-path="url(#clipShaft)">
+        <rect x="479" y="389" width="65" height="320" fill="url(#shaftDepth)"/>
+        <path d="M503 423 C500 450 494 477 498 508
+                 C504 547 497 576 496 601 C495 624 501 648 499 680"
+              fill="none" stroke="#e5b19d" stroke-opacity=".22" stroke-width="11" filter="url(#blur4)"/>
+        <path d="M491 416 C499 421 516 424 532 418
+                 L533 429 C516 434 499 431 488 425 Z"
+              fill="#64323b" opacity=".36" filter="url(#blur2)"/>
+        <g fill="none" stroke-linecap="round">
+          <path d="M521 454 C518 469 521 483 517 498 C513 513 513 529 515 547
+                   M517 498 C520 501 524 505 526 512
+                   M515 547 C517 566 512 584 513 598"
+                stroke="#764956" stroke-opacity=".29" stroke-width="1.3"/>
+          <path d="M494 586 C491 600 494 613 493 631
+                   M523 605 C521 623 525 637 523 654"
+                stroke="#7c4852" stroke-opacity=".29" stroke-width="1.2"/>
+          <path d="M489 454 C495 457 502 457 508 455
+                   M518 536 C526 535 531 531 536 527
+                   M486 652 C492 655 499 656 503 654"
+                stroke="#68353d" stroke-opacity=".26" stroke-width="1.2"/>
+        </g>
+        <g id="shaft-wet" opacity="0">
+          <path d="M492 412 C487 430 489 444 490 460 C493 479 488 502 492 524
+            C498 546 492 564 494 581 C496 600 491 622 497 641
+            C499 618 503 605 502 585 C498 564 509 549 501 524 C496 506 498 487 498 468
+            C499 444 505 429 502 415 Z" fill="url(#surfaceWetSheen)"/>
+          <path d="M525 437 C529 462 519 478 525 496 C531 515 526 535 527 547
+            M520 557 C516 569 521 580 518 590 M493 456 Q495 474 492 486"
+            fill="none" stroke="#ffe6d4" stroke-opacity=".67" stroke-width="1.75" stroke-linecap="round"/>
+          <g fill="#ffe9d5" fill-opacity=".65">
+            <ellipse cx="526" cy="551" rx="1.75" ry="4.2"/>
+            <ellipse cx="497" cy="583" rx="1.6" ry="3.6"/>
+          </g>
+        </g>
+        <g id="shaft-release-residue" opacity="0" fill="url(#surfaceReleaseFilm)" stroke="#f4d7c5" stroke-opacity=".34" stroke-width=".8">
+          <path d="M492 418 C495 414 500 416 502 423 C504 431 499 436 500 444
+            C501 455 495 471 494 482 C489 475 491 458 489 451 C488 444 486 425 492 418 Z
+            M520 421 C524 417 530 419 531 426 C533 438 528 448 529 458
+            C530 467 527 484 525 491 C520 483 521 465 520 457 C520 442 514 432 520 421 Z
+            M509 482 C514 484 516 494 512 503 Q509 509 507 503 Q503 490 509 482 Z
+            M494 516 Q501 511 502 522 Q501 534 497 535 Q490 530 494 516 Z"/>
+          <ellipse cx="526" cy="507" rx="2.7" ry="6.1"/>
+        </g>
+      </g>
+      <use href="#shaftContour" fill="none" stroke="#3e222a" stroke-width=".85" stroke-opacity=".48"/>
+    </g>
+
+    <!-- 龟头：轮廓向顶端渐窄，冠缘在底部转折并接入冠沟。 -->
+    <g id="pen-glans">
+      <path d="M484 400 C491 410 520 421 540 402
+               C536 414 519 422 502 420 C494 419 488 414 484 408 Z"
+            fill="#35191f" opacity=".54" filter="url(#blur2)"/>
+      <use href="#glansContour" fill="url(#glansBody)" stroke="#43242c" stroke-width=".9" stroke-opacity=".48"/>
+      <g clip-path="url(#clipGlans)">
+        <rect x="476" y="333" width="73" height="81" fill="url(#glansUndertone)"/>
+        <path d="M475 385 C484 396 496 400 509 402
+                 C524 405 538 399 548 387 L551 418 L474 420 Z"
+              fill="url(#coronaShade)"/>
+        <path d="M490 361 C494 350 500 344 506 342"
+              fill="none" stroke="#ffe2d2" stroke-opacity=".26" stroke-width="5"
+              stroke-linecap="round" filter="url(#blur2)"/>
+        <path d="M485 395 C489 399 495 402 501 403
+                 M523 406 C531 404 537 400 540 397"
+              fill="none" stroke="#e4ae9c" stroke-opacity=".31" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M490 405 C499 409 503 409 511 411 C519 412 528 410 536 406"
+              fill="none" stroke="#663340" stroke-opacity=".41" stroke-width="1.2" stroke-linecap="round"/>
+        <g id="glans-wet" opacity="0">
+          <path d="M483 380 C486 373 494 370 499 372 C497 384 501 389 511 391
+            C518 394 529 389 537 384 C534 393 526 399 518 400 C504 401 496 397 488 392 Z"
+            fill="url(#surfaceWetSheen)"/>
+          <path d="M487 377 C491 367 492 363 499 359 M516 394 Q528 394 536 386"
+            fill="none" stroke="#ffead7" stroke-opacity=".57" stroke-width="1.55" stroke-linecap="round"/>
+        </g>
+        <g id="glans-release-residue" opacity="0" fill="url(#surfaceReleaseFilm)">
+          <path d="M512 352 C517 351 521 356 520 361 C519 369 526 370 528 378
+            C530 384 526 387 522 383 C520 380 522 376 517 373 C513 371 511 368 512 364
+            C512 360 508 355 512 352 Z
+            M487 395 C490 392 495 396 500 398 C506 400 507 403 503 405
+            C497 408 490 404 487 401 Q484 398 487 395 Z
+            M528 400 Q535 396 538 397 Q539 401 531 405 Q524 408 523 405 Z"/>
+          <ellipse cx="523" cy="391" rx="2" ry="3.2"/>
+        </g>
+      </g>
+      <!-- 尿道口与现有图层使用同一锚点。 -->
+      <path d="M510.8 342.7 C509.1 345 508.9 350 511.3 353 C512.6 350.7 512.5 346.3 510.8 342.7 Z"
+            fill="#683540"/>
+      <path d="M508.9 345 C508.3 347.8 508.8 350.5 510.3 352"
+            fill="none" stroke="#efd0b9" stroke-opacity=".36" stroke-width=".8" stroke-linecap="round"/>
+    </g>
+
+    <g class="fluid-pulse">
+      <g id="pen-drip">
+        <path d="M497 414 C496 426 495 438 497 448" fill="none" stroke="url(#semenStream)" stroke-width="3.2" stroke-linecap="round" filter="url(#blur1)"/>
+        <ellipse cx="497" cy="454" rx="3.2" ry="4.8" fill="url(#semenDrop)"/>
+        <path d="M527 412 C529 422 529 432 528 442" fill="none" stroke="url(#semenStream)" stroke-width="2.4" stroke-linecap="round" filter="url(#blur1)"/>
+        <ellipse cx="528" cy="447" rx="2.6" ry="3.8" fill="url(#semenDrop)"/>
+      </g>
+    </g>
+  </g>
+  </g>
+
+  <!-- 宫颈环固定在画面上；细流经过时由环遮住中间一段。 -->
+  <g mask="url(#cervicalOcclusion)">
+    <g id="pen-fluid-motion">
+      <g class="fluid-pulse">
+        <g id="pen-ejac-stream">
+          <path d="M511 346 C511.8 333 508.7 322 509.5 311 C510.2 300 512.1 291 511.5 281"
+                fill="none" stroke="url(#fluidThread)" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===== G. 腔口接触光 ===== -->
+  <g id="pen-junction">
+    <ellipse cx="511" cy="589" rx="24" ry="10" fill="url(#contactGlow)" opacity=".26"/>
+  </g>
+
+  <!-- ===== H. 颗粒统一（与 organ.webp 的胶片颗粒一致） ===== -->
+  <g clip-path="url(#clipEntrance)" filter="url(#grain)" style="mix-blend-mode:overlay" opacity=".14">
+    <rect x="470" y="318" width="88" height="278" fill="#7a7a7a"/>
+  </g>
+<g id="entrance-front">
+    <path d="M486 621 C491 631 500 637 510 637 C521 638 529 631 534 622
+             C530 634 524 642 514 644 C503 646 492 638 486 621 Z"
+          fill="#b87670" fill-opacity=".56"/>
+    <g id="entrance-left">
+      <path d="M480 566 C478 579 475 587 475 597 C474 616 482 630 494 639
+               C501 644 508 645 512 642 C504 638 499 632 497 625
+               C495 615 489 606 488 596 C486 583 488 572 484 568 Z"
+            fill="url(#entrance-outer-left)"/>
+      <path d="M486 580 C481 591 485 605 490 615 C493 626 499 636 508 640
+               C504 634 502 627 500 617 C497 608 495 598 493 593 C490 588 490 584 486 580 Z"
+            fill="#b57572" fill-opacity=".77"/>
+      <path d="M484 593 C483 605 489 614 492 624 C496 633 501 638 506 640"
+            fill="none" stroke="#edb69f" stroke-opacity=".41" stroke-width="1.3" stroke-linecap="round"/>
+      <g id="entrance-wet-left" opacity="0" fill="none" stroke="url(#entrance-wet-sheen)" stroke-linecap="round">
+        <path d="M490 585 C489 599 494 610 498 620 C500 627 504 633 508 636" stroke-width="3.1"/>
+        <path d="M494 604 C495 609 498 613 499 618" stroke-width="1.1" opacity=".68"/>
+      </g>
+    </g>
+    <g id="entrance-right">
+      <path d="M542 565 C545 579 549 586 549 598 C550 617 541 632 529 639
+               C522 644 515 646 510 642 C518 637 522 632 525 624
+               C528 612 534 605 534 595 C536 584 535 574 539 567 Z"
+            fill="url(#entrance-outer-right)"/>
+      <path d="M537 581 C542 592 539 605 533 615 C530 626 523 636 514 641
+               C518 634 521 627 523 618 C526 608 527 599 530 593 C534 588 534 584 537 581 Z"
+            fill="#ae6a69" fill-opacity=".81"/>
+      <path d="M540 595 C540 605 535 614 531 625 C527 634 521 638 516 641"
+            fill="none" stroke="#dc998b" stroke-opacity=".48" stroke-width="1.3" stroke-linecap="round"/>
+      <g id="entrance-wet-right" opacity="0" fill="none" stroke="url(#entrance-wet-sheen)" stroke-linecap="round">
+        <path d="M535 586 C535 597 531 608 526 618 C523 626 519 632 515 636" stroke-width="2.8"/>
+        <path d="M531 604 C529 609 528 612 526 615" stroke-width="1.1" opacity=".55"/>
+      </g>
+    </g>
+    <g id="entrance-wet-pool" opacity="0">
+      <path d="M502 632 Q510 638 520 631 Q517 639 511 641 Q505 640 502 632 Z" fill="#ffe2cc" fill-opacity=".85"/>
+      <ellipse id="entrance-wet-drop" cx="511" cy="640" rx="2.65" ry="4.15" fill="#f5dbc8" fill-opacity=".93"/>
+    </g>
+  </g>
+<g id="residue-legs" opacity="0">
+    <path d="M507 635 C500 644 494 651 486 656 C477 663 474 675 468 685
+      C463 697 450 704 447 697 C449 686 458 678 460 670 C465 655 478 653 487 648
+      C493 644 497 640 502 635 Z
+      M518 636 C526 644 535 650 542 653 C551 658 555 666 558 675 C561 684 572 692 573 699
+      C565 706 555 698 549 689 C542 682 542 669 534 663 C525 655 518 650 513 639 Z"
+      fill="url(#residue-trail)" stroke="#a9685e" stroke-opacity=".49" stroke-width="1.2"/>
+    <path d="M493 651 C483 657 475 658 469 671 M463 681 Q459 689 454 692
+      M531 652 C545 661 547 666 550 677 M557 688 L562 695" fill="none"
+      stroke="#fff0da" stroke-opacity=".51" stroke-width="1.4" stroke-linecap="round"/>
+    <ellipse cx="457" cy="683" rx="2.1" ry="3.1" fill="#ebc5ae" opacity=".58"/>
+    <ellipse cx="564" cy="687" rx="2.3" ry="3.4" fill="#ecc9b1" opacity=".54"/>
+  </g>
+  <g id="residue-legs-release" opacity="0" fill="url(#residue-leg-release)" stroke="#b98172" stroke-opacity=".55" stroke-width=".9">
+    <path d="M495 644 C492 652 486 655 482 658 C475 664 473 672 469 673
+      C465 668 469 659 473 656 C480 650 487 651 491 645 Z
+      M534 645 C538 649 542 650 548 656 C553 661 557 670 554 675
+      C549 676 545 665 542 663 C537 659 531 654 530 649 Q530 645 534 645 Z
+      M469 677 C472 680 468 689 464 689 C461 686 464 679 469 677 Z
+      M557 679 C563 679 566 688 563 690 Q558 689 557 684 Z"/>
+    <ellipse cx="449" cy="695" rx="2.6" ry="3.0"/>
+    <ellipse cx="575" cy="694" rx="2.8" ry="3.2"/>
+  </g>
+  <g data-runoff="clear" data-delay="65" data-travel="950" data-feed="530" opacity="0">
+    <path d="M506 638 C504 648 488 653 485 662 S478 684 469 692 Q465 697 463 704"
+      pathLength="1" fill="none" stroke="#edbb9d" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse rx="2.2" ry="3.9" fill="#ffe6cb" stroke="#bd8b7c" stroke-width=".8"/>
+  </g>
+  <g data-runoff="clear" data-delay="265" data-travel="1090" data-feed="620" opacity="0">
+    <path d="M517 638 C520 650 534 654 538 664 S542 680 553 689 Q558 695 561 704"
+      pathLength="1" fill="none" stroke="#f9d2b1" stroke-width="3.6" stroke-linecap="round"/>
+    <ellipse rx="2.5" ry="4.2" fill="#ffead2" stroke="#bc8b7c" stroke-width=".8"/>
+  </g>
+  <g data-runoff="release" data-delay="700" data-travel="1130" data-feed="680" opacity="0">
+    <path d="M503 636 C498 644 485 649 478 658 C470 666 472 680 461 689 Q452 696 451 705"
+      pathLength="1" fill="none" stroke="#fff2dc" stroke-width="5.2" stroke-linecap="round"/>
+    <ellipse rx="3.3" ry="5" fill="#fff5e4" stroke="#c29180" stroke-width="1"/>
+  </g>
+  <g data-runoff="release" data-delay="900" data-travel="1200" data-feed="590" opacity="0">
+    <path d="M519 636 C524 647 544 648 549 658 C555 667 553 680 562 688 Q572 693 575 704"
+      pathLength="1" fill="none" stroke="#ffead9" stroke-width="4.5" stroke-linecap="round"/>
+    <ellipse rx="3.1" ry="4.8" fill="#fff5df" stroke="#c29180" stroke-width="1"/>
+  </g>
+
+  <defs>
+    <linearGradient id="demo-hand-skin" x2="1" y2=".23">
+      <stop stop-color="#8d544f"/><stop offset=".39" stop-color="#d19783"/>
+      <stop offset=".68" stop-color="#c08070"/><stop offset="1" stop-color="#965c59"/>
+    </linearGradient>
+    <linearGradient id="demo-silicone" x2="1" y2=".16">
+      <stop stop-color="#353b65"/><stop offset=".31" stop-color="#827fa9"/>
+      <stop offset=".58" stop-color="#a89dc3"/><stop offset="1" stop-color="#514469"/>
+    </linearGradient>
+    <linearGradient id="demo-wand-grip" x2=".66" y2="1">
+      <stop stop-color="#8e533d"/><stop offset=".38" stop-color="#d3916b"/>
+      <stop offset=".72" stop-color="#ad644d"/><stop offset="1" stop-color="#70453f"/>
+    </linearGradient>
+    <linearGradient id="demo-bullet-metal" x2="1" y2=".14">
+      <stop stop-color="#244e55"/><stop offset=".32" stop-color="#6fb2b2"/>
+      <stop offset=".55" stop-color="#a3cdca"/><stop offset="1" stop-color="#31686e"/>
+    </linearGradient>
+    <radialGradient id="demo-roller-ceramic" cx=".32" cy=".24" r=".76">
+      <stop stop-color="#e6be99"/><stop offset=".46" stop-color="#b77e59"/>
+      <stop offset="1" stop-color="#754944"/>
+    </radialGradient>
+  </defs>
+  <g id="demo-tools" style="display:none">
+    <g data-tool="hand" style="display:none">
+      <path d="M526 693 C511 685 498 675 494 661 C490 646 493 631 501 621
+        C505 616 504 606 503 597 L501 575 C501 567 505 562 510 562
+        C516 562 519 566 520 573 L523 607 C527 600 533 598 539 603
+        C543 598 551 599 555 605 C562 601 569 606 571 613
+        L575 635 C585 657 590 679 597 693 C572 701 551 704 526 693 Z"
+        fill="url(#demo-hand-skin)" stroke="#754744" stroke-width="1.5"/>
+      <path d="M497 658 C484 649 485 636 490 631 C494 627 501 630 507 636
+        L517 647 C522 641 528 632 532 627 C538 621 544 624 545 630 C545 637 539 648 535 658
+        C531 672 519 679 510 672 Z" fill="url(#demo-hand-skin)" stroke="#89524d" stroke-width="1.2"/>
+      <path d="M522 610 L524 629 M539 604 C541 611 543 620 542 626 M554 606 C558 616 558 624 556 630
+        M567 612 C570 620 570 627 569 631 M517 660 C521 655 524 652 529 651 M546 670 C554 672 561 674 567 679"
+        fill="none" stroke="#8e514d" stroke-opacity=".58" stroke-width="1.25" stroke-linecap="round"/>
+      <path d="M505 568 C507 564 513 564 515 569 L516 578 C512 580 508 580 505 578 Z"
+        fill="#e6ae9e" opacity=".72"/>
+      <path d="M505 590 Q511 588 517 590 M506 605 Q513 603 518 605" fill="none" stroke="#9b5d56" stroke-width="1.3" opacity=".52"/>
+    </g>
+
+    <g data-tool="dildo" style="display:none">
+      <path d="M510 437 C525 437 535 449 535 465 C535 478 528 488 528 500
+        C527 539 535 582 531 625 C532 635 548 638 553 649
+        Q559 660 548 664 C525 670 495 670 473 664 Q462 660 468 650
+        C473 638 488 635 490 625 C492 581 485 543 489 501
+        C490 488 485 478 485 466 C485 449 495 438 510 437 Z"
+        fill="url(#demo-silicone)" stroke="#514568" stroke-width="1.6"/>
+      <path d="M498 458 C493 477 500 489 498 512 C494 545 505 591 500 624"
+        fill="none" stroke="#e4d9ef" stroke-width="4" stroke-opacity=".38" stroke-linecap="round"/>
+      <path d="M495 626 Q507 630 526 626 M472 652 C491 658 533 659 550 652"
+        fill="none" stroke="#d8cee6" stroke-opacity=".65" stroke-width="1.8"/>
+      <path d="M470 657 C490 663 529 664 550 657" fill="none" stroke="#422f52" stroke-opacity=".6" stroke-width="2"/>
+    </g>
+
+    <g data-tool="wand" style="display:none">
+      <path d="M523 603 Q536 601 545 609 L605 663 Q611 668 606 676 Q599 685 592 678 L528 628 Q518 621 523 603 Z"
+        fill="url(#demo-wand-grip)" stroke="#73463f" stroke-width="1.6"/>
+      <path d="M554 625 L586 653" fill="none" stroke="#f5c7a3" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="568" cy="644" rx="6" ry="4" transform="rotate(41 568 644)" fill="#643d46"/>
+      <path d="M487 584 C496 577 515 576 528 584 C536 589 540 603 535 614
+        C532 622 518 628 504 625 C491 623 480 614 479 603 C478 596 481 589 487 584 Z"
+        fill="url(#demo-wand-grip)" stroke="#714b46" stroke-width="1.5"/>
+      <path d="M483 591 Q502 579 523 587 M482 600 Q498 588 530 596 M485 610 Q502 599 533 605"
+        fill="none" stroke="#f0b68d" stroke-opacity=".64" stroke-width="1.65" stroke-linecap="round"/>
+      <g data-tool-detail="" fill="none" stroke="#bb8060" stroke-width="1.6" stroke-linecap="round" opacity="0">
+        <path d="M475 580 Q467 584 463 593 M470 573 Q454 582 453 594 M534 572 Q545 577 550 585"/>
+      </g>
+    </g>
+
+    <g data-tool="bullet" style="display:none">
+      <path d="M513 576 C515 612 556 620 552 643 C549 661 524 665 518 652"
+        fill="none" stroke="#48606d" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M494 550 C494 536 500 531 510 530 C521 530 528 536 528 550 L528 573
+        C528 582 521 587 511 587 C501 587 494 582 494 574 Z"
+        fill="url(#demo-bullet-metal)" stroke="#365760" stroke-width="1.5"/>
+      <path d="M502 544 Q504 537 512 537 M502 548 L502 564" fill="none" stroke="#e5f4ea" stroke-width="2.7" stroke-linecap="round" opacity=".68"/>
+      <path d="M495 572 Q511 577 527 572" fill="none" stroke="#2f5e66" stroke-width="2.4"/>
+      <circle data-tool-detail="" cx="512" cy="568" r="2.5" fill="#deeee3"/>
+    </g>
+
+    <g data-tool="roller" style="display:none">
+      <path d="M509 686 C510 665 519 643 527 630 Q533 623 545 620 L553 632 Q537 647 530 682 Z"
+        fill="url(#demo-wand-grip)" stroke="#795044" stroke-width="1.6"/>
+      <path d="M547 625 Q519 611 493 605 M548 626 Q560 609 563 601" fill="none" stroke="#764d48" stroke-width="7" stroke-linecap="round"/>
+      <path d="M547 622 Q519 608 493 602 M550 622 Q559 610 563 602" fill="none" stroke="#d3a080" stroke-width="2" stroke-linecap="round"/>
+      <g data-tool-detail="">
+        <circle cx="490" cy="599" r="19" fill="url(#demo-roller-ceramic)" stroke="#82584d" stroke-width="1.3"/>
+        <path d="M478 592 Q487 584 499 588 M475 602 Q487 593 504 596 M483 611 Q494 604 504 605" fill="none" stroke="#e6bd99" stroke-opacity=".63" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <g data-tool-detail="">
+        <circle cx="563" cy="596" r="16" fill="url(#demo-roller-ceramic)" stroke="#82584d" stroke-width="1.3"/>
+        <path d="M554 587 Q563 582 570 588 M551 596 Q563 590 575 593 M557 605 Q565 600 572 601" fill="none" stroke="#e6bd99" stroke-opacity=".63" stroke-width="1.65" stroke-linecap="round"/>
+      </g>
+    </g>
+  </g>
+</svg>
+</div>
+</main>
+<script src="animation.js?v=3" defer></script>
+</body></html>

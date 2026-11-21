@@ -1,0 +1,288 @@
+/* 独醒 · 案件档案 / 2026-11-01。样式仅影响剧本杀，避免继承其他游戏的横幅效果。 */
+#squad-game.so-on > .sg-wrap, #squad-game.so-on > .sg-status { display:none; }
+#layout #squad-game.so-on { padding:0 !important; overflow:hidden; }
+#layout #squad-game.so-on > .so-layer { height:100%; min-height:0; max-height:none; border-radius:20px; }
+#layout #squad-game .so-icon { width:17px; height:17px; display:inline-block; flex:none; vertical-align:middle; }
+#layout #squad-game .so-lobby-card { position:relative; isolation:isolate; display:flex; min-height:300px; margin-top:18px; padding:38px 42px; box-sizing:border-box; overflow:hidden; border:1px solid #443a35; border-radius:20px; background:#151719; color:#eee6d6; box-shadow:0 14px 35px #0a0c151c; }
+#layout #squad-game .so-lobby-image { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:center 55%; opacity:.72; filter:saturate(.62); }
+#layout #squad-game .so-lobby-card::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#141619 5%,#141619ee 25%,#17191ec2 49%,#16191d35 80%),linear-gradient(0deg,#111519d9,transparent 60%); }
+#layout #squad-game .so-lobby-card::after { content:''; position:absolute; left:0; top:38px; bottom:38px; width:3px; background:#bb6552; }
+#layout #squad-game .so-lobby-copy { width:63%; position:relative; z-index:1; }
+#layout #squad-game .so-overline { display:block; color:#bfa789; font:500 9px/1.5 Consolas,ui-monospace,monospace; letter-spacing:.2em; text-transform:uppercase; }
+#layout #squad-game .so-lobby-copy > .so-overline { display:flex; align-items:center; gap:9px; color:#cdb28c; }
+#layout #squad-game .so-lobby-copy > .so-overline i { width:5px; height:5px; border-radius:50%; background:#c28b63; box-shadow:0 0 12px #c28b6377; }
+#layout #squad-game .so-lobby-copy h2 { margin:14px 0 12px; color:#f3e9d8 !important; font:500 48px/1.25 'Noto Serif SC','Songti SC',SimSun,serif; letter-spacing:.18em; }
+#layout #squad-game .so-lobby-copy h2 span { display:block; margin-top:12px; color:#d0c3af; font:400 14px/1.5 'Microsoft YaHei',sans-serif; letter-spacing:.1em; }
+#layout #squad-game .so-lobby-copy > p { max-width:420px; margin:0 0 24px; color:#a9aaae; font-size:12px; line-height:1.9; }
+#layout #squad-game .so-lobby-bottom { display:flex; align-items:center; gap:20px; }
+#layout #squad-game .so-lobby-bottom > span { color:#b5ac9f; font-size:11px; }
+#layout #squad-game .so-lobby-bottom > span i { padding:0 6px; color:#6d655e; font-style:normal; }
+#layout #squad-game .so-launch { display:inline-flex; align-items:center; justify-content:center; gap:24px; padding:11px 22px; background:#ad5142; color:#fff3e5; border:1px solid #cc7661; border-radius:5px; cursor:pointer; font:600 13px 'Microsoft YaHei',sans-serif; box-shadow:0 5px 18px #ad514228; transition:background .18s,transform .18s; }
+#layout #squad-game .so-launch:hover { background:#c05f4d; transform:translateY(-2px); }
+#layout #squad-game .so-lobby-stamp { position:absolute; right:36px; bottom:36px; width:235px; padding-top:14px; border-top:1px solid #c8b59655; text-align:right; }
+#layout #squad-game .so-lobby-stamp > span { font:9px Consolas,monospace; letter-spacing:.25em; color:#c7b390; }
+#layout #squad-game .so-lobby-stamp b { display:block; margin:7px 0; color:#e8dfce; font:500 20px 'Noto Serif SC',SimSun,serif; letter-spacing:.16em; }
+#layout #squad-game .so-lobby-stamp small { color:#959596; font-size:9px; letter-spacing:.08em; }
+
+/* 桌面工作区 */
+#layout #squad-game .so-layer { --ink:#14171b; --ink2:#1c2025; --line:#343536; --paper:#eee3d1; --text:#d9d8d5; --mute:#939493; --red:#b45d4b; --gold:#c8ad80; --font-so:'Microsoft YaHei','PingFang SC',sans-serif; position:relative; display:flex; flex-direction:column; height:max(620px,calc(100dvh - 182px)); min-height:620px; max-height:950px; width:100%; box-sizing:border-box; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:var(--ink); color:var(--text); font:13px/1.7 var(--font-so); color-scheme:dark; box-shadow:0 18px 50px #0a0b111c; animation:so-arrive .3s ease both; }
+#layout #squad-game .so-layer *, #layout #squad-game .so-layer *::before, #layout #squad-game .so-layer *::after { box-sizing:border-box; }
+#layout #squad-game .so-layer [hidden] { display:none !important; }
+#layout #squad-game .so-layer button { font-family:var(--font-so); }
+#layout #squad-game .so-layer b, #layout #squad-game .so-layer strong { color:var(--paper); }
+#layout #squad-game .so-layer p { margin:0 0 .8em; }
+#layout #squad-game .so-layer button, #layout #squad-game .so-layer summary, #layout #squad-game .so-layer input, #layout #squad-game .so-layer textarea { -webkit-tap-highlight-color:transparent; }
+#layout #squad-game .so-layer :is(button,input,textarea,summary):focus-visible, #layout #squad-game .so-launch:focus-visible { outline:2px solid #d7b98a; outline-offset:3px; }
+#layout #squad-game .so-layer button:disabled { opacity:.42; cursor:not-allowed; transform:none; }
+#layout #squad-game .so-bar { display:flex; align-items:center; flex:none; gap:16px; min-height:62px; padding:12px 20px; border-bottom:1px solid var(--line); background:#191c20; }
+#layout #squad-game .so-brand, #layout #squad-game .so-bar > div:not(.so-dialog-host) { display:flex; align-items:center; gap:14px; }
+#layout #squad-game .so-bar b { padding-right:14px; border-right:1px solid #49443b; color:var(--paper); font:500 23px/1.2 'Noto Serif SC',SimSun,serif; letter-spacing:.18em; }
+#layout #squad-game .so-bar small, #layout #squad-game .so-brand > span { color:#a6a097; font-size:11px; letter-spacing:.04em; }
+#layout #squad-game .so-usage, #layout #squad-game .so-tpl { margin-left:auto; color:var(--mute); font:10px Consolas,var(--font-so); white-space:nowrap; }
+#layout #squad-game .so-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; flex:none; min-height:34px; padding:8px 14px; border:1px solid #45413a; border-radius:5px; background:#262829; color:var(--paper); font:500 12px/1.4 var(--font-so); text-align:center; cursor:pointer; transition:background .15s,border-color .15s,box-shadow .15s; }
+#layout #squad-game .so-btn:hover:not(:disabled) { border-color:#9f8a68; background:#35322c; }
+#layout #squad-game .so-btn.primary { background:var(--red); border-color:#c77762; color:#fff1e2; box-shadow:inset 0 1px 0 #f5d3b41a; }
+#layout #squad-game .so-btn.primary:hover:not(:disabled) { background:#c16a55; border-color:#d38b73; }
+#layout #squad-game .so-btn.ghost { background:transparent; color:#c1b9ab; }
+#layout #squad-game .so-btn.sm { min-height:29px; padding:6px 10px; font-size:11px; }
+#layout #squad-game .so-end { font-size:11px; color:#a29990; border-color:transparent; }
+#layout #squad-game .so-layer ul { margin:.5em 0 1em; padding-left:1.4em; }
+#layout #squad-game .so-layer :is(h3,h4) { color:var(--paper); }
+
+/* 案件封面与选角 */
+#layout #squad-game .so-pick { flex:1; min-height:0; padding:22px 26px 26px; overflow-y:auto; }
+#layout #squad-game .so-cover { position:relative; isolation:isolate; display:flex; align-items:flex-end; min-height:240px; overflow:hidden; border:1px solid #4b443b; border-radius:8px; background:#22262c; }
+#layout #squad-game .so-cover > img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; object-position:50% 54%; opacity:.78; filter:saturate(.55); }
+#layout #squad-game .so-cover::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#171b22f2 10%,#171b22b8 58%,#171b2226),linear-gradient(0deg,#14171b,transparent 90%); }
+#layout #squad-game .so-cover-copy { padding:26px 30px; max-width:84%; }
+#layout #squad-game .so-cover h2 { margin:10px 0 12px; color:#f0e5d2 !important; font:500 34px/1.3 'Noto Serif SC',SimSun,serif; letter-spacing:.14em; }
+#layout #squad-game .so-cover p { max-width:680px; margin:12px 0 0; color:#bbbbb9; font-size:12px; line-height:1.9; white-space:pre-line; }
+#layout #squad-game .so-case-meta { display:flex; flex-wrap:wrap; gap:18px; color:#ccb991; font-size:11px; }
+#layout #squad-game .so-case-meta > span { display:inline-flex; align-items:center; gap:6px; }
+#layout #squad-game .so-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+#layout #squad-game .so-tags > span { padding:2px 8px; border:1px solid #a98d663b; border-radius:3px; background:#17191c33; color:#b5a48c; font-size:10px; }
+#layout #squad-game .so-case-seal { position:absolute; right:32px; bottom:30px; display:grid; place-content:center; width:60px; height:72px; transform:rotate(7deg); border:2px solid #af6b588c; outline:1px solid #af6b584f; outline-offset:4px; color:#c9876f; text-align:center; font:500 21px/1.35 'Noto Serif SC',SimSun,serif; letter-spacing:.1em; opacity:.8; }
+#layout #squad-game .so-section-head { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin:26px 0 16px; }
+#layout #squad-game .so-section-head h3 { margin:4px 0 0; font:500 21px 'Noto Serif SC',SimSun,serif; letter-spacing:.06em; }
+#layout #squad-game .so-section-head p { max-width:390px; margin:0; color:var(--mute); font-size:11px; text-align:right; }
+#layout #squad-game .so-roles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+#layout #squad-game .so-role { position:relative; display:flex; flex-direction:column; min-width:0; min-height:202px; padding:18px; border:1px solid #3a3a37; border-radius:7px; background:linear-gradient(155deg,#242526,#1b1e21); color:var(--text); font-family:var(--font-so); text-align:left; cursor:pointer; transition:transform .18s,border-color .18s,background .18s; }
+#layout #squad-game .so-role:hover { transform:translateY(-3px); border-color:#8d7759; }
+#layout #squad-game .so-role.selected, #layout #squad-game .so-role[aria-pressed=true] { border-color:#c4a474; background:linear-gradient(155deg,#383027,#242322); box-shadow:inset 0 0 0 1px #c4a47433,0 7px 20px #0002; }
+#layout #squad-game .so-role-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:17px; }
+#layout #squad-game .so-role-index { color:#998979; font:9px Consolas,monospace; letter-spacing:.12em; }
+#layout #squad-game .so-role-check { display:grid; place-items:center; width:19px; height:19px; border:1px solid #75634a; border-radius:50%; color:transparent; }
+#layout #squad-game .so-role.selected .so-role-check, #layout #squad-game .so-role[aria-pressed=true] .so-role-check { border-color:#c5a375; background:#c5a375; color:#23201c; }
+#layout #squad-game .so-role > b { color:#eae0cd; font:500 23px 'Noto Serif SC',SimSun,serif; letter-spacing:.08em; }
+#layout #squad-game .so-role > small { display:block; margin:7px 0 10px; color:#c3aa86; font-size:10px; }
+#layout #squad-game .so-role > p { flex:1; margin:0 0 14px; color:#aaa7a2; font-size:11px; line-height:1.85; }
+#layout #squad-game .so-role > p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
+#layout #squad-game .so-role-pick { display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid #ffffff0c; color:#b8a07d; font-size:10px; }
+#layout #squad-game .so-role-pick .so-icon { width:13px; }
+#layout #squad-game .so-cast-preview { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin-top:18px; color:var(--mute); font-size:11px; }
+#layout #squad-game .so-cast-preview > span, #layout #squad-game .so-cast-preview > div { display:flex; align-items:center; gap:8px; }
+#layout #squad-game .so-cast-preview > small { margin-left:auto; color:#88857f; font-size:10px; }
+#layout #squad-game .so-cast-chip { display:inline-flex; align-items:center; gap:5px; color:#bfb7aa; }
+#layout #squad-game .so-cast-chip .sq-ava, #layout #squad-game .so-cast-chip .so-ava-empty { width:24px; height:24px; }
+#layout #squad-game .so-script-switch { display:flex; gap:8px; margin-top:14px; }
+#layout #squad-game .so-script-switch [aria-pressed=true] { border-color:#b89c74; color:#e1ccab; }
+#layout #squad-game .so-pick-foot { display:flex; align-items:center; justify-content:space-between; gap:16px; flex:none; padding:15px 26px; border-top:1px solid #484139; background:#202020; }
+#layout #squad-game .so-pick-foot > div { display:flex; align-items:center; gap:11px; color:#bca179; }
+#layout #squad-game .so-pick-foot b, #layout #squad-game .so-pick-foot small { display:block; }
+#layout #squad-game .so-pick-foot b { font-size:12px; font-weight:500; }
+#layout #squad-game .so-pick-foot small { margin-top:3px; color:#8d8c88; font-size:10px; }
+
+/* 阶段导航、同桌席位与记录 */
+#layout #squad-game .so-case-strip { flex:none; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 20px 10px; background:linear-gradient(90deg,#25232055,transparent); }
+#layout #squad-game .so-case-strip > div > b { display:block; margin-top:3px; font:500 20px 'Noto Serif SC',SimSun,serif; letter-spacing:.1em; }
+#layout #squad-game .so-strip-stats { display:flex; align-items:center; gap:18px; }
+#layout #squad-game .so-strip-stats > span { display:inline-flex; align-items:center; gap:6px; color:#aaa69d; font-size:10px; }
+#layout #squad-game .so-strip-stats .so-icon { width:14px; height:14px; color:#b19b78; }
+#layout #squad-game .so-connection i { width:5px; height:5px; border-radius:50%; background:#8aab94; }
+#layout #squad-game .so-connection.offline { color:#d69c70; }
+#layout #squad-game .so-connection.offline i { background:#d69c70; }
+#layout #squad-game .so-steps { display:flex; align-items:center; flex:none; gap:4px; margin:0; padding:8px 16px 13px; list-style:none; overflow-x:auto; border-bottom:1px solid var(--line); }
+#layout #squad-game .so-steps li { position:relative; display:flex; align-items:center; gap:6px; min-width:0; padding:5px 7px; border-radius:4px; color:#838581; font-size:10px; white-space:nowrap; }
+#layout #squad-game .so-steps i { display:grid; place-items:center; width:20px; height:20px; border:1px solid #48463f; border-radius:50%; color:#a39883; font:normal 9px Consolas,monospace; }
+#layout #squad-game .so-steps i .so-icon { width:12px; height:12px; }
+#layout #squad-game .so-steps li.on { color:#eddbc1; background:#b08a4b16; }
+#layout #squad-game .so-steps li.on i { background:#b69a6c; border-color:#d0b281; color:#1f201e; }
+#layout #squad-game .so-steps li.done { color:#b5b0a7; }
+#layout #squad-game .so-steps li.done i { color:#bead8e; background:#34332d; border-color:#4e4a3e; }
+#layout #squad-game .so-room { flex:1; display:grid; grid-template-columns:182px minmax(260px,1fr) 282px; min-height:0; overflow:hidden; }
+#layout #squad-game .so-seats { display:flex; flex-direction:column; gap:9px; min-width:0; min-height:0; padding:15px 12px; overflow-y:auto; border-right:1px solid var(--line); background:#181b1e; }
+#layout #squad-game .so-seat-heading { display:flex; justify-content:space-between; align-items:center; gap:5px; margin:0 2px 4px; color:#bfb4a3; font-size:11px; }
+#layout #squad-game .so-seat-heading small { color:#6e716f; font:8px Consolas,monospace; }
+#layout #squad-game .so-seat { display:block; flex:none; padding:10px 11px; border:1px solid #343734; border-radius:6px; background:#222527; transition:border-color .2s,background .2s; }
+#layout #squad-game .so-seat.me { border-color:#98856380; background:linear-gradient(130deg,#373126,#252627); }
+#layout #squad-game .so-seat.typing { border-color:#b79969; box-shadow:inset 2px 0 0 #b79969; }
+#layout #squad-game .so-seat.voted { border-color:#b86f57; background:#322722; }
+#layout #squad-game .so-seat.culprit { border-color:#ca725c; background:#422a25; }
+#layout #squad-game .so-seat-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; font:8px Consolas,monospace; color:#81857e; letter-spacing:.07em; }
+#layout #squad-game .so-seat-top em { color:#d3b686; font:normal 9px var(--font-so); }
+#layout #squad-game .so-seat-person { display:flex; align-items:center; gap:10px; }
+#layout #squad-game .so-seat-person > div { min-width:0; }
+#layout #squad-game .so-seat b { display:block; color:#e4dac9; font-size:13px; font-weight:500; }
+#layout #squad-game .so-seat small { display:block; margin-top:2px; color:#938e84; font-size:10px; }
+#layout #squad-game .so-seat-state { display:flex; align-items:center; gap:5px; margin:9px 0 0; color:#898a83; font-size:9px; }
+#layout #squad-game .so-seat > .so-btn { width:100%; margin-top:8px; }
+#layout #squad-game .so-mention { display:flex; align-items:center; gap:5px; width:100%; margin-top:8px; padding:6px 0 0; border:0; border-top:1px solid #ffffff09; background:none; color:#baa27d; cursor:pointer; font-size:10px; }
+#layout #squad-game .so-mention .so-icon { width:11px; height:11px; }
+#layout #squad-game .so-seat-tip { display:flex; align-items:flex-start; gap:6px; margin-top:auto; padding-top:9px; color:#7b7c74; font-size:9px; line-height:1.7; }
+#layout #squad-game .so-seat-tip .so-icon { width:13px; height:13px; }
+#layout #squad-game .so-ava-empty { display:grid; place-items:center; flex:none; width:34px; height:34px; border:1px solid #aa98794f; border-radius:50%; background:#46453b; color:#d0c0a5; font:16px 'Noto Serif SC',SimSun,serif; }
+#layout #squad-game .so-ava-empty.me { background:#9d8560; color:#191c1d; }
+#layout #squad-game .so-layer .sq-ava { flex:none; width:34px; height:34px; border:1px solid #b0996c70; box-shadow:none; }
+#layout #squad-game .so-work { display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; background:radial-gradient(ellipse at 50% 0,#28241f38,transparent 70%),#14171b; }
+#layout #squad-game .so-stage { flex:1; min-height:0; min-width:0; padding:20px 22px; overflow-y:auto; scroll-behavior:auto; }
+#layout #squad-game .so-stage-title { margin-bottom:18px; }
+#layout #squad-game .so-stage-title h3 { margin:5px 0 0; color:#ded1ba; font:500 21px 'Noto Serif SC',SimSun,serif; letter-spacing:.08em; }
+#layout #squad-game .so-notice { padding:13px 15px; border:1px solid #4d45382e; border-left:2px solid #9f7b52; border-radius:3px; background:#29272177; color:#bbb5a9; font-size:12px; line-height:1.9; }
+#layout #squad-game .so-notice :is(p,ul):last-child { margin-bottom:0; }
+#layout #squad-game .so-notice summary { display:flex; align-items:center; gap:7px; color:#c5af8d; font-size:11px; cursor:pointer; }
+#layout #squad-game .so-notice[open] summary { margin-bottom:11px; }
+#layout #squad-game .so-prologue { margin:22px 0; padding:22px 18px; border:1px dashed #78654666; text-align:center; color:#b4a68e; }
+#layout #squad-game .so-prologue > span { font:15px 'Noto Serif SC',SimSun,serif; letter-spacing:.04em; }
+#layout #squad-game .so-prologue p { margin:12px 0; color:#8b8c88; font-size:11px; line-height:1.9; }
+#layout #squad-game .so-feed { display:flex; flex-direction:column; gap:17px; margin-top:20px; }
+#layout #squad-game .so-sys { text-align:center; }
+#layout #squad-game .so-sys span { display:inline-block; padding:3px 10px; color:#88877e; font-size:10px; }
+#layout #squad-game .so-line { display:flex; align-items:flex-start; gap:10px; width:94%; }
+#layout #squad-game .so-line > div { flex:1; min-width:0; }
+#layout #squad-game .so-line header { display:flex; align-items:center; gap:7px; margin:0 1px 5px; font-size:11px; }
+#layout #squad-game .so-line header b { color:#c5bdab; font-size:11px; font-weight:500; }
+#layout #squad-game .so-line header small { color:#6f756e; font-size:9px; }
+#layout #squad-game .so-line time { margin-left:auto; color:#696e68; font:9px Consolas,monospace; }
+#layout #squad-game .so-say { padding:11px 13px; border:1px solid #343735; border-radius:2px 8px 8px; background:#202428; color:#d0d0c9; font-size:12.5px; line-height:1.9; overflow-wrap:anywhere; }
+#layout #squad-game .so-say > :last-child { margin-bottom:0; }
+#layout #squad-game .so-line.me { align-self:flex-end; flex-direction:row-reverse; }
+#layout #squad-game .so-line.me .so-say { border-color:#66563c; border-radius:8px 2px 8px 8px; background:#302d25; color:#dfd3bc; }
+#layout #squad-game .so-line.pass .so-say { border-style:dashed; color:#969084; background:transparent; }
+#layout #squad-game .so-dots { display:inline-flex; align-items:center; gap:4px; }
+#layout #squad-game .so-dots i { width:4px; height:4px; border-radius:50%; background:#baa078; animation:so-pulse 1.2s ease-in-out infinite; }
+#layout #squad-game .so-dots i:nth-child(2) { animation-delay:.15s; }
+#layout #squad-game .so-dots i:nth-child(3) { animation-delay:.3s; }
+#layout #squad-game .so-recovery { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; margin-bottom:16px; border:1px solid #a77d4b77; border-radius:5px; background:#46332455; }
+#layout #squad-game .so-recovery b { font-size:11px; }
+#layout #squad-game .so-recovery p { margin:3px 0 0; color:#b79e80; font-size:10px; }
+
+/* 独立输入区：轮询时不重建，不丢失焦点与输入法光标 */
+#layout #squad-game .so-composer { flex:none; min-width:0; padding:12px 18px; border-top:1px solid #373932; background:#1b1e20; }
+#layout #squad-game .so-composer:empty { display:none; }
+#layout #squad-game .so-compose-top, #layout #squad-game .so-compose-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#9c998e; font-size:10px; }
+#layout #squad-game .so-compose-top { margin-bottom:8px; }
+#layout #squad-game .so-compose-top b { color:#cbb58f; font-weight:500; }
+#layout #squad-game .so-compose-top small { color:#767a72; font-size:9px; }
+#layout #squad-game .so-composer textarea { display:block; width:100%; min-height:75px; max-height:150px; padding:10px 12px; border:1px solid #45473e; border-radius:5px; resize:vertical; background:#13171a; color:#ded8cd; font:12px/1.8 var(--font-so); }
+#layout #squad-game .so-composer textarea::placeholder { color:#6f756c; }
+#layout #squad-game .so-composer textarea:focus { border-color:#b59970; outline:none; box-shadow:0 0 0 2px #b5997011; }
+#layout #squad-game .so-composer textarea:disabled { opacity:.6; }
+#layout #squad-game .so-compose-bottom { margin-top:8px; }
+#layout #squad-game .so-compose-count { color:#8d9086; font-size:9px; }
+#layout #squad-game .so-compose-bottom .so-btn { min-width:96px; }
+
+/* 右侧档案：私密剧本 / 证据 / 笔记 */
+#layout #squad-game .so-side { display:flex; flex-direction:column; min-width:0; min-height:0; overflow:hidden; border-left:1px solid #3b3a33; background:#1c1f20; }
+#layout #squad-game .so-tabs { display:flex; flex:none; border-bottom:1px solid #3b3a33; background:#242626; }
+#layout #squad-game .so-tabs > button { display:flex; align-items:center; justify-content:center; flex:1; gap:6px; padding:13px 3px; border:0; border-bottom:2px solid transparent; background:transparent; color:#92958c; font:11px var(--font-so); cursor:pointer; }
+#layout #squad-game .so-tabs .so-icon { width:14px; height:14px; }
+#layout #squad-game .so-tabs > button.on, #layout #squad-game .so-tabs > button[aria-selected=true] { border-bottom-color:#b89a6b; background:#b89a6b0c; color:#e0c698; }
+#layout #squad-game .so-pane { flex:1; min-height:0; min-width:0; overflow-y:auto; padding:18px 16px; color:#c1bcb1; font-size:12px; line-height:1.95; }
+#layout #squad-game .so-pane-heading { padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid #aa927428; }
+#layout #squad-game .so-pane-heading h3 { margin:5px 0 6px; color:#dec8a4; font:500 21px 'Noto Serif SC',SimSun,serif; }
+#layout #squad-game .so-pane-heading h3 small { display:inline-grid; place-items:center; min-width:20px; height:20px; margin-left:5px; border:1px solid #837254; border-radius:4px; color:#bca780; font:10px Consolas,monospace; vertical-align:middle; }
+#layout #squad-game .so-pane-heading > small { display:flex; align-items:center; gap:5px; color:#888d81; font-size:9px; }
+#layout #squad-game .so-pane-heading > small .so-icon { width:12px; height:12px; }
+#layout #squad-game .so-script-body { color:#beb6a7; }
+#layout #squad-game .so-pane h4 { margin:1.3em 0 .5em; color:#ceb68f; font-size:12px; }
+#layout #squad-game .so-search { display:flex; align-items:center; gap:6px; padding:8px 9px; border:1px solid #45463d; border-radius:5px; background:#15191a; }
+#layout #squad-game .so-search > .so-icon { width:13px; height:13px; color:#8f927f; }
+#layout #squad-game .so-search input { width:100%; min-width:0; border:0; outline:none; background:none; color:#d6ccba; font:11px var(--font-so); }
+#layout #squad-game .so-search input::placeholder { color:#757c70; }
+#layout #squad-game .so-filters { display:flex; flex-wrap:wrap; gap:5px; margin:10px 0 14px; }
+#layout #squad-game .so-filters button { display:flex; align-items:center; gap:4px; padding:4px 7px; border:1px solid #40443a; border-radius:3px; background:transparent; color:#969f8d; font-size:9px; cursor:pointer; }
+#layout #squad-game .so-filters button[aria-pressed=true] { border-color:#a88e60; background:#a88e6017; color:#d4bb8b; }
+#layout #squad-game .so-filters .so-icon { width:10px; height:10px; }
+#layout #squad-game .so-mini { margin-bottom:9px; border:1px solid #49483e; border-radius:4px; background:#252923; }
+#layout #squad-game .so-mini > summary { display:flex; align-items:flex-start; gap:8px; padding:10px; list-style:none; color:#bcb9a9; font-size:11px; line-height:1.65; cursor:pointer; }
+#layout #squad-game .so-mini > summary::-webkit-details-marker { display:none; }
+#layout #squad-game .so-mini > summary::after { content:'+'; margin-left:auto; color:#988a6d; font:15px Georgia,serif; }
+#layout #squad-game .so-mini[open] > summary::after { content:'−'; }
+#layout #squad-game .so-mini > summary em { color:#d0aa76; font:italic 12px Georgia,serif; }
+#layout #squad-game .so-mini > summary > .so-icon { width:12px; height:12px; margin-top:3px; color:#c9aa73; }
+#layout #squad-game .so-mini-body { padding:0 11px 12px; border-top:1px solid #8d7b5824; color:#b4b3a2; font-size:11px; }
+#layout #squad-game .so-mini-body > :first-child { margin-top:10px; }
+#layout #squad-game .so-mini-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px dashed #89866f3a; }
+#layout #squad-game .so-mini-actions button { display:flex; align-items:center; gap:4px; padding:3px 0; border:0; background:none; color:#c2a771; font-size:10px; cursor:pointer; }
+#layout #squad-game .so-mini-actions .so-icon { width:12px; height:12px; }
+#layout #squad-game .so-note-tools { display:flex; gap:8px; margin-bottom:10px; }
+#layout #squad-game .so-notebook { display:block; width:100%; min-height:280px; padding:12px; border:1px solid #494b3e; border-radius:4px; resize:vertical; background:repeating-linear-gradient(transparent 0 25px,#c8b58a0c 25px 26px),#171b19; color:#c9c1ab; font:12px/26px var(--font-so); }
+#layout #squad-game .so-notebook::placeholder { color:#727a69; }
+#layout #squad-game .so-note-status { margin-top:8px; color:#8b9b7b; font-size:9px; text-align:right; }
+#layout #squad-game .so-empty { display:flex; flex-direction:column; align-items:center; gap:9px; padding:35px 10px; text-align:center; color:#949a87; }
+#layout #squad-game .so-empty > .so-icon { width:26px; height:26px; color:#a78f60; }
+#layout #squad-game .so-empty b { font-size:12px; font-weight:500; }
+#layout #squad-game .so-empty p { max-width:190px; color:#797f71; font-size:11px; }
+#layout #squad-game .so-ref { display:inline; padding:1px 5px; border:1px solid #bd9b6266; border-radius:3px; background:#b58b4614; color:#d8b777; cursor:pointer; font:italic 12px/1.5 Georgia,serif; }
+
+/* 证据卡、投票与复盘 */
+#layout #squad-game .so-evidence-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:20px 0 12px; }
+#layout #squad-game .so-evidence-heading > span { display:flex; align-items:center; gap:6px; color:#c1aa80; font-size:11px; }
+#layout #squad-game .so-evidence-heading small { color:#797e74; font-size:9px; }
+#layout #squad-game .so-clues { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:13px; }
+#layout #squad-game .so-clue { position:relative; padding:16px 17px 12px; border:1px solid #c8b899; border-radius:3px; background:linear-gradient(125deg,#f1e9d6,#dbd0b6); color:#514939; font-size:12px; line-height:1.9; box-shadow:0 5px 14px #0002; animation:so-arrive .24s ease both; }
+#layout #squad-game .so-clue::before { content:''; position:absolute; inset:5px; border:1px solid #b69d7026; pointer-events:none; }
+#layout #squad-game .so-clue > header { display:flex; align-items:center; gap:9px; padding-bottom:10px; margin-bottom:10px; border-bottom:1px dashed #b5a581; }
+#layout #squad-game .so-clue header em { color:#a1503d; font:italic 600 15px Georgia,serif; }
+#layout #squad-game .so-clue header > span { color:#928063; font-size:9px; }
+#layout #squad-game .so-clue h3 { margin:0 0 12px; color:#403a2e; font:600 16px/1.5 'Noto Serif SC',SimSun,serif; }
+#layout #squad-game .so-clue b, #layout #squad-game .so-clue strong { color:#51412b; }
+#layout #squad-game .so-pin { display:grid; place-items:center; width:27px; height:27px; margin-left:auto; padding:4px; border:1px solid transparent; border-radius:4px; background:transparent; color:#a68b63; cursor:pointer; }
+#layout #squad-game .so-pin:hover, #layout #squad-game .so-pin.on, #layout #squad-game .so-pin[aria-pressed=true] { border-color:#ab6d5255; background:#ab6d5215; color:#9f4c36; }
+#layout #squad-game .so-clue-cite { display:flex; align-items:center; gap:5px; margin-top:13px; padding:9px 0 0; width:100%; border:0; border-top:1px dashed #b5a581; background:none; color:#986b48; font-size:10px; cursor:pointer; }
+#layout #squad-game .so-clue-cite .so-icon { width:12px; height:12px; }
+#layout #squad-game .so-vote-guide { padding:18px; margin-top:15px; border:1px solid #a9834a66; border-radius:6px; background:linear-gradient(130deg,#4d3a222e,#282525); }
+#layout #squad-game .so-vote-guide > b { font:500 20px 'Noto Serif SC',SimSun,serif; color:#ddc6a1; }
+#layout #squad-game .so-vote-guide p { margin:12px 0; color:#a79d8d; font-size:12px; }
+#layout #squad-game .so-vote-guide > span { color:#bd9b6a; font-size:11px; }
+#layout #squad-game .so-verdict { display:flex; flex-direction:column; align-items:center; gap:9px; padding:28px 16px; margin-bottom:18px; border:1px solid #8f795857; border-radius:6px; background:radial-gradient(ellipse at 50% 0,#3b4a3a66,transparent),#242822; text-align:center; }
+#layout #squad-game .so-verdict.lose { background:radial-gradient(ellipse at 50% 0,#69403466,transparent),#282322; }
+#layout #squad-game .so-verdict > b { color:#e5d5b9; font:500 23px/1.5 'Noto Serif SC',SimSun,serif; letter-spacing:.08em; }
+#layout #squad-game .so-verdict > p { margin:3px 0; color:#c0b39e; font-size:12px; }
+#layout #squad-game .so-verdict > small { color:#968b7d; font-size:10px; }
+#layout #squad-game .so-votes { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:9px; margin:16px 0; }
+#layout #squad-game .so-vote { display:flex; align-items:flex-start; gap:9px; padding:11px; border:1px solid #3f4138; border-radius:5px; background:#242822; }
+#layout #squad-game .so-vote.hit { border-color:#657757; }
+#layout #squad-game .so-vote b { font-size:11px; font-weight:500; }
+#layout #squad-game .so-vote small { color:#b9a278; font-size:10px; }
+#layout #squad-game .so-vote p { margin:5px 0 0; color:#959886; font-size:10px; line-height:1.8; }
+#layout #squad-game .so-truth { margin:16px 0 0; padding:14px; border:1px solid #4a473b; border-radius:5px; background:#242621; color:#b5b2a0; font-size:12px; line-height:1.95; }
+#layout #squad-game .so-truth summary { color:#d2b580; cursor:pointer; font-size:12px; }
+#layout #squad-game .so-truth[open] > summary { margin-bottom:14px; }
+#layout #squad-game .so-truth h4 { margin:18px 0 8px; color:#d8c4a0; font-size:13px; }
+
+/* 操作栏与对话框 */
+#layout #squad-game .so-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none; min-height:62px; padding:12px 19px; border-top:1px solid #403e35; background:#1e2120; }
+#layout #squad-game .so-foot-hint { color:#8e9485; font-size:10px; }
+#layout #squad-game .so-progress { margin-left:auto; margin-right:10px; color:#a4957b; font:10px Consolas,var(--font-so); white-space:nowrap; }
+#layout #squad-game .so-loading { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; gap:15px; padding:50px 25px; color:var(--mute); text-align:center; }
+#layout #squad-game .so-loading > b { color:#dfc9a7; font:500 23px 'Noto Serif SC',SimSun,serif; }
+#layout #squad-game .so-loading > p { max-width:420px; font-size:12px; color:#928e85; }
+#layout #squad-game .so-spinner { width:27px; height:27px; border:1px solid #77634344; border-top-color:#d1b380; border-radius:50%; animation:so-spin .8s linear infinite; }
+#layout #squad-game .so-dialog-host:empty { display:none; }
+#layout #squad-game .so-dialog-host { position:absolute; inset:0; z-index:20; }
+#layout #squad-game .so-dialog-shade { display:grid; place-items:center; position:absolute; inset:0; padding:28px; background:#080c10c9; backdrop-filter:blur(4px); }
+#layout #squad-game .so-dialog { width:min(440px,100%); padding:28px; border:1px solid #7c684a; border-radius:8px; background:linear-gradient(135deg,#302b24,#1e2223); box-shadow:0 25px 80px #0008; animation:so-arrive .18s ease both; }
+#layout #squad-game .so-dialog h3 { margin:12px 0 14px; font:500 25px 'Noto Serif SC',SimSun,serif; color:#ebd5b1; }
+#layout #squad-game .so-dialog > p { color:#b1a797; font-size:12px; line-height:1.9; }
+#layout #squad-game .so-dialog > div { display:flex; justify-content:flex-end; gap:10px; margin-top:25px; }
+#layout #squad-game .so-toast { position:absolute; left:50%; bottom:80px; z-index:30; width:max-content; max-width:85%; padding:10px 15px; border:1px solid #a1835a88; border-radius:5px; background:#393128f5; color:#e5d2b0; font-size:12px; opacity:0; transform:translate(-50%,8px); pointer-events:none; transition:opacity .18s,transform .18s; box-shadow:0 8px 30px #0005; }
+#layout #squad-game .so-toast.on { opacity:1; transform:translate(-50%,0); }
+#layout #squad-game .so-layer :is(.so-pick,.so-stage,.so-pane,.so-seats) { scrollbar-width:thin; scrollbar-color:#5c5749 #1a1e1d; }
+@keyframes so-arrive { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@keyframes so-spin { to { transform:rotate(360deg); } }
+@keyframes so-pulse { 0%,70%,100% { opacity:.35; } 35% { opacity:1; } }
+@media(min-width:1550px) { #layout #squad-game .so-room { grid-template-columns:200px minmax(300px,1fr) 320px; } #layout #squad-game .so-stage { padding:25px 30px; } #layout #squad-game .so-pane { padding:20px; } }
+@media(max-width:1120px) { #layout #squad-game .so-room { grid-template-columns:150px minmax(230px,1fr) 250px; } #layout #squad-game .so-steps li { gap:4px; padding:5px 4px; font-size:9px; } #layout #squad-game .so-bar { gap:10px; padding:10px 14px; } #layout #squad-game .so-strip-stats { gap:10px; } #layout #squad-game .so-stage { padding:16px; } #layout #squad-game .so-composer { padding:11px 14px; } #layout #squad-game .so-seat { padding:9px; } #layout #squad-game .so-seats { padding:12px 8px; } #layout #squad-game .so-section-head p { max-width:300px; } }
+@media(max-width:880px) { #layout #squad-game .so-room { grid-template-columns:135px minmax(200px,1fr) 220px; } #layout #squad-game .so-pick { padding:18px; } #layout #squad-game .so-roles { grid-template-columns:repeat(2,minmax(0,1fr)); } #layout #squad-game .so-layer { min-height:680px; } #layout #squad-game .so-strip-stats .so-connection { display:none; } #layout #squad-game .so-usage { display:none; } #layout #squad-game .so-lobby-copy { width:72%; } #layout #squad-game .so-lobby-stamp { width:180px; right:24px; } #layout #squad-game .so-lobby-card { padding:30px; } #layout #squad-game .so-foot { padding:10px; gap:6px; } #layout #squad-game .so-progress { margin-right:0; } }
+@media(prefers-reduced-motion:reduce) { #layout #squad-game .so-layer, #layout #squad-game .so-layer *, #layout #squad-game .so-launch { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }

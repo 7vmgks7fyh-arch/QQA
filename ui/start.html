@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>QQ Agent · 与小鲸鱼的午后</title>
+  <link rel="icon" type="image/png" href="assets/whale-maid/normal.png">
+  <link rel="stylesheet" href="start-whale.css?v=20261017-expression2">
+  <link rel="stylesheet" href="start-story.css?v=1">
+  <script defer src="start.js?v=20261017-expression2"></script>
+</head>
+<body>
+  <main class="welcome">
+    <section class="scene-panel" aria-label="午后咖啡厅与女仆鲸鱼娘">
+      <div class="scene-bg" aria-hidden="true"></div>
+      <div class="scene-wash" aria-hidden="true"></div>
+      <canvas id="particles" aria-hidden="true"></canvas>
+      <div class="scene-caption"><span class="live-dot"></span> WHALE'S AFTERNOON <span class="caption-line"></span> 午后相逢</div>
+      <button type="button" class="character" id="character" aria-label="点击小鲸鱼切换表情" aria-describedby="expressionHint" title="点点我，换个心情"><img id="characterImage" src="assets/whale-maid/normal.png" alt="蓝发女仆装小鲸鱼立绘" fetchpriority="high" decoding="async"></button>
+      <div class="scene-tools" aria-label="场景控制">
+        <button type="button" id="motionToggle" aria-pressed="true">动态 · 开</button>
+        <span class="expression-hint" id="expressionHint">表情会自动变化 · 点点她试试</span>
+      </div>
+      <div class="dialogue-box">
+        <div class="dialogue-heading"><span class="dialogue-name">小鲸鱼</span><span class="dialogue-role">你的 AI 同行者</span></div>
+        <p id="dialogueText">你来啦。茶已经准备好了，今天想和我聊些什么？</p>
+        <div class="dialogue-footer"><span>陪你，把日常写成故事。</span><span aria-hidden="true">✦</span></div>
+      </div>
+      <p class="asset-warning" id="assetWarning" role="status" hidden>角色素材暂时未能加载，你仍可正常使用左侧菜单。</p>
+    </section>
+    <section class="menu-panel" aria-label="主菜单">
+      <header class="brand"><span class="brand-icon" aria-hidden="true">🐋</span><div><h1>QQ Agent<span class="brand-period">.</span></h1><p>你的日常，也值得被认真回应</p></div></header>
+      <div class="intro"><div class="eyebrow"><span></span> A LITTLE MOMENT, JUST FOR YOU</div><h2>故事未完，<br>等你回来<span>。</span></h2><p>和小鲸鱼一起，继续这一页的日常。</p></div>
+      <nav class="menu-items" aria-label="开始使用">
+        <a class="menu-item menu-story" href="/story.html"><span class="menu-number">✦</span><span class="menu-item-main">剧情模式 · 模型之间<small>第一章：日常的裂缝 · 独立存档</small></span><span class="menu-arrow" aria-hidden="true">↗</span></a>
+        <button class="menu-item menu-primary" type="button" data-action="continue"><span class="menu-number">01</span><span class="menu-item-main">继续对话<small>Continue our story</small></span><span class="menu-arrow" aria-hidden="true">↗</span></button>
+        <button class="menu-item" type="button" data-action="new"><span class="menu-number">02</span><span class="menu-item-main">进入聊天<small>Open chat workspace</small></span><span class="menu-arrow" aria-hidden="true">→</span></button>
+        <button class="menu-item" type="button" data-action="history"><span class="menu-number">03</span><span class="menu-item-main">会话与历史<small>Conversations & memories</small></span><span class="menu-arrow" aria-hidden="true">→</span></button>
+      </nav>
+      <footer class="menu-footer"><div class="secondary-links"><button type="button" data-action="settings">设置 <span>Settings</span></button><span class="divider">/</span><button type="button" data-action="about">关于 <span>About</span></button></div><div class="edition"><span>QQ AGENT · WHALE EDITION</span><span aria-hidden="true">✧</span></div></footer>
+      <p class="navigation-status" id="navigationStatus" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,131 @@
+/* 会话手帐：仅在真实 sessions 页生效，不改大厅、加载或其他工具页。 */
+body.workspace-lobby.session-journal {
+ --sj-ink:#405d76; --sj-muted:#8095a7; --sj-panel:#f8fbfdf5; --sj-line:#dce7f0; --sj-soft:#eaf2f8; --sj-selected:#e8f2fb; --sj-accent:#638aaf;
+ --tx:var(--sj-ink);--tx2:#617e95;--tx3:var(--sj-muted);--bg0:#f8fbfd;--bg1:#f5f9fc;--bg2:#eaf2f8;--bd:var(--sj-line);--ac:#6089b0;--hover:#eaf2f8;--vn-ink:var(--sj-ink);
+ color:var(--sj-ink);background:#e4edf5;
+}
+body.session-journal #workspace-scene .workspace-bg {filter:brightness(1.05) saturate(.65)}
+body.session-journal #workspace-scene .workspace-shade{background:linear-gradient(90deg,#e3edf532,#e6eff8ba 35%,#e8f1f8ed 75%),linear-gradient(0deg,#dfeaf5bb,transparent 65%)}
+body.session-journal #workspace-rays,body.session-journal #workspace-particles{opacity:.2}
+body.session-journal #workspace-character{display:none!important}
+body.workspace-lobby.session-journal #topbar{background:#edf5fbd9!important;color:var(--sj-ink);border-bottom:1px solid #ffffffa3!important;backdrop-filter:blur(12px)}
+body.workspace-lobby.session-journal #topbar .brand-sub{color:var(--sj-muted)}
+body.workspace-lobby.session-journal #topbar .muted,body.workspace-lobby.session-journal #topbar .readiness-dots,body.workspace-lobby.session-journal #topbar .icon-btn{background:#f8fcffbd!important;border:1px solid var(--sj-line)!important;color:var(--sj-muted)}
+body.workspace-lobby.session-journal #tabs{background:#edf5fbbd!important;border:0!important;color:var(--sj-muted)}
+body.workspace-lobby.session-journal #tabs .tab{color:var(--sj-muted);background:transparent;border-color:transparent}
+body.workspace-lobby.session-journal #tabs .tab.active{color:#4d779d;background:#e1edf7;border-color:#c8dae9}
+body.workspace-lobby.session-journal #layout{margin:0;padding:22px 26px 24px;background:transparent!important;border:0!important;border-radius:0;box-shadow:none;backdrop-filter:none;min-height:0}
+body.session-journal #view-sessions.active{display:flex;gap:20px;overflow:hidden;background:transparent;min-height:0}
+.journal-companion{position:relative;flex:0 0 clamp(185px,19vw,292px);padding:17px 0 0 4px;min-height:0;overflow:hidden}
+.journal-eyebrow{font-size:9px;letter-spacing:2px;color:var(--sj-accent);font-weight:700}
+.journal-companion h1{font-family:'SimSun',serif;font-size:clamp(20px,1.9vw,28px);font-weight:400;line-height:1.7;color:var(--sj-ink);margin:12px 0}
+.journal-companion>p{font-size:11px;color:var(--sj-muted)}
+.journal-character{position:absolute;left:-12%;top:170px;width:124%;height:calc(100% - 170px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 15px #31546d22);transform-origin:center bottom;animation:journal-breathe 6s ease-in-out infinite;pointer-events:none}
+.journal-companion-note{position:absolute;bottom:15px;left:0;right:3px;background:#f8fcffed;border:1px solid #fff;border-radius:18px;padding:17px 18px;box-shadow:0 5px 28px #526e7e12;backdrop-filter:blur(8px)}
+.journal-companion-note strong{font-size:12px;color:#547b9e}.journal-companion-note small{float:right;color:#90a6b8;font-size:9px}.journal-companion-note p{color:#718b9f;font-size:12px;line-height:1.9;margin:10px 0 0}
+body.session-journal #session-list{flex:0 0 var(--list-w,320px);width:var(--list-w,320px);min-width:250px;max-width:440px;background:var(--sj-panel)!important;border:1px solid #fff!important;border-radius:22px;box-shadow:0 10px 40px #455e7510;backdrop-filter:none;overflow:visible}
+.journal-list-heading{padding:24px 21px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}.journal-list-heading h2{font-size:20px;margin:0 0 8px;color:var(--sj-ink);letter-spacing:1px}.journal-list-heading>div>span{font-size:8px;letter-spacing:.6px;color:var(--sj-muted)}
+body.session-journal #session-count{font-size:10px;white-space:nowrap;color:var(--sj-muted)}
+.journal-search{padding:0 20px;flex-shrink:0}.journal-search label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+body.session-journal #session-search{box-sizing:border-box;width:100%;background:var(--sj-soft);border:1px solid var(--sj-line);border-radius:11px;padding:12px 13px;color:var(--sj-ink);font-size:12px;outline-offset:2px;box-shadow:none}
+#session-search::placeholder{color:var(--sj-muted)}
+.journal-filters{display:flex;gap:3px;padding:12px 18px 5px;flex-shrink:0}
+body.session-journal .journal-filters button{font-size:11px;color:var(--sj-muted);padding:6px 10px;border-radius:8px;background:transparent;border:1px solid transparent;box-shadow:none;backdrop-filter:none}
+body.session-journal .journal-filters button[aria-pressed='true']{color:#557b9c;background:#e2edf6;border-color:#d5e5f1}
+body.session-journal #session-list>.list-head{padding:8px 20px 12px;border-color:var(--sj-line);font-size:10px;color:var(--sj-muted)}
+body.session-journal #session-list .list-head-btn{font-size:10px;padding:0 9px;background:transparent;box-shadow:none;color:var(--sj-muted);border-color:var(--sj-line)}
+body.session-journal #session-items{padding-top:12px;scrollbar-width:thin;scrollbar-color:#c4d6e4 transparent}
+.journal-date{padding:6px 22px 12px;font-size:10px;letter-spacing:.5px;color:var(--sj-muted)}
+body.session-journal #session-items .session-item{position:relative;min-height:96px;margin:0 10px 8px;padding:16px 13px 14px 57px;border:1px solid transparent;border-radius:13px;background:transparent;box-shadow:none;backdrop-filter:none;color:var(--sj-ink)}
+body.session-journal #session-items .session-item:hover{background:var(--sj-soft);border-color:var(--sj-line);transform:none}
+body.session-journal #session-items .session-item.selected{background:var(--sj-selected);border-color:#c6dbea;box-shadow:inset 3px 0 #7a9ebf}
+body.session-journal #session-items .session-item.selected:before{display:none}
+.journal-avatar{position:absolute;left:12px;top:16px;width:34px;height:36px;background:#dce9f4;color:#6687aa;border-radius:11px;display:grid;place-items:center;font-size:14px}
+body.session-journal .session-title{gap:6px}.session-journal .session-chat{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sj-ink)}
+body.session-journal .session-time{font-size:9px;color:var(--sj-muted);white-space:nowrap}
+body.session-journal .session-trigger{font-size:11px;line-height:1.6;color:var(--sj-muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.session-journal .session-meta{font-size:9px;gap:6px;flex-wrap:wrap;color:var(--sj-muted);margin-top:7px}
+body.session-journal .status-badge{font-size:9px;padding:3px 6px;border-radius:5px}
+body.session-journal #session-more{border-top:1px solid var(--sj-line);padding:12px 18px;color:var(--sj-muted);font-size:10px}
+.journal-no-results{text-align:center;padding:35px 15px;color:var(--sj-muted);font-size:13px;line-height:2}.journal-no-results small{font-size:11px}
+body.session-journal #session-detail{flex:1;min-width:0;padding:25px 28px 32px;background:var(--sj-panel)!important;border:1px solid #fff!important;border-radius:22px;box-shadow:0 10px 40px #455e7510;backdrop-filter:none;scrollbar-width:thin;scrollbar-color:#c4d6e4 transparent;overflow-wrap:anywhere;color:var(--sj-ink)}
+body.session-journal #session-detail .detail-header{border-bottom:1px solid var(--sj-line);padding:0 0 20px;margin-bottom:22px}
+body.session-journal #session-detail .detail-header h2{font-size:17px;line-height:1.8;color:var(--sj-ink);display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+body.session-journal #session-detail .detail-header .sub{padding:13px 16px;background:var(--sj-soft);border:1px solid var(--sj-line);border-radius:12px;gap:8px 18px;line-height:1.8;font-size:11px;color:var(--sj-muted)}
+body.session-journal #session-detail .btn{background:#f8fcff;color:#6585a0;border:1px solid var(--sj-line);box-shadow:none;backdrop-filter:none;font-size:11px;border-radius:9px}
+body.session-journal #session-detail .btn-danger{color:#a26d78}
+body.session-journal #session-detail .collapsible{background:#ffffffb3;border:1px solid var(--sj-line);border-radius:13px;box-shadow:none;margin-bottom:14px;overflow:hidden;backdrop-filter:none}
+body.session-journal #session-detail .collapsible summary{background:transparent;color:#6c899f;padding:13px 16px;font-size:11px;flex-wrap:wrap;line-height:1.7}
+body.session-journal #session-detail .coll-body{color:#506d83;background:transparent;border-color:var(--sj-line);font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 19px}
+body.session-journal #session-detail .sent-flow{background:#edf5fc;border-color:#d5e5f1;margin-top:20px}
+body.session-journal #session-detail .sent-flow .sent-body{color:#405f79;font-size:13px;line-height:2}
+body.session-journal #session-detail .think-flow{background:#f2f6fa}
+body.session-journal #session-detail .finish-flow{background:#f3f8f6;border-color:#d6e8e0}
+body.session-journal #session-detail .error-flow,body.session-journal #session-detail .tool-error{background:#fff4f4;border-color:#eed6da}
+body.session-journal #session-detail .error-body{color:#a65f6f}
+body.session-journal #session-detail .empty-hint{color:var(--sj-muted);font-size:13px;padding:80px 15px}
+body.session-journal :is(button,input,[role='button']):focus-visible{outline:2px solid #739cbe;outline-offset:3px}
+@keyframes journal-breathe{50%{transform:translateY(-4px) scale(1.006)}}
+@media(min-width:1450px){body.session-journal #session-list{--list-w:340px}}
+@media(max-width:1150px){.journal-companion{flex-basis:170px}.journal-companion h1{font-size:20px}.journal-eyebrow{font-size:8px;letter-spacing:1px}.journal-companion>p{font-size:10px}.journal-companion-note{padding:13px}.journal-companion-note small{display:none}body.session-journal #view-sessions.active{gap:14px}body.workspace-lobby.session-journal #layout{padding:16px}body.session-journal #session-detail{padding:20px}body.session-journal #session-list{min-width:245px}}
+@media(max-width:980px){.journal-companion{display:none}body.session-journal #session-list{max-width:350px}body.session-journal #session-detail{padding:19px}}
+@media(max-width:680px){body.session-journal #view-sessions.active{flex-direction:column;gap:12px;overflow-y:auto}body.session-journal #session-list{flex:0 0 330px;width:100%!important;max-width:none;min-width:0;min-height:330px}body.session-journal #session-detail{flex:0 0 auto;min-height:420px;overflow:visible}body.workspace-lobby.session-journal #layout{padding:10px}body.session-journal .journal-list-heading{padding:14px 17px 10px}.journal-list-heading h2{font-size:17px}.journal-list-heading>div>span{display:none}body.session-journal #session-list-resizer{display:none}.journal-search{padding:0 15px}.journal-filters{padding:8px 14px 3px}body.session-journal #session-list>.list-head{padding:4px 16px 7px}body.session-journal #session-detail .detail-header h2{font-size:15px}body.session-journal #session-detail .coll-body{padding:12px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.journal-character{animation:none}}
+body.wl-motion-off .journal-character{animation:none}
+/* v2: 固定浅色层级与真实聊天布局；不依赖 dark 根变量。 */
+body.workspace-lobby.session-journal{--bg3:#e9f2f9;--bg-hover:#e9f2f9;--bg-active:#e4eff8;--sj-muted:#657f94}
+body.workspace-lobby.session-journal #session-items .session-item{background:transparent!important;color:#405d76!important}
+body.workspace-lobby.session-journal #session-items .session-item:hover{background:#edf4fa!important}
+body.workspace-lobby.session-journal #session-items .session-item.selected,
+body.workspace-lobby.session-journal #session-items .session-item.selected:hover{background:#e6f1fb!important;border-color:#b8d1e7!important}
+body.session-journal #session-search{background:#eaf2f8!important;color:#405d76!important}
+body.session-journal .journal-detail-shell{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #fff;border-radius:22px;background:#f8fbfdf5;overflow:hidden;box-shadow:0 10px 40px #455e7510}
+body.session-journal #session-detail{border:0!important;border-radius:0;box-shadow:none;background:transparent!important;padding:24px 27px 18px;flex:1;min-height:0}
+body.session-journal #session-detail .detail-header{margin-bottom:15px;padding-bottom:15px}
+body.session-journal #session-detail .detail-header h2{font-family:var(--font-ui);font-size:16px}
+.journal-timeline{text-align:center;font-size:10px;letter-spacing:.5px;color:#7d92a4;margin:18px 0 25px}
+.journal-msg{display:flex;align-items:flex-start;gap:11px;margin:0 0 25px}
+.journal-msg-avatar{width:32px;height:34px;border-radius:11px;background:#dceaf5;color:#5e7e9c;display:grid;place-items:center;flex-shrink:0;font-size:12px}
+.journal-msg-content{max-width:85%;min-width:0}.journal-msg-label{font-size:10px;color:#738b9e;margin-bottom:8px;display:flex;gap:12px;flex-wrap:wrap}.journal-msg-label time{font-size:9px;color:#889eaf}
+.journal-msg-bubble{padding:15px 18px;border:1px solid #dce7f0;border-radius:0 15px 15px 15px;background:#fff;color:#405f77;line-height:1.95;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 9px #395d7505}
+.journal-incoming{flex-direction:row-reverse}.journal-incoming .journal-msg-label{justify-content:flex-end}.journal-incoming .journal-msg-bubble{background:#e8f1f9;border-color:#d1e2ef;border-radius:15px 0 15px 15px}
+.journal-msg-note{font-size:9px;color:#728c9f;margin-top:7px}.journal-incoming .journal-msg-note{text-align:right}
+.journal-conversation-empty{font-size:11px;text-align:center;color:#7a90a3;padding:14px}
+.journal-execution{border-top:1px solid #dfe8f0;margin-top:18px;padding-top:12px}.journal-execution>summary{cursor:pointer;font-size:11px;color:#6d879c;line-height:1.8;padding:8px 0 12px}
+.journal-composer{margin:0 25px 21px;padding:14px 16px 11px;border:1px solid #d4e3ef;border-radius:14px;background:#fff;flex-shrink:0;box-shadow:0 2px 7px #3e5f7504}
+.journal-composer[hidden]{display:none!important}.journal-composer>label{display:block;font-size:10px;color:#7490a5;margin-bottom:7px}
+body.workspace-lobby.session-journal #journal-message{display:block;box-sizing:border-box;width:100%;min-height:48px;max-height:140px;resize:vertical;border:0!important;outline:0;background:#fff!important;color:#405d76!important;font:12px/1.7 var(--font-ui);padding:0;box-shadow:none;border-radius:0}
+#journal-message::placeholder{color:#8ca2b4}.journal-composer-bar{display:flex;align-items:center;gap:10px;margin-top:9px}.journal-composer-bar>span{font-size:9px;color:#6e889d;flex:1;line-height:1.6}
+body.workspace-lobby.session-journal #journal-send-btn{padding:8px 17px;border-radius:8px;border:1px solid #5f85a7!important;background:#6388ad!important;color:#fff!important;box-shadow:none;flex-shrink:0;font-size:11px}
+#journal-send-btn:disabled{opacity:.55;cursor:wait}#journal-send-status{font-size:9px;line-height:1.6;color:#738c9f;margin:8px 0 0;overflow-wrap:anywhere}
+@media(max-width:1150px){body.session-journal #session-detail{padding:20px}.journal-composer{margin:0 18px 18px;padding:12px}}
+@media(max-width:680px){body.session-journal .journal-detail-shell{flex:0 0 auto;min-height:560px;overflow:visible}body.session-journal #session-detail{flex:1;min-height:260px;overflow:visible;padding:17px}.journal-composer{margin:0 14px 14px}.journal-msg-content{max-width:84%}.journal-msg-bubble{padding:12px;font-size:12px}.journal-msg{gap:7px}.journal-msg-avatar{width:25px;height:28px;font-size:10px}.journal-composer-bar{align-items:flex-end}}
+
+
+/* 会话合并（2026-11-06）：一个联系人一条 —— "共 N 次"标记 + 详情里的历史条。
+   原来按"每次处理"一条，同一个群每五分钟一次主动机会就多一条，列表被刷满。 */
+body.session-journal .session-times{color:#7a9ebf;background:#e8f1fa;border-radius:6px;padding:1px 6px}
+body.session-journal .session-history{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding:10px 14px;background:var(--sj-soft);border:1px solid var(--sj-line);border-radius:12px}
+body.session-journal .session-history .sh-label{font-size:10.5px;color:var(--sj-muted);margin-right:2px}
+body.session-journal .sh-item{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;border:1px solid var(--sj-line);background:#fff;color:#6585a0;font:10.5px/1.5 inherit;cursor:pointer;transition:border-color .15s,color .15s}
+body.session-journal .sh-item:hover{border-color:#c6dbea;color:#3d6180}
+body.session-journal .sh-item.on{background:#e8f1fa;border-color:#a9c7de;color:#33587a;font-weight:600}
+body.session-journal .sh-dot{width:5px;height:5px;border-radius:50%;background:#c4d6e4;display:inline-block;flex:none}
+body.session-journal .sh-dot.st-running,body.session-journal .sh-dot.st-waiting{background:#4ea1e0}
+body.session-journal .sh-dot.st-ok,body.session-journal .sh-dot.st-replied,body.session-journal .sh-dot.st-done{background:#4bbf87}
+body.session-journal .sh-dot.st-noreply,body.session-journal .sh-dot.st-error,body.session-journal .sh-dot.st-failed{background:#e0a04e}
+body.session-journal .sh-more{font-size:10px;color:var(--sj-muted)}
+
+/* 看谁的会话（2026-11-06）：四个号一排，点谁读谁的 data-N/sessions。
+   数字是那个人的会话条数（合并前），一眼能看出谁有内容、谁是空的。 */
+body.session-journal .journal-sources{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 2px;flex-shrink:0}
+body.session-journal .journal-sources[hidden]{display:none}
+body.session-journal .js-source{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;border:1px solid var(--sj-line);background:#fff;color:var(--sj-muted);font:11.5px/1.4 inherit;cursor:pointer;box-shadow:none;transition:border-color .15s,color .15s,background .15s}
+body.session-journal .js-source:hover{border-color:#c6dbea;color:#557b9c}
+body.session-journal .js-source.on{background:#e2edf6;border-color:#c2d9ea;color:#3d6180;font-weight:600}
+body.session-journal .js-source.off{opacity:.5;cursor:default}
+body.session-journal .js-source b{font-weight:inherit}
+body.session-journal .js-source span{font-size:10px;padding:0 5px;border-radius:8px;background:#eef4fa;color:#7a9ebf}
+body.session-journal .js-source.on span{background:#cfe2f2;color:#446a8c}
+body.session-journal .js-source i{font-style:normal;font-size:9px;color:#a9c7de;letter-spacing:.04em}
+@media(max-width:680px){body.session-journal .journal-sources{padding:10px 14px 0}}
