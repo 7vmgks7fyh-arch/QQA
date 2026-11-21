@@ -26,8 +26,27 @@ test('目录：器官和身体部位齐全，没有性器官，坐标在画布�
   for (const a of AILMENTS) for (const id of Object.keys(a.organs)) assert.ok(ids.has(id), `${a.id} → ${id}`);
   for (const list of Object.values(TOUCH_LINKS)) for (const id of list) assert.ok(ids.has(id), id);
   const names = ORGANS.map((o) => o.name).join('');
-  assert.doesNotMatch(names, /阴|乳|生殖器|睾|阴道|阴茎/);
+  assert.doesNotMatch(names, /阴|生殖器|睾|阴道|阴茎|乳房|乳头/);
   for (const k of ['腿间', '胸口', '嘴唇']) assert.equal(TOUCH_LINKS[k], undefined, `${k} 不联动`);
+});
+
+test('乳腺、尿道、肛门：只在看板显示，不进提示词、不联动触摸；关掉膀胱时尿道也不显示', () => {
+  const sensitive = ['mammary', 'urethra', 'anus'];
+  for (const id of sensitive) {
+    assert.equal(ORGANS.find((o) => o.id === id)?.hidden, true, id);
+    for (const list of Object.values(TOUCH_LINKS)) assert.ok(!list.includes(id), id);
+  }
+  const body = createBody({ now: T0 });
+  for (const id of sensitive) body.organs[id] = 80;
+  startAilment(body, 'uti', { now: T0 - 10 * H });
+  const prompt = bodyPromptSection(body, { now: T0, kind: 'private' });
+  assert.doesNotMatch(prompt, /乳腺|尿道|肛门/);
+  assert.ok(!symptoms(body).some((s) => sensitive.includes(s.id)));
+  const ids = bodyView(body, { now: T0 }).systems.flatMap((s) => s.organs.map((o) => o.id));
+  for (const id of sensitive) assert.ok(ids.includes(id), `看板有 ${id}`);
+  const off = bodyView(body, { now: T0, prefs: { bladder: false } }).systems.flatMap((s) => s.organs.map((o) => o.id));
+  assert.ok(!off.includes('urethra') && !off.includes('bladder'));
+  for (const label of ['胸口', '腿间']) assert.equal(touchSense(body, label, { now: T0 }), null, label);
 });
 
 test('平静状态下全身舒服，提示词只给一句', () => {

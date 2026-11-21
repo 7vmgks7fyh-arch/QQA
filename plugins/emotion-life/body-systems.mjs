@@ -16,6 +16,7 @@ const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Number.isFinite
 const num = (v, d) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? d : Number(v));
 const round1 = (v) => Math.round(Number(v) * 10) / 10;
 const LEVEL_AT = [22, 45, 70];
+const BLADDER_IDS = ['bladder', 'urethra']; // 关掉“膀胱”时一起不显示
 const FREQ_PER_HOUR = { low: 1 / (42 * 24), normal: 1 / (21 * 24), high: 1 / (10 * 24) };
 
 export const VITAL_DEFAULTS = {
@@ -171,6 +172,7 @@ function riskMultiplier(kind, D, ctx, body) {
     case 'rhinitis': return [3, 4, 5, 9, 10].includes(month) ? 3 : 0.3;
     case 'ulcer': case 'gumfire': return (D.sleep > 40 ? 2 : 1) * (D.spicy > 0 ? 2 : 1);
     case 'constipation': return (D.thirst > 30 ? 2 : 1) * (D.desk > 60 ? 1.5 : 1);
+    case 'uti': return ctx.prefs?.bladder === false ? 0 : (D.thirst > 40 ? 3 : 1);
     case 'insomnia': return (D.stress > 40 ? 3 : 1) * (D.caffeine > 40 ? 2 : 1);
     case 'sprain': return D.exNow > 0 ? 6 : 0.3;
     case 'cut': case 'burn': return ctx.activity === 'cooking' || ctx.activity === 'dishes' ? 4 : 0.4;
@@ -590,7 +592,7 @@ export function levelOf(d) { return d >= LEVEL_AT[2] ? 2 : d >= LEVEL_AT[1] ? 1 
 
 export function symptoms(body, { includeHidden = false, exclude = [], prefs = {} } = {}) {
   return ORGANS
-    .filter((o) => (includeHidden || !o.hidden) && !exclude.includes(o.id) && !(o.id === 'bladder' && prefs.bladder === false))
+    .filter((o) => (includeHidden || !o.hidden) && !exclude.includes(o.id) && !(BLADDER_IDS.includes(o.id) && prefs.bladder === false))
     .map((o) => ({ id: o.id, name: o.name, system: o.system, d: num(body.organs[o.id], 0) }))
     .filter((x) => x.d >= LEVEL_AT[0])
     .sort((a, b) => b.d - a.d)
@@ -668,7 +670,7 @@ export function bodyView(body, { now = Date.now(), prefs = {}, cycle = null } = 
     return { id: o.id, name: o.name, d, level: lv, status: lv < 0 ? '正常' : ['有点不适', '明显不适', '很难受'][lv], word: lv < 0 ? '' : o.words[lv], cause: body.causes[o.id] || '', xy: o.xy, hidden: o.hidden, pain: o.pain };
   };
   const systems = SYSTEMS.map((s) => {
-    const organs = ORGANS.filter((o) => o.system === s.id && !(o.id === 'bladder' && prefs.bladder === false)).map(organView);
+    const organs = ORGANS.filter((o) => o.system === s.id && !(BLADDER_IDS.includes(o.id) && prefs.bladder === false)).map(organView);
     const worst = organs.reduce((m, o) => Math.max(m, o.d), 0);
     return { id: s.id, name: s.name, worst, condition: Math.round(clamp(100 - worst)), organs };
   });

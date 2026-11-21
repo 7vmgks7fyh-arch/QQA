@@ -6,8 +6,10 @@
 // 不用为每个器官写一套逻辑。坐标 xy 是正面人体示意图（viewBox 0 0 240 560）上的位置，
 // 看板动画和身体卡共用同一份坐标。
 //
-// 边界：只收录日常器官与身体部位。生殖系统只有子宫、卵巢，用来细化已有的生理期
-// （痛经、经前情绪），不含性器官或任何性相关内容。
+// 边界：只收录日常器官与身体部位。生殖系统只有子宫、卵巢、乳腺，用来细化已有的生理期
+// （痛经、经前胀痛、经前情绪），不含性器官或任何性相关内容。乳腺、尿道、肛门只按医学/生理
+// 角度建模（经前胀痛、尿路感染、便秘），标为 hidden：只在看板和身体卡上显示，不进聊天提示词，
+// 也不和首页触摸联动。
 
 export const SYSTEMS = [
   { id: 'nervous', name: '神经系统' },
@@ -87,6 +89,7 @@ const RAW = [
   ['duodenum', '十二指肠', 'digestive', [[133, 233]], 'hunger:.4,stress:.25,spicy:.15', ['空腹时上腹有点隐痛', '空腹隐隐作痛', '空腹疼得厉害'], '按着上腹，想吃点东西'],
   ['largeint', '大肠', 'digestive', [[120, 252]], 'coldFood:.25,stress:.15,spicy:.2', ['肚子咕噜咕噜', '闹肚子', '肚子一直不舒服'], '说要离开一下'],
   ['rectum', '直肠', 'digestive', [[134, 300]], '', ['有点想上厕所', '肚子坠坠的老想上厕所', '想上又上不出来'], '跑厕所', { pain: false, hidden: true }],
+  ['anus', '肛门', 'digestive', [[127, 316]], 'spicy:.2', ['上厕所有点不舒服', '上厕所疼', '疼得坐不太住'], '少吃辣、多喝水', { hidden: true }],
   ['appendix', '阑尾', 'digestive', [[100, 282]], '', ['右下腹有点隐隐的', '右下腹隐痛', '右下腹疼'], '', { hidden: true }],
   ['liver', '肝', 'digestive', [[100, 215]], 'alcohol:.5,sleep:.25', ['有点乏', '肝火旺，脾气有点冲', '宿醉一样难受'], '容易不耐烦', { pain: false }],
   ['gallbladder', '胆囊', 'digestive', [[108, 228]], 'oily:.5', ['吃完有点腻', '右上腹胀', '右上腹胀痛'], '想吃清淡的'],
@@ -95,6 +98,7 @@ const RAW = [
   ['kidneys', '肾', 'urinary', [[100, 250], [140, 250]], 'thirst:.35,cold:.1', ['后腰有点酸', '后腰酸', '后腰酸得厉害'], '想多喝水'],
   ['ureters', '输尿管', 'urinary', [[104, 276], [136, 276]], 'thirst:.25', ['腰侧有点酸', '腰侧酸胀', '腰侧一阵阵疼'], '多喝水', { hidden: true }],
   ['bladder', '膀胱', 'urinary', [[120, 300]], '', ['有点想去洗手间', '很想去洗手间', '憋不住了'], '顺口说要离开一下，不要细写', { pain: false }],
+  ['urethra', '尿道', 'urinary', [[113, 314]], 'thirst:.2', ['上厕所有点涩', '上厕所有点疼', '上厕所刺痛'], '多喝水', { hidden: true }],
   // ── 免疫与淋巴 ──
   ['spleen', '脾', 'immune', [[158, 212]], 'sleep:.2', ['抵抗力有点低', '抵抗力很差', '一吹风就要病'], '说自己最近容易累', { pain: false, hidden: true }],
   ['thymus', '胸腺', 'immune', [[120, 138]], 'stress:.1', ['免疫有点弱', '免疫偏弱', '免疫很弱'], '', { pain: false, hidden: true }],
@@ -126,6 +130,7 @@ const RAW = [
   // ── 生殖（仅用于生理期，不含性内容） ──
   ['uterus', '子宫', 'reproductive', [[120, 290]], 'cramps:.9', ['小腹有点坠', '痛经', '痛经疼得蜷起来'], '想抱热水袋，被照顾'],
   ['ovaries', '卵巢', 'reproductive', [[106, 290], [134, 290]], 'pms:.6', ['经前有点烦', '经前烦躁、想吃甜的', '经前情绪很差'], '容易烦、想吃甜的', { pain: false }],
+  ['mammary', '乳腺', 'reproductive', [[106, 152], [134, 152]], 'pms:.5,cramps:.15', ['经前有点胀', '经前胀痛', '经前胀痛明显'], '经前不太舒服，想穿宽松的衣服', { hidden: true }],
   // ── 身体部位 ──
   ['head', '头', 'parts', [[120, 40]], 'sleep:.2,cold:.1', ['头有点沉', '头沉', '头重得抬不起来'], '想靠着什么'],
   ['face', '脸', 'parts', [[120, 62]], 'heat:.3,fever:.3,sad:.15', ['脸有点发烫', '脸烫', '脸烧得通红'], '捂脸', { pain: false }],
@@ -174,7 +179,7 @@ export const AILMENTS = [
   { id: 'pharyngitis', name: '咽炎', slot: 'illness', hours: [48, 96], weight: .1,
     organs: { pharynx: 62, larynx: 50, vocalcords: 45, trachea: 25 }, cause: '说话太多、吃辣、空气干' },
   { id: 'gastro', name: '吃坏肚子', slot: 'illness', hours: [24, 48], weight: .12, endurance: 20,
-    organs: { stomach: 65, largeint: 65, rectum: 50, smallint: 40, abdomen: 55 }, cause: '吃了不干净或太刺激的东西' },
+    organs: { stomach: 65, largeint: 65, rectum: 50, anus: 30, smallint: 40, abdomen: 55 }, cause: '吃了不干净或太刺激的东西' },
   { id: 'gastritis', name: '胃疼', slot: 'illness', hours: [12, 36], weight: .08,
     organs: { stomach: 70, duodenum: 40, esophagus: 35, abdomen: 35 }, cause: '饿太久、压力大' },
   { id: 'migraine', name: '偏头痛', slot: 'illness', hours: [8, 24], weight: .1,
@@ -192,7 +197,9 @@ export const AILMENTS = [
   { id: 'hangover', name: '宿醉', slot: 'illness', hours: [8, 16], weight: 0,
     organs: { liver: 55, autonomic: 25, brain: 50, head: 50, stomach: 35, innerear: 40, cerebellum: 30, salivary: 40 }, cause: '喝多了' },
   { id: 'constipation', name: '便秘', slot: 'illness', hours: [24, 72], weight: .05,
-    organs: { largeint: 45, rectum: 55, abdomen: 30 }, cause: '喝水少、久坐' },
+    organs: { largeint: 45, rectum: 55, anus: 40, abdomen: 30 }, cause: '喝水少、久坐' },
+  { id: 'uti', name: '尿路感染', slot: 'illness', hours: [48, 96], weight: .03,
+    organs: { urethra: 62, bladder: 45, ureters: 25, lumbar: 15 }, cause: '喝水少、憋尿' },
   { id: 'insomnia', name: '失眠', slot: 'illness', hours: [24, 48], weight: .05,
     organs: { pineal: 62, autonomic: 40, eyelids: 40, pituitary: 30 }, cause: '压力大、作息乱' },
   { id: 'sprain', name: '崴脚', slot: 'injury', hours: [48, 120], weight: .1, endurance: 20,
