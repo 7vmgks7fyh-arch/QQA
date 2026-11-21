@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'qqa-core-loop-'));process.env.QQ_AGENT_DATA_DIR=dir;
 const mod=await import('./index.js'),i=mod.internals,tools=new Map();
-const cfg={enabled:true,injectContext:true,cognitionEnabled:true,ownerQQ:'test',adultStateEnabled:false,lewdEnabled:false,cycleEnabled:false,proactiveGreetings:false,thresholdAlerts:false};
+const cfg={enabled:true,bodySystemsEnabled:false,injectContext:true,cognitionEnabled:true,ownerQQ:'test',adultStateEnabled:false,lewdEnabled:false,cycleEnabled:false,proactiveGreetings:false,thresholdAlerts:false};
 mod.setup({config:()=>cfg,registerTool:t=>tools.set(t.id,t),log:()=>{},warn:()=>{},capability:()=>undefined});
 const originalNow=Date.now;
 try{

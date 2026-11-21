@@ -1,7 +1,7 @@
 {
   "id": "emotion-life",
   "name": "拟人化情绪与生活状态",
-  "version": "2.40.0",
+  "version": "2.41.0",
   "type": "plugin",
   "apiVersion": 1,
   "entry": "index.js",
@@ -131,7 +131,12 @@
     "dailyRoutineEnabled": true,
     "lifeAttentionEnabled": true,
     "lifeAttentionMaxMinutes": 10,
-    "lifeSharingEnabled": true
+    "lifeSharingEnabled": true,
+    "bodySystemsEnabled": true,
+    "bodyIllnessEnabled": true,
+    "bodyIllnessFrequency": "normal",
+    "bodyBladderEnabled": true,
+    "bodyGroupMention": true
   },
   "configSchema": {
     "cognitionEnabled": {
@@ -859,6 +864,41 @@
       "title": "分享新的生活进展",
       "description": "通过现有内心世界发送通道分享已登记事件，未知回执先核对",
       "label": "分享新的生活进展"
+    },
+    "bodySystemsEnabled": {
+      "type": "boolean",
+      "label": "启用身体系统",
+      "description": "约 60 个器官、19 个身体部位和生命体征（心率、血压、体温、血糖等），会随作息、天气、饮食和聊天变化，并影响情绪和说话方式。私聊发「身体状态」或「体检」看身体卡。关闭后回到原来的笼统身心数值。",
+      "default": true
+    },
+    "bodyIllnessEnabled": {
+      "type": "boolean",
+      "label": "会生小病、受小伤",
+      "description": "感冒、发烧、胃疼、落枕、崴脚等 23 种，几天内一定会好；吃药、休息、被照顾会好得快。主人私聊发「关闭生病」「开启生病」也能当场切换（优先于这里）。",
+      "default": true
+    },
+    "bodyIllnessFrequency": {
+      "type": "string",
+      "label": "生病频率",
+      "description": "low≈每 6 周一次，normal≈每 3 周一次，high≈每 10 天一次。抵抗力低、熬夜、受凉时会更容易。",
+      "default": "normal",
+      "enum": [
+        "low",
+        "normal",
+        "high"
+      ]
+    },
+    "bodyBladderEnabled": {
+      "type": "boolean",
+      "label": "膀胱（想去洗手间）",
+      "description": "开启时喝水多了偶尔会说要离开一下，只轻描淡写。",
+      "default": true
+    },
+    "bodyGroupMention": {
+      "type": "boolean",
+      "label": "群聊里也提身体",
+      "description": "开启时，群聊里只在生病时顺口提一句，不说细节。",
+      "default": true
     }
   },
   "files": [
@@ -887,6 +927,9 @@
     "personal-life.mjs",
     "life-attention.mjs",
     "life-sharing.mjs",
-    "daily-routine.mjs"
+    "daily-routine.mjs",
+    "body-catalog.mjs",
+    "body-systems.mjs",
+    "anatomy_card.py"
   ]
 }

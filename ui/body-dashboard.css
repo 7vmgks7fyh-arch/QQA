@@ -1,0 +1,153 @@
+/* 看板「她的身体」分页（ui/app/17-body-dashboard.js） */
+#emotion-page .bd-root{--ok:#5fd0b4;--l0:#f2c14e;--l1:#f08a4b;--l2:#e8566b;--beat:.83s;--breath:4s;--nerve:2.6s;--fever:0}
+#emotion-page .bd-note{font-size:12px;color:#5d6b62;margin:4px 0 12px;line-height:1.6}
+#emotion-page .bd-layout{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(280px,1fr);gap:14px;align-items:start}
+#emotion-page .bd-stage{position:relative;background:radial-gradient(ellipse at 50% 38%,#18304a,#0a1622 72%);border:1px solid #294756;border-radius:16px;overflow:hidden;min-width:0;color:#bcd6dc}
+#emotion-page .bd-stage-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px 0;font:10px Consolas,monospace;letter-spacing:2px;color:#7eafbd}
+#emotion-page .bd-layers{display:flex;gap:6px}
+#emotion-page .bd-layers button,#emotion-page .bd-chips button{font-size:11px;letter-spacing:0;padding:5px 9px;border-radius:999px;border:1px solid #36555e;background:transparent;color:#9fc4c6;cursor:pointer;min-height:28px}
+#emotion-page .bd-layers button[aria-pressed="true"],#emotion-page .bd-chips button.on{background:#1f4a50;color:#dff7f1;border-color:#4f8f8a}
+#emotion-page .bd-layers button:focus-visible,#emotion-page .bd-chips button:focus-visible,#emotion-page .bd-organ:focus-visible{outline:2px solid #9be7d6;outline-offset:2px}
+#emotion-page .bd-figure-svg{display:block;width:100%;height:auto;max-height:720px;margin:0 auto}
+#emotion-page .bd-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 10px}
+#emotion-page .bd-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 14px 14px;font-size:11px;color:#8fb0b8}
+#emotion-page .bd-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+#emotion-page .bd-legend i.l-1{background:var(--ok)}#emotion-page .bd-legend i.l0{background:var(--l0)}#emotion-page .bd-legend i.l1{background:var(--l1)}#emotion-page .bd-legend i.l2{background:var(--l2)}
+#emotion-page .bd-legend-note{flex-basis:100%;color:#6f8f98}
+
+/* 身体轮廓 */
+#emotion-page .bd-skin-edge *{fill:#3d5a7a;stroke:#3d5a7a;stroke-width:3}
+#emotion-page .bd-skin *{fill:#1d2b3d;stroke:none}
+#emotion-page .bd-limb{fill:none!important;stroke-linecap:round;stroke-linejoin:round}
+#emotion-page .bd-skin .bd-limb{stroke:#1d2b3d!important;stroke-width:22}
+#emotion-page .bd-skin-edge .bd-limb{stroke-width:25}
+#emotion-page .bd-skin .bd-limb.leg{stroke-width:32}#emotion-page .bd-skin-edge .bd-limb.leg{stroke-width:35}
+#emotion-page .bd-figure{transform-box:view-box;transform-origin:120px 320px;animation:bd-chest var(--breath) ease-in-out infinite}
+#emotion-page .bd-fever{opacity:calc(var(--fever) * .9);transition:opacity 1.2s ease}
+#emotion-page .bd-stage.has-fever .bd-fever{animation:bd-heat calc(var(--breath) * 1.5) ease-in-out infinite}
+
+/* 血流：动脉红色从心脏往外，静脉蓝色流回心脏，速度跟心率 */
+#emotion-page .bd-blood path{fill:none;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:3 9;opacity:.75}
+#emotion-page .bd-artery{stroke:#e46a73;animation:bd-flow calc(var(--beat) * 2) linear infinite}
+#emotion-page .bd-vein{stroke:#6c8fe0;animation:bd-flow calc(var(--beat) * 3) linear infinite reverse}
+/* 神经：脊髓和分支上跑的亮点 */
+#emotion-page .bd-nerve-base{fill:none;stroke:#7ee0e6;stroke-width:.8;opacity:.22}
+#emotion-page .bd-nerve-signal{fill:none;stroke:#bff7ff;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:2 30;animation:bd-signal var(--nerve) linear infinite;filter:drop-shadow(0 0 2px #7ee0e6)}
+#emotion-page .bd-stage.no-blood .bd-blood,#emotion-page .bd-stage.no-nerves .bd-nerves{display:none}
+#emotion-page .bd-stage.no-organs .bd-organ.l-1{opacity:0}
+
+/* 器官 */
+#emotion-page .bd-organ{--c:var(--ok);cursor:pointer;transition:opacity .3s ease}
+#emotion-page .bd-organ.l0{--c:var(--l0)}#emotion-page .bd-organ.l1{--c:var(--l1)}#emotion-page .bd-organ.l2{--c:var(--l2)}
+#emotion-page .bd-shape{fill:var(--c);fill-opacity:.32;stroke:var(--c);stroke-width:1.2;stroke-opacity:.9;transition:fill .6s ease,stroke .6s ease}
+#emotion-page .bd-organ.l-1 .bd-shape{fill-opacity:.18;stroke-opacity:.5}
+#emotion-page .bd-organ.hidden-organ.l-1 .bd-shape{fill-opacity:.08;stroke-opacity:.25}
+#emotion-page .bd-dot{fill-opacity:.85!important;stroke:none}
+#emotion-page .bd-organ.l-1 .bd-dot{fill-opacity:.45!important}
+#emotion-page .bd-ring-organ{fill:none!important;stroke-width:4;stroke-dasharray:6 4;animation:bd-peristalsis 9s linear infinite}
+#emotion-page .bd-part{fill:none!important;stroke-width:1.6;stroke-dasharray:3 3}
+#emotion-page .bd-organ.is-part.l-1 .bd-part{stroke-opacity:.18}
+#emotion-page .bd-organ.is-part:not(.l-1) .bd-part{stroke-dasharray:none;stroke-width:2.2}
+#emotion-page .bd-hit{fill:transparent;stroke:none}
+#emotion-page .bd-glow{fill:var(--c);opacity:0;filter:blur(5px)}
+#emotion-page .bd-organ.l0 .bd-glow{animation:bd-ache 2.8s ease-in-out infinite}
+#emotion-page .bd-organ.l1 .bd-glow{animation:bd-ache 1.9s ease-in-out infinite}
+#emotion-page .bd-organ.l2 .bd-glow{animation:bd-ache-hard 1.1s ease-in-out infinite}
+#emotion-page .bd-organ.selected .bd-shape{stroke:#ffffff;stroke-opacity:1;stroke-width:2}
+#emotion-page .bd-organ:hover .bd-shape{stroke-opacity:1;fill-opacity:.5}
+#emotion-page .bd-heart{transform-box:fill-box;transform-origin:center;animation:bd-beat var(--beat) ease-out infinite}
+#emotion-page [data-organ="lungs"] .bd-shape{transform-box:fill-box;transform-origin:50% 15%;animation:bd-breathe var(--breath) ease-in-out infinite}
+#emotion-page [data-organ="brain"] .bd-shape{animation:bd-think 6s ease-in-out infinite}
+#emotion-page .bd-stage[data-system]:not([data-system=""]) .bd-organ{opacity:.14}
+#emotion-page .bd-stage[data-system="nervous"] .bd-organ[data-system="nervous"],#emotion-page .bd-stage[data-system="senses"] .bd-organ[data-system="senses"],#emotion-page .bd-stage[data-system="endocrine"] .bd-organ[data-system="endocrine"],#emotion-page .bd-stage[data-system="circulatory"] .bd-organ[data-system="circulatory"],#emotion-page .bd-stage[data-system="respiratory"] .bd-organ[data-system="respiratory"],#emotion-page .bd-stage[data-system="digestive"] .bd-organ[data-system="digestive"],#emotion-page .bd-stage[data-system="urinary"] .bd-organ[data-system="urinary"],#emotion-page .bd-stage[data-system="immune"] .bd-organ[data-system="immune"],#emotion-page .bd-stage[data-system="skeletal"] .bd-organ[data-system="skeletal"],#emotion-page .bd-stage[data-system="integumentary"] .bd-organ[data-system="integumentary"],#emotion-page .bd-stage[data-system="reproductive"] .bd-organ[data-system="reproductive"],#emotion-page .bd-stage[data-system="parts"] .bd-organ[data-system="parts"]{opacity:1}
+#emotion-page .bd-stage[data-system="parts"] .bd-organ.is-part .bd-part{stroke-opacity:.8}
+
+/* 右侧 */
+#emotion-page .bd-side{display:grid;gap:12px;min-width:0;max-height:860px;overflow:auto;padding-right:2px}
+#emotion-page .bd-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 22px;background:#f0f3ed;border:1px solid #e0e7da;border-radius:10px;padding:14px 16px}
+#emotion-page .bd-head label{display:block;font-size:11px;color:#64746a}
+#emotion-page .bd-head b{font-size:34px;line-height:1.1;color:#2f7d66;font-variant-numeric:tabular-nums}
+#emotion-page .bd-head b.low,#emotion-page .bd-head b.high{color:#c8414f}
+#emotion-page .bd-head small{font-size:12px;color:#7d8a80;margin-left:3px}
+#emotion-page .bd-head p{margin:0 0 0 auto;font-size:11px;color:#6d7b72;text-align:right;line-height:1.6}
+#emotion-page .bd-detail{background:#152433;color:#d6e6ea;border-radius:10px;padding:14px 16px;border-left:4px solid var(--c,#5fd0b4)}
+#emotion-page .bd-detail.l-1{--c:#5fd0b4}#emotion-page .bd-detail.l0{--c:#f2c14e}#emotion-page .bd-detail.l1{--c:#f08a4b}#emotion-page .bd-detail.l2{--c:#e8566b}
+#emotion-page .bd-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#emotion-page .bd-detail-head b{font-size:18px}
+#emotion-page .bd-detail small{color:#8fb0b8;font-size:11px}
+#emotion-page .bd-detail p{font-size:12.5px;line-height:1.7;margin:8px 0 0;overflow-wrap:anywhere}
+#emotion-page .bd-detail .bd-bar{margin-top:10px;background:#24384a}
+#emotion-page .bd-pill{font-size:11px;padding:2px 8px;border-radius:999px;background:#24384a;color:#cfe}
+#emotion-page .bd-pill.l0{background:#5a4a1d;color:#ffe3a0}#emotion-page .bd-pill.l1{background:#5e3520;color:#ffcfb0}#emotion-page .bd-pill.l2{background:#5d1f2a;color:#ffc0c8}
+#emotion-page .bd-vitals{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+#emotion-page .bd-vital{position:relative;background:#f0f3ed;border:1px solid #e0e7da;border-radius:10px;padding:9px 11px;min-width:0;overflow:hidden}
+#emotion-page .bd-vital label{display:block;font-size:11px;color:#64746a}
+#emotion-page .bd-vital b{font-size:20px;color:#26453a;font-variant-numeric:tabular-nums;white-space:nowrap}
+#emotion-page .bd-vital b small{font-size:10px;font-weight:400;color:#7d8a80;margin-left:3px}
+#emotion-page .bd-vital.mid{border-color:#f0cf7a;background:#fbf4e1}#emotion-page .bd-vital.mid b{color:#9a6a08}
+#emotion-page .bd-vital.bad{border-color:#eba0a8;background:#fbe9eb}#emotion-page .bd-vital.bad b{color:#b52f3e}
+#emotion-page .bd-ecg,#emotion-page .bd-breath{position:absolute;right:0;bottom:4px;width:200%;height:18px;opacity:.6}
+#emotion-page .bd-ecg path{fill:none;stroke:#d9505f;stroke-width:1.4;vector-effect:non-scaling-stroke}
+#emotion-page .bd-breath path{fill:none;stroke:#3b9b8a;stroke-width:1.4;vector-effect:non-scaling-stroke}
+#emotion-page .bd-ecg{animation:bd-scroll var(--beat) linear infinite}
+#emotion-page .bd-breath{animation:bd-scroll var(--breath) linear infinite}
+#emotion-page .bd-card{background:#f0f3ed;border:1px solid #e0e7da;border-radius:10px;padding:14px 16px;min-width:0}
+#emotion-page .bd-card h3{font-size:13px;margin:0 0 10px;color:#3e6552}
+#emotion-page .bd-card h3 small{font-weight:400;color:#8a978e;font-size:11px;margin-left:6px}
+#emotion-page .bd-card ul{margin:0;padding-left:18px}
+#emotion-page .bd-card li{font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+#emotion-page .bd-empty{font-size:12px;color:#7d8a80;margin:0}
+#emotion-page .bd-ailment{padding:10px 0;border-top:1px solid #e0e7da}
+#emotion-page .bd-ailment:first-of-type{border-top:0;padding-top:0}
+#emotion-page .bd-ailment>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+#emotion-page .bd-ailment span{font-size:12px;color:#64746a}
+#emotion-page .bd-ailment small{display:block;font-size:11px;color:#7d8a80;margin-top:4px}
+#emotion-page .bd-progress{height:5px;border-radius:3px;background:#dfe6da;margin-top:7px;overflow:hidden}
+#emotion-page .bd-progress i{display:block;height:100%;background:linear-gradient(90deg,#e8566b,#f2c14e 55%,#5fd0b4);transition:width .8s ease}
+#emotion-page .bd-bar{display:block;height:7px;border-radius:4px;background:#dfe6da;overflow:hidden;min-width:0}
+#emotion-page .bd-bar i{display:block;height:100%;border-radius:4px;background:#5fd0b4;transition:width .8s ease}
+#emotion-page .bd-bar.l0 i{background:#e3ad2f}#emotion-page .bd-bar.l1 i{background:#e7783a}#emotion-page .bd-bar.l2 i{background:#d9475b}#emotion-page .bd-bar.l-1 i{background:#9fcfbf}
+#emotion-page .bd-systems{display:grid;gap:2px}
+#emotion-page .bd-system,#emotion-page .bd-organ-list button{display:grid;grid-template-columns:92px minmax(60px,1fr) 30px;grid-template-rows:auto auto;align-items:center;gap:2px 10px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;color:#2c3d34;font:inherit;font-size:12px;min-height:40px}
+#emotion-page .bd-organ-list button{grid-template-columns:72px minmax(60px,1fr)}
+#emotion-page .bd-system:hover,#emotion-page .bd-organ-list button:hover{background:#e6ece1}
+#emotion-page .bd-system.on,#emotion-page .bd-organ-list button.on{background:#dcebe4}
+#emotion-page .bd-system:focus-visible,#emotion-page .bd-organ-list button:focus-visible{outline:2px solid #3e8c78;outline-offset:1px}
+#emotion-page .bd-system b{font-size:12px;font-variant-numeric:tabular-nums;text-align:right;color:#4b5c52}
+#emotion-page .bd-system small,#emotion-page .bd-organ-list small{grid-column:2/-1;font-size:11px;color:#7d8a80;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#emotion-page .bd-system .bd-bar.ok i{background:#5fbfa3}
+#emotion-page .bd-organ-list{display:grid;gap:2px;max-height:320px;overflow:auto}
+#emotion-page .bd-empty-state{padding:40px 20px;text-align:center;color:#5d6b62}
+#emotion-page .bd-empty-state b{display:block;font-size:15px;margin-bottom:8px;color:#3e6552}
+#emotion-page .bd-empty-state p{font-size:12px;margin:0}
+
+@keyframes bd-beat{0%,45%,100%{transform:scale(1)}10%{transform:scale(1.18)}20%{transform:scale(1.03)}30%{transform:scale(1.12)}}
+@keyframes bd-breathe{0%,100%{transform:scale(1,1)}45%{transform:scale(1.07,1.1)}}
+@keyframes bd-chest{0%,100%{transform:scale(1)}45%{transform:scale(1.006,1.004)}}
+@keyframes bd-flow{to{stroke-dashoffset:-24}}
+@keyframes bd-signal{to{stroke-dashoffset:-64}}
+@keyframes bd-peristalsis{to{stroke-dashoffset:-40}}
+@keyframes bd-ache{0%,100%{opacity:.18}50%{opacity:.55}}
+@keyframes bd-ache-hard{0%,100%{opacity:.3}50%{opacity:.85}}
+@keyframes bd-think{0%,100%{fill-opacity:.18}50%{fill-opacity:.3}}
+@keyframes bd-heat{0%,100%{opacity:calc(var(--fever) * .7)}50%{opacity:var(--fever)}}
+@keyframes bd-scroll{from{transform:translateX(0)}to{transform:translateX(50%)}}
+
+/* 关掉特效或系统要求减少动态：全部静止，不舒服的地方用固定亮度标出来 */
+#emotion-page.emotion-effects-off .bd-root *{animation:none!important}
+#emotion-page.emotion-effects-off .bd-organ.l0 .bd-glow,#emotion-page.emotion-effects-off .bd-organ.l1 .bd-glow{opacity:.4}
+#emotion-page.emotion-effects-off .bd-organ.l2 .bd-glow{opacity:.65}
+#emotion-page.emotion-effects-off .bd-nerve-signal{display:none}
+@media (prefers-reduced-motion:reduce){
+  #emotion-page .bd-root *{animation:none!important}
+  #emotion-page .bd-organ.l0 .bd-glow,#emotion-page .bd-organ.l1 .bd-glow{opacity:.4}
+  #emotion-page .bd-organ.l2 .bd-glow{opacity:.65}
+  #emotion-page .bd-nerve-signal{display:none}
+}
+@media (max-width:900px){
+  #emotion-page .bd-layout{grid-template-columns:1fr}
+  #emotion-page .bd-side{max-height:none;overflow:visible}
+  #emotion-page .bd-figure-svg{max-height:560px}
+}
+#emotion-page .bd-vital.has-wave{padding-bottom:22px}
+#emotion-page .bd-vital b{display:block;overflow:hidden;text-overflow:ellipsis}
