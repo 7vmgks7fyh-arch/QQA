@@ -10,6 +10,7 @@ import {advancePersonalLife,personalLifeSnapshot,settleSimulatedNeeds,receiveLif
 import {attentionDecision,settleAttention,attentionSnapshot} from './life-attention.mjs';
 import {enqueueLifeShares,nextLifeShare,settleLifeShare,sharingSnapshot,recoverLifeShares} from './life-sharing.mjs';
 import {advanceDailyRoutine} from './daily-routine.mjs';
+import { normalizeBody, tickBody, applyCare, detectCare, detectSharedEvents, applyBodyEvent, noteSpeech, noteMentions, applyActivity, touchSense, startAilment, resetBody, bodyPromptSection, bodyView, bodyStatusText, ailmentSummary, symptoms as bodySymptoms, AILMENTS as BODY_AILMENTS, ORGANS as BODY_ORGANS } from './body-systems.mjs';
 import { normalizeMemory, addMemoryEvidence, selectMemory, activeMemory, correctMemory } from './memory-evidence.mjs';
 
 // Lives inside emotion-life; separate journal keeps old state format and history intact.
@@ -200,7 +201,7 @@ async function handleVoiceCommand(cmd, ctx) {
   }
   return '';
 }
-const DEFAULTS = { enabled: true, statePromptPlacement: 'system', personalLifeEnabled:true, dailyRoutineEnabled:true, lifeAttentionEnabled:true, lifeAttentionMaxMinutes:10, lifeSharingEnabled:true, cognitionEnabled: true, cognitionContextBudget: 6000, brainHistoryLimit: 40, injectContext: true, age: 24, timezone: 'Asia/Shanghai', privateAdultState: true, adultStateEnabled: false, ownerQQ: '', thresholdAlerts: true, proactiveGreetings: true, proactiveReportDoing: true, proactiveActiveStart: 8, proactiveActiveEnd: 24, proactiveSilentHours: 5, proactiveIntervalHours: 6, tickMinutes: 30, dailyResetHour: 4, allowedUserIds: '', libidoGrowth: true, libidoGrowAfterHours: 12, libidoGrowPerHour: 0.15, libidoMax: 100, libidoAdultWordGain: 1, libidoIntimateGain: 2, libidoHighThreshold: 70, libidoSexResetValue: 0, libidoRecoverPerHour: 0, masturbEnabled: true, masturbTriggerLibido: 70, masturbChance: 0.3, masturbCooldownHours: 10, masturbIdleHours: 18, masturbReliefPerTime: 0, nsfwImageEnabled: true, nsfwImageChance: 0.8, nsfwImageLibido: 60, nsfwImageCooldownMin: 45, nsfwImageApiBase: "", nsfwImageApiKey: "", nsfwImageModel: "gpt-image-2.5,gpt-image-2.5-flare,gpt-image-2.5-sunburst", nsfwImageSize: "1024x1024", nsfwImageTimeoutMs: 180000, lewdEnabled: false, zoneExpPerUse: 1, zoneExpMax: 999, lewdGainPerUse: 1, lewdEmotionFeedback: true, zoneLevelThresholds: '50,150,300,500,750', orgasmTracking: true, afterglowPerAct: 40, afterglowDecayPerHour: 10, toysEnabled: true, toyExciteGain: 8, posesEnabled: true, poseLibidoGate: 50, poseSwitchCooldownSec: 20, playsEnabled: true, playLibidoGate: 50, playSwitchCooldownSec: 30, playTipInReply: true, hiddenEnabled: true, hiddenLibidoGate: 30, hiddenTipInReply: true, playComboCount: 3, galleryEnabled: true, galleryChance: 0.45, galleryLibido: 50, galleryCooldownMin: 12, lewdTriggerLibido: 60, voiceEnabled: true, voiceTtsEngine: "auto", voiceMoanRate: 0.6, ttsApiBase: "", ttsApiKey: "", ttsModel: "tts-1", ttsVoice: "alloy", ttsSpeed: 0.92, edgeVoice: "zh-CN-XiaoxiaoNeural", edgeRate: "-8%", edgePitch: "+18Hz", cycleEnabled: true, cycleLength: 28, periodLength: 5, pmsDays: 5, cycleEmotionImpact: 1, cyclePainImpact: 1, cycleSexBlocked: true, cycleNonInsertAsk: true, cycleConsentBase: 20, cycleConsentJitter: 15, cycleInjectContext: true, cycleAutoAdvance: true, cycleLastStartAt: 0, festivalEnabled: true, botBirthday: '', ownerBirthday: '', bodyFormEnabled: true, bodyFormCooldownSec: 20, adultContinuousMode: true, sceneEnabled: true, sceneIdleMinutes: 90, hypnosisEnabled: true, hypnosisMinutes: 180 };
+const DEFAULTS = { enabled: true, bodySystemsEnabled: true, bodyIllnessEnabled: true, bodyIllnessFrequency: 'normal', bodyBladderEnabled: true, bodyGroupMention: true, statePromptPlacement: 'system', personalLifeEnabled:true, dailyRoutineEnabled:true, lifeAttentionEnabled:true, lifeAttentionMaxMinutes:10, lifeSharingEnabled:true, cognitionEnabled: true, cognitionContextBudget: 6000, brainHistoryLimit: 40, injectContext: true, age: 24, timezone: 'Asia/Shanghai', privateAdultState: true, adultStateEnabled: false, ownerQQ: '', thresholdAlerts: true, proactiveGreetings: true, proactiveReportDoing: true, proactiveActiveStart: 8, proactiveActiveEnd: 24, proactiveSilentHours: 5, proactiveIntervalHours: 6, tickMinutes: 30, dailyResetHour: 4, allowedUserIds: '', libidoGrowth: true, libidoGrowAfterHours: 12, libidoGrowPerHour: 0.15, libidoMax: 100, libidoAdultWordGain: 1, libidoIntimateGain: 2, libidoHighThreshold: 70, libidoSexResetValue: 0, libidoRecoverPerHour: 0, masturbEnabled: true, masturbTriggerLibido: 70, masturbChance: 0.3, masturbCooldownHours: 10, masturbIdleHours: 18, masturbReliefPerTime: 0, nsfwImageEnabled: true, nsfwImageChance: 0.8, nsfwImageLibido: 60, nsfwImageCooldownMin: 45, nsfwImageApiBase: "", nsfwImageApiKey: "", nsfwImageModel: "gpt-image-2.5,gpt-image-2.5-flare,gpt-image-2.5-sunburst", nsfwImageSize: "1024x1024", nsfwImageTimeoutMs: 180000, lewdEnabled: false, zoneExpPerUse: 1, zoneExpMax: 999, lewdGainPerUse: 1, lewdEmotionFeedback: true, zoneLevelThresholds: '50,150,300,500,750', orgasmTracking: true, afterglowPerAct: 40, afterglowDecayPerHour: 10, toysEnabled: true, toyExciteGain: 8, posesEnabled: true, poseLibidoGate: 50, poseSwitchCooldownSec: 20, playsEnabled: true, playLibidoGate: 50, playSwitchCooldownSec: 30, playTipInReply: true, hiddenEnabled: true, hiddenLibidoGate: 30, hiddenTipInReply: true, playComboCount: 3, galleryEnabled: true, galleryChance: 0.45, galleryLibido: 50, galleryCooldownMin: 12, lewdTriggerLibido: 60, voiceEnabled: true, voiceTtsEngine: "auto", voiceMoanRate: 0.6, ttsApiBase: "", ttsApiKey: "", ttsModel: "tts-1", ttsVoice: "alloy", ttsSpeed: 0.92, edgeVoice: "zh-CN-XiaoxiaoNeural", edgeRate: "-8%", edgePitch: "+18Hz", cycleEnabled: true, cycleLength: 28, periodLength: 5, pmsDays: 5, cycleEmotionImpact: 1, cyclePainImpact: 1, cycleSexBlocked: true, cycleNonInsertAsk: true, cycleConsentBase: 20, cycleConsentJitter: 15, cycleInjectContext: true, cycleAutoAdvance: true, cycleLastStartAt: 0, festivalEnabled: true, botBirthday: '', ownerBirthday: '', bodyFormEnabled: true, bodyFormCooldownSec: 20, adultContinuousMode: true, sceneEnabled: true, sceneIdleMinutes: 90, hypnosisEnabled: true, hypnosisMinutes: 180 };
 const INTIMATE_RE = /做爱|做過了|做过了|上床|打炮|爱爱|愛愛|性行为|性行為|啪啪|操我|干我|幹我|插我|舔我|内射|內射|高潮|射了|射进|射進|被操|被干|被幹|亲热|親熱/;
 const GROUPS = {
   emotion: {
@@ -1299,6 +1300,7 @@ function recentRepliesSection(chatKey = activeChatKey) {
 // 由模型用自己的语言自然流露。集中记账保证「每档只提示一次」在所有数值上一致生效。
 function naturalTick(options = {}) {
   const root = ensureRoot(); const now = Date.now(); const emotional = ['开心','幸福','兴奋','难过','生气','烦躁','焦虑','紧张','孤独','安心','满足','期待','失望','委屈','吃醋','害羞','无聊','疲惫','吵架后情绪','被需要','依恋','失控感','羞耻','空落'];
+  const bodyTickResult = bodyNaturalTick(now);
   for (const key of (options.chatKey ? [options.chatKey] : Object.keys(root.chats))) {
     const s = ensureState(key);
     if(key.startsWith('private:') && String(settings().ownerQQ||'')===key.slice(8)){
@@ -1399,6 +1401,7 @@ function naturalTick(options = {}) {
         c3.sensitiveLevel = Math.max(0, (Number(c3.sensitiveLevel) || 0) - 3 * steps);
       }
     } catch (eC) { apiRef?.warn?.('生理期情绪叠加失败：' + (eC?.message ?? eC)); }
+    if (bodyTickResult) mergeBodyIntoDelta(bodyTickResult, s, delta, steps);
     const previousAt = s.lastNaturalAt; s.lastNaturalAt = now;
     applyDelta(delta, '随时间自然恢复', key, { eventId: 'natural:' + previousAt + ':' + now, source: 'natural', restorative: true, temperatureDelta: true });
     if (options.proactive !== false) { checkThresholds(key); trackIntimateHints(key); }
@@ -1593,7 +1596,9 @@ function proactiveReportText(chatKey = activeChatKey) {
 
   // 语气基调：先看生理紧迫度（困 / 饿 / 累），再看情绪倾向，最后是默认的「想你」
   let tone;
-  if (Number(v['睡意']) >= 78) tone = '有点困，声音都软下来了';
+  const bodyTone = bodyProactiveTone();
+  if (bodyTone) tone = bodyTone;
+  else if (Number(v['睡意']) >= 78) tone = '有点困，声音都软下来了';
   else if (Number(v['疲惫']) >= 70) tone = '有点累，想找个地方窝着';
   else if (Number(v['饥饿']) >= 78) tone = '肚子在叫，得先去弄点吃的';
   else if (Number(v['开心']) >= 70) tone = '心情挺好，做什么都带点轻快';
@@ -2603,7 +2608,7 @@ function matchCommand(text, altPattern) {
 
 function matchesStatusQuery(text) { return matchCommand(text, '查看情绪|查看状态|情绪状态|我的情绪|今日情绪|查看今日情绪|查询今日情绪|今天情绪|今日状态|查看今日状态|情绪卡|状态卡'); }
 
-function cardData(includeAdult, chatKey = activeChatKey) { const s = ensureState(chatKey); const showAdult = includeAdult && settings().privateAdultState && settings().adultStateEnabled; return { date: s.daily.date, values: publicState(showAdult), groups: Object.values(GROUPS).map((g) => ({ label: g.label, items: g.keys.filter((k) => k !== '性欲值' || showAdult).map((key) => ({ key, value: s.values[key], unit: key === '体温' ? '℃' : '/100' })) })), daily: s.daily }; }
+function cardData(includeAdult, chatKey = activeChatKey) { const s = ensureState(chatKey); const showAdult = includeAdult && settings().privateAdultState && settings().adultStateEnabled; const bodyItems = bodyEnabled() ? (() => { const v = ensureBody().vitals; return [{ key: '抵抗力', value: Math.round(v.immunity), unit: '/100' }, { key: '耐力', value: Math.round(v.endurance), unit: '/100' }, { key: '专注力', value: Math.round(v.focus), unit: '/100' }]; })() : []; return { date: s.daily.date, values: publicState(showAdult), groups: Object.values(GROUPS).map((g) => ({ label: g.label, items: [...g.keys.filter((k) => k !== '性欲值' || showAdult).map((key) => ({ key, value: s.values[key], unit: key === '体温' ? '℃' : '/100' })), ...(g.label === '身心' ? bodyItems : [])] })), daily: s.daily }; }
 function renderCard(includeAdult, chatKey = activeChatKey) { return new Promise((resolve, reject) => { const output = path.join(CARD_DIR, `status-${Date.now()}-${process.pid}.png`); const child = spawnPython(CARD_SCRIPT); let out = ''; let err = ''; child.stdout.on('data', (b) => { out += b.toString(); }); child.stderr.on('data', (b) => { err += b.toString(); }); child.on('error', (e) => reject(e)); child.on('close', (code) => { if (code !== 0) return reject(new Error(err || `状态图片生成失败（${code}）`)); resolve({ output, raw: out }); }); child.stdin.end(JSON.stringify({ ...cardData(includeAdult, chatKey), output })); }); }
 async function sendCard(ctx) { const key = chatKeyFrom(ctx); refreshStatusForCard(key); ensureState(key); if (!ctx?.sender?.sendImage) throw new Error('当前会话没有图片发送通道'); const includeAdult = String(ctx.kind || '') === 'private'; const card = await renderCard(includeAdult, chatKeyFrom(ctx)); const dataUrl = `base64://${fs.readFileSync(card.output).toString('base64')}`; await ctx.sender.sendImage(ctx.chatKey, { file: card.output, dataUrl }, { note: '当前情绪与生活状态' }); return card.output; }
 
@@ -7056,11 +7061,141 @@ function executeLifeProject(ctx,args={}){
  const result=receiveLifeInput(state,{id:String(entry.id||entry.messageId||entry.message_id||'')+':'+args.action+':'+quote,kind:args.action,text,sourceQuote:quote,projectId:args.projectId,now:Date.now()});persist();return result;
 }
 
+// ───────────────────────────── 身体系统（body-systems.mjs） ─────────────────────────────
+// 一个 bot 只有一个身体：存在 state.json 根上的 body，所有会话共用；
+// 每次定时变化先推进身体，再把它对情绪、疼痛、健康感、体温的影响并进各会话的增量里。
+// 看板和手机端读 root.bodyView（每次变化后重算），不用各自再算一遍。
+const ANATOMY_CARD_SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'anatomy_card.py');
+const BODY_QUERY_RE = /^(?:查看|看看|查询)?(?:身体状态|身体状况|身体情况|体检|体检报告|身体卡|身体报告)$/;
+function bodyEnabled() { const c = settings(); return c.enabled !== false && c.bodySystemsEnabled !== false; }
+function bodyPrefs() { const c = settings(); return { illness: c.bodyIllnessEnabled !== false, frequency: ['low', 'normal', 'high'].includes(c.bodyIllnessFrequency) ? c.bodyIllnessFrequency : 'normal', bladder: c.bodyBladderEnabled !== false }; }
+function ensureBody() { const root = ensureRoot(); root.body = normalizeBody(root.body); return root.body; }
+function bodySourceKey() { const root = ensureRoot(); const owner = ownerChatKey(); return owner && root.chats[owner] ? owner : 'legacy'; }
+function bodyWeather() {
+  const fresh = (w) => w && typeof w === 'object' && typeof w.then !== 'function' && Date.now() - Number(w.at || 0) < 6 * 3600000 ? w : null;
+  try { const w = fresh(apiRef?.capability?.('weather.real')); if (w) return w; } catch { /* 天气插件没装 */ }
+  try { return fresh(JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'real-weather.json'), 'utf8'))); } catch { return null; }
+}
+function bodyCycle(key) {
+  try { const ci = cycleInfo(key); if (!ci?.enabled || ci.phase === 'unset') return null; return { phase: ci.phase, intensity: Number(ci.intensity) || 0, label: ci.label || '', painLevel: Number(ensureCycle(key)?.painLevel) || 0 }; } catch { return null; }
+}
+function refreshBodyView(body = ensureBody(), cycle = undefined) {
+  const root = ensureRoot();
+  root.bodyView = bodyView(body, { now: Date.now(), prefs: bodyPrefs(), cycle: cycle === undefined ? root.bodyView?.cycle || null : cycle });
+  return root.bodyView;
+}
+function bodyNaturalTick(now = Date.now()) {
+  if (!bodyEnabled()) return null;
+  const prevActive = activeChatKey;
+  try {
+    const body = ensureBody(); const key = bodySourceKey(); const src = ensureRoot().chats[key] || {}; const values = src.values || INITIAL;
+    const clock = clockInfo(); const month = Number(String(clock.date).slice(5, 7)) || (new Date(now).getMonth() + 1);
+    const asleep = Number(values['睡意']) >= 82 && clock.hour >= 21 || Number(values['睡意']) >= 92;
+    const cycle = bodyCycle(key);
+    const activity = (Array.isArray(src.personalLife?.activities) ? src.personalLife.activities : []).find((a) => a?.status === 'active')?.key || '';
+    applyActivity(body, activity, { now, hours: Math.max(0, Math.min(24, (now - Number(body.lastTickAt || now)) / 3600000)) });
+    const res = tickBody(body, { now, hour: clock.hour, month, asleep, values, cycle, weather: bodyWeather(), outfit: String(src.daily?.outfit || ''), activity, prefs: bodyPrefs() });
+    for (const e of res.events) {
+      if (e.type === 'ailment-start') apiRef?.log?.(`[身体] 开始${e.name}（${e.cause}）`);
+      if (e.type === 'ailment-end') apiRef?.log?.(`[身体] ${e.name}好了`);
+    }
+    refreshBodyView(body, cycle);
+    return res;
+  } catch (e) { apiRef?.warn?.('身体系统定时变化失败：' + (e?.message ?? e)); return null; }
+  finally { activeChatKey = prevActive; }
+}
+function mergeBodyIntoDelta(res, s, delta, steps) {
+  for (const [k, r] of Object.entries(res.emotionRate || {})) if (k in INITIAL) delta[k] = (delta[k] || 0) + r * steps;
+  for (const [k, v] of Object.entries(res.emotionOnce || {})) if (k in INITIAL) delta[k] = (delta[k] || 0) + v;
+  const t = res.targets || {};
+  if (Number.isFinite(t.体温)) delta['体温'] = t.体温 - Number(s.values['体温']);
+  if (Number.isFinite(t.疼痛)) { const cur = Number(s.values['疼痛']) || 0; if (t.疼痛 > cur + (delta['疼痛'] || 0)) delta['疼痛'] = t.疼痛 - cur; }
+  if (Number.isFinite(t.健康感)) { const cur = Number(s.values['健康感']) || 0; const d = t.健康感 - cur; delta['健康感'] = Math.sign(d) * Math.min(Math.abs(d), 5 * Math.max(0.2, steps)); }
+}
+function bodyBeforeContext(ctx = {}, mk = chatKeyFrom(ctx)) {
+  if (!bodyEnabled()) return;
+  const body = ensureBody(); const now = Date.now();
+  const kind = String(ctx.kind || '') === 'group' ? 'group' : 'private';
+  const owner = kind === 'private' && isOwnerChat(ctx, mk);
+  let changed = false;
+  if (owner) for (const entry of (Array.isArray(ctx.triggerEntries) ? ctx.triggerEntries : [])) {
+    if (!entry || entry.self) continue;
+    const text = String(entry.text || entry.rawText || '').trim(); if (!text) continue;
+    const msgId = String(entry.messageId || entry.message_id || entry.id || text.slice(0, 40));
+    // 首页点角色图：「（首页点击互动）我轻轻点击了你的左肩。」
+    const touch = /（(?:首页点击互动|界面互动)）我轻轻点击了(?:你的)?([^。，,]+?)。/.exec(text);
+    if (touch) { if (touchSense(body, touch[1], { now })) changed = true; continue; }
+    for (const c of detectCare(text)) {
+      const r = applyCare(body, c.act, { now, text });
+      if (r.duplicate) continue;
+      changed = true;
+      const d = { ...(r.emotion || {}), ...(r.values || {}) };
+      if (Object.keys(d).length) applyDelta(d, `被主人照顾：${c.label}`, mk, { eventId: `body-care:${msgId}:${c.act}`, source: 'body-care' });
+    }
+    for (const ev of detectSharedEvents(text)) if (applyBodyEvent(body, ev.id, { now, load: ev.load })) changed = true;
+  }
+  if (changed) { refreshBodyView(body); persist(); }
+  const cyc = bodyCycle(mk);
+  const line = bodyPromptSection(body, { now, kind, groupMention: settings().bodyGroupMention !== false, cycleActive: !!cyc && ['period', 'pms'].includes(cyc.phase), prefs: bodyPrefs() });
+  if (line) ctx.systemLines = [...(Array.isArray(ctx.systemLines) ? ctx.systemLines : []), line];
+}
+function bodyAfterReply(ctx = {}, botText = '') {
+  if (!bodyEnabled()) return;
+  const sent = Array.isArray(ctx.sent) ? ctx.sent : [];
+  const body = ensureBody();
+  noteSpeech(body, { texts: sent.filter((x) => x?.type === 'text').length, voices: sent.filter((x) => /voice|record|audio/.test(String(x?.type || ''))).length });
+  noteMentions(body, botText, Date.now());
+}
+function renderAnatomyCard(view) { return new Promise((resolve, reject) => { const output = path.join(CARD_DIR, `body-${Date.now()}-${process.pid}.png`); const child = spawnPython(ANATOMY_CARD_SCRIPT); let err = ''; child.stderr.on('data', (b) => { err += b.toString(); }); child.on('error', reject); child.on('close', (code) => { if (code !== 0) return reject(new Error(err || `身体卡生成失败（${code}）`)); resolve({ output }); }); child.stdin.end(JSON.stringify({ view, output, age: ageValue() })); }); }
+async function sendAnatomyCard(ctx, key = chatKeyFrom(ctx)) {
+  naturalTick({ chatKey: key, proactive: false });
+  if (!ctx?.sender?.sendImage) throw new Error('当前会话没有图片发送通道');
+  const card = await renderAnatomyCard(refreshBodyView());
+  const dataUrl = `base64://${fs.readFileSync(card.output).toString('base64')}`;
+  await ctx.sender.sendImage(ctx.chatKey, { file: card.output, dataUrl }, { note: '身体状态' });
+  return card.output;
+}
+async function bodyCommand(ctx = {}, key = chatKeyFrom(ctx), text = '') {
+  if (!bodyEnabled()) return null;
+  const t = String(text || '').trim().replace(/[。！!？?～~\s]+$/, '');
+  if (BODY_QUERY_RE.test(t)) {
+    try { await sendAnatomyCard(ctx, key); ctx.session?.sent?.push({ type: 'image', text: '身体状态图片', at: new Date().toLocaleTimeString('zh-CN', { hour12: false }) }); }
+    catch (error) { apiRef?.warn?.(`身体卡发送失败：${error?.message ?? error}`); await sendHookText(ctx, key, bodyStatusText(ensureBody(), { now: Date.now(), prefs: bodyPrefs() })); }
+    return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'body-card' };
+  }
+  if (!(String(ctx.kind || '') === 'private' && isOwnerChat(ctx, key))) return null;
+  const body = ensureBody(); let reply = '';
+  if (/^(?:开启|打开)生病$/.test(t)) { body.prefs.illness = true; reply = '好，之后身体会像平常人一样，偶尔生点小病、受点小伤。'; }
+  else if (/^(?:关闭|关掉)生病$/.test(t)) { body.prefs.illness = false; reply = '好，之后不会再随机生病或受伤了（已经在生的病会照常好起来）。'; }
+  else if (/^(?:身体重置|身体复原)$/.test(t)) { ensureRoot().body = resetBody(body); reply = '身体状态已重置：没有病痛，各项体征回到正常。'; }
+  else {
+    const m = /^测试(?:生病|受伤)\s*(.+)$/.exec(t);
+    if (m) {
+      const name = m[1].trim(); const kindA = BODY_AILMENTS.find((a) => a.name === name || a.id === name);
+      if (!kindA) reply = `没有「${name}」。可选：${BODY_AILMENTS.map((a) => a.name).join('、')}`;
+      else { const r = startAilment(body, kindA.id, { now: Date.now() }); reply = r.ok ? `（测试）开始「${kindA.name}」，大约 ${Math.round(r.ailment.durationH)} 小时后会好。` : `已经有「${BODY_AILMENTS.find((a) => a.id === r.current)?.name || r.current}」在进行中，同一类同时只能有一个。`; }
+    }
+  }
+  if (!reply) return null;
+  refreshBodyView(); persist();
+  await sendHookText(ctx, key, reply);
+  return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'body-cmd' };
+}
+function bodyProactiveTone() {
+  if (!bodyEnabled()) return '';
+  const body = ensureBody(); const now = Date.now();
+  const ail = ailmentSummary(body, now)[0];
+  const top = bodySymptoms(body, { prefs: bodyPrefs() })[0];
+  if (ail) return `${ail.name}还没好${top ? `，${top.word}` : ''}`;
+  if (top && top.d >= 45) return top.word;
+  return '';
+}
+
 export const hooks = {
   async 'after-response'(ctx = {}) { cognitive.model(ctx); },
   async 'before-tool'(ctx = {}) { return cognitive.beforeTool(ctx); },
   async 'after-tool'(ctx = {}) { cognitive.tool({ ...ctx, ok: !!ctx.result && !ctx.result.isError }); },
-  async 'after-reply'(ctx = {}) { const receiptKey=chatKeyFrom(ctx),receiptState=ensureState(receiptKey),receiptId=String(ctx.sessionId||ctx.session?.id||''); if (!Array.isArray(receiptState.settledReplyIds)) receiptState.settledReplyIds=[]; if (receiptId&&receiptState.settledReplyIds.includes(receiptId)) return; settleLifeReply(ctx); if (!cognitive.shouldSettle(ctx)) return; if(receiptId){receiptState.settledReplyIds.push(receiptId);receiptState.settledReplyIds=receiptState.settledReplyIds.slice(-1000);} const botText = Array.isArray(ctx.sent) ? ctx.sent.filter(x => x?.type === 'text').map(x => x.text).join(' ') : ''; if (botText.trim()) archiveAppend(botText, '她', chatKeyFrom(ctx)); const key = chatKeyFrom(ctx); const s = ensureState(key); const status = String(ctx.status || ''); settleReports(key, ctx); if (status === 'done') applyDelta({ 满足: 1, 安心: 0.5, 失望: -0.5 }, '本轮回复完成', key); else if (status === 'noreply') applyDelta({ 失望: 0.5, 满足: -0.2 }, '本轮未发送回复', key); else if (status === 'error') applyDelta({ 焦虑: 0.5, 失望: 0.5 }, '本轮回复异常', key); s.conversation.lastReplyStatus = status; s.conversation.lastReplyAt = Date.now();
+  async 'after-reply'(ctx = {}) { const receiptKey=chatKeyFrom(ctx),receiptState=ensureState(receiptKey),receiptId=String(ctx.sessionId||ctx.session?.id||''); if (!Array.isArray(receiptState.settledReplyIds)) receiptState.settledReplyIds=[]; if (receiptId&&receiptState.settledReplyIds.includes(receiptId)) return; settleLifeReply(ctx); if (!cognitive.shouldSettle(ctx)) return; if(receiptId){receiptState.settledReplyIds.push(receiptId);receiptState.settledReplyIds=receiptState.settledReplyIds.slice(-1000);} const botText = Array.isArray(ctx.sent) ? ctx.sent.filter(x => x?.type === 'text').map(x => x.text).join(' ') : ''; if (botText.trim()) archiveAppend(botText, '她', chatKeyFrom(ctx)); try { bodyAfterReply(ctx, botText); } catch (eB) { apiRef?.warn?.('身体系统回复结算失败：' + (eB?.message ?? eB)); } const key = chatKeyFrom(ctx); const s = ensureState(key); const status = String(ctx.status || ''); settleReports(key, ctx); if (status === 'done') applyDelta({ 满足: 1, 安心: 0.5, 失望: -0.5 }, '本轮回复完成', key); else if (status === 'noreply') applyDelta({ 失望: 0.5, 满足: -0.2 }, '本轮未发送回复', key); else if (status === 'error') applyDelta({ 焦虑: 0.5, 失望: 0.5 }, '本轮回复异常', key); s.conversation.lastReplyStatus = status; s.conversation.lastReplyAt = Date.now();
   // 记下本轮真正发出去的文本，供下一轮「不要再说一遍」（ctx.sent 由宿主传入，含 type/text）
   const sentTexts = (Array.isArray(ctx.sent) ? ctx.sent : []).filter((x) => x && x.type === 'text' && String(x.text || '').trim()).map((x) => ({ text: String(x.text).trim().slice(0, 300), at: Date.now() }));
   if (sentTexts.length) s.conversation.recentReplies = [...(Array.isArray(s.conversation.recentReplies) ? s.conversation.recentReplies : []), ...sentTexts].slice(-4);
@@ -7077,6 +7212,8 @@ export const hooks = {
     }
   } catch (eS) { apiRef?.warn?.("剧本推进失败：" + String(eS?.message ?? eS)); }
   persist(); cognitive.finish(ctx); }, async 'before-context'(ctx = {}) { observeLifeChat(ctx); cognitive.begin(ctx); const userText = Array.isArray(ctx.triggerEntries) ? ctx.triggerEntries.filter(e => !e?.self).map(e => e?.text || e?.rawText || '').join(' ') : ''; if (userText.trim()) archiveAppend(userText, '他', chatKeyFrom(ctx)); wombChatCommands(ctx, userText); try { const mk = chatKeyFrom(ctx);
+    // 身体系统：照顾、一起做的事、触摸部位，然后注入「此刻的身体」
+    try { bodyBeforeContext(ctx, mk); } catch (eB) { apiRef?.warn?.('身体系统注入失败：' + (eB?.message ?? eB)); }
     // 生理期状态注入（含行为约束）
     try { const pl = cyclePromptLine(mk); if (pl) ctx.systemLines = [...(Array.isArray(ctx.systemLines) ? ctx.systemLines : []), pl]; } catch { /* ignore */ }
     // 刚解锁的成就（30 分钟内才提，之后自动消失，不会反复念）
@@ -7211,7 +7348,7 @@ if (acmd && String(ctx.kind || "") === "private" && isOwnerChat(ctx, chatKeyFrom
     apiRef?.warn?.(`年龄指令失败：${error?.message ?? error}`);
   }
 } 
-const vcmd = parseVoiceCommand(text); if (vcmd && String(ctx.kind || '') === 'private' && isOwnerChat(ctx, chatKeyFrom(ctx))) { try { const out = await handleVoiceCommand(vcmd, ctx); if (out) { ctx.session?.sent?.push({ type: 'text', text: out, at: new Date().toLocaleTimeString('zh-CN', { hour12: false }) }); return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'voice-cmd' }; } } catch (error) { apiRef?.warn?.(`音色指令失败：${error?.message ?? error}`); await sendHookText(ctx, chatKeyFrom(ctx), `音色指令出错：${error?.message ?? error}`); return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'voice-cmd-error' }; } } if (!matchesStatusQuery(text)) continue; try { await sendCard(ctx); ctx.session?.sent?.push({ type: 'image', text: '当前情绪与生活状态图片', at: new Date().toLocaleTimeString('zh-CN', { hour12: false }) }); } catch (error) { apiRef?.warn?.(`发送状态图片失败：${error?.message ?? error}`); return undefined; } return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'status-card' }; } return undefined; }, async 'before-llm-messages'(ctx = {}) { const s = settings(); if (!s.enabled || !s.injectContext || !Array.isArray(ctx.messages)) return; const latest = [...ctx.messages].reverse().find((m) => m?.role === 'user'); // 声明顺序修复（v2.30.2）：promptMemory 必须先声明再使用。
+{ const bodyHandled = await bodyCommand(ctx, entryKey, text); if (bodyHandled) return bodyHandled; } const vcmd = parseVoiceCommand(text); if (vcmd && String(ctx.kind || '') === 'private' && isOwnerChat(ctx, chatKeyFrom(ctx))) { try { const out = await handleVoiceCommand(vcmd, ctx); if (out) { ctx.session?.sent?.push({ type: 'text', text: out, at: new Date().toLocaleTimeString('zh-CN', { hour12: false }) }); return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'voice-cmd' }; } } catch (error) { apiRef?.warn?.(`音色指令失败：${error?.message ?? error}`); await sendHookText(ctx, chatKeyFrom(ctx), `音色指令出错：${error?.message ?? error}`); return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'voice-cmd-error' }; } } if (!matchesStatusQuery(text)) continue; try { await sendCard(ctx); ctx.session?.sent?.push({ type: 'image', text: '当前情绪与生活状态图片', at: new Date().toLocaleTimeString('zh-CN', { hour12: false }) }); } catch (error) { apiRef?.warn?.(`发送状态图片失败：${error?.message ?? error}`); return undefined; } return { handled: true, skipLLM: true, stopPropagation: true, skillId: 'emotion-life', reason: 'status-card' }; } return undefined; }, async 'before-llm-messages'(ctx = {}) { const s = settings(); if (!s.enabled || !s.injectContext || !Array.isArray(ctx.messages)) return; const latest = [...ctx.messages].reverse().find((m) => m?.role === 'user'); // 声明顺序修复（v2.30.2）：promptMemory 必须先声明再使用。
     // 旧写法在 const 声明前读取 promptMemory，命中该路径时抛 TDZ ReferenceError，
     // 整轮情绪与提示注入静默失效（宿主隔离了异常，所以只表现为“机器人这次没情绪”）。
     const promptStoryKey = chatKeyFrom(ctx); const promptMemory = memoryEnsure(promptStoryKey); let text = (promptMemory && promptMemory.lastUserText) || (typeof latest?.content === 'string' ? latest.content : ''); const promptStoryCmd = parseStoryCommand(text); if (promptStoryCmd && isOwnerChat(ctx, promptStoryKey) && (promptStoryCmd.op === 'start' || promptStoryCmd.op === 'advance')) { text = storyNaturalKickoff(storyState(promptStoryKey), promptStoryCmd.op === 'advance' || !promptStoryCmd.arg); if (latest && typeof latest.content === 'string') latest.content = text; promptMemory.lastUserText = text; } else if (promptMemory.lastUserText) text = promptMemory.lastUserText; const event = updateConversationState(text, ctx); trackIntimateHints(chatKeyFrom(ctx)); const system = ctx.messages.find((m) => m?.role === 'system'); if (!system) return; const key = chatKeyFrom(ctx); const visible = publicState(Boolean(s.privateAdultState && String(ctx.kind) === 'private'), key); const current = ensureState(key); const cognitivePrompt = cognitive.prepare(ctx); // 一次性档位暗示：先取「本轮该提示的内容」，注入成功后（见下方 append 分支）才消费待办
@@ -7463,6 +7600,26 @@ async function postQzone(content, chatKey = activeChatKey, force = false) {
 
 export function setup(api) { apiRef = api;
   api.registerTool({id:'life_project',name:'持续生活项目',category:'query',icon:'🌱',description:'查看已登记的角色模拟活动与跨天项目，或保存用户对当前项目的具体建议、约定与调整。模拟成果不等于现实工具产物。',parameters:{type:'object',properties:{action:{type:'string',enum:['status','suggestion','commitment','preference','pause','resume','abandon','rename']},projectId:{type:'string',description:'项目 ID，先 status 查看；省略选最近未完成项目'},quote:{type:'string',description:'变更时必填：本轮用户连续原话，至少2字'},text:{type:'string',description:'要保存的文字，须逐字出现在 quote 中'}},required:['action']},async execute(ctx,args={}){const result=executeLifeProject(ctx,args);return response(JSON.stringify(result),!result.ok);}});
+  api.registerTool({
+    id:'body_status', name:'身体状态与照顾', category:'query', icon:'🫀',
+    description:'查看机器人自己的模拟身体（约 60 个器官、19 个身体部位、生命体征、正在生的小病或小伤），或记录主人对她的照顾。主人发「身体状态」「体检」会直接收到身体卡图片；主人自然说的吃药、量体温、多喝水、揉肩等照顾一般会被自动识别，只有自动识别漏掉时才用 care。这是模拟身体，不是医疗信息，不要据此给用户医疗建议。',
+    parameters:{type:'object',properties:{action:{type:'string',enum:['status','card','care'],description:'status=文字版身体状态；card=发送身体卡图片；care=记录一次照顾'},act:{type:'string',enum:['temp','medicine','water','rest','massage','coldpack','hotpack','ointment','warm','cool','food','doctor','warmhands','comfort'],description:'care 时必填：照顾动作'},quote:{type:'string',description:'care 时填主人本轮原话，用来判断吃的什么药、揉的哪里'}},required:['action']},
+    async execute(ctx,args={}) {
+      if (!bodyEnabled()) return response('身体系统已关闭。', true);
+      const key=chatKeyFrom(ctx); const action=String(args.action||'status');
+      if (action==='card') { try { const f=await sendAnatomyCard(ctx,key); return response(`身体卡已发送：${f}`); } catch (e) { return response(`身体卡发送失败：${e?.message??e}\n\n${bodyStatusText(ensureBody(),{now:Date.now(),prefs:bodyPrefs()})}`,true); } }
+      if (action==='care') {
+        if (!(String(ctx.kind||'')==='private'&&isOwnerChat(ctx,key))) return response('只有主人在私聊里的照顾才会记录。',true);
+        const r=applyCare(ensureBody(),String(args.act||''),{now:Date.now(),text:String(args.quote||'')});
+        if (r.duplicate) return response('这次照顾刚刚已经记过了。');
+        const d={...(r.emotion||{}),...(r.values||{})}; if (Object.keys(d).length) applyDelta(d,'被主人照顾',key,{source:'body-care'});
+        refreshBodyView(); persist();
+        return response(r.note||'已记录。',!r.ok&&!r.note);
+      }
+      naturalTick({chatKey:key,proactive:false});
+      return response(bodyStatusText(ensureBody(),{now:Date.now(),prefs:bodyPrefs()}));
+    }
+  });
   api.registerTool({
     id:'cognition_goal', name:'目标与结果反馈', category:'query', icon:'🎯',
     description:'管理本会话目标、分步依赖和等待状态；用宿主客观验收回执检查步骤，或按当前用户明确反馈核验、重开、取消。返回可追踪的目标和验收记录。',
@@ -8208,7 +8365,7 @@ function syncFestivalFile() {
   } catch (e) { try { apiRef?.warn?.(`festival.json 写入失败：${e?.message ?? e}`); } catch { /* ignore */ } }
 }
 
-export const internals = { lifePromptView,executeLifeProject,lifeReplyGate,lifeShareCapability,settleLifeReply,observeLifeChat, statusText, maybeProactiveGreeting, proactiveSimilar, proactiveIsDuplicate, proactiveReportText, rememberSender, jealousyPromptSection, expressionSection, updateMoodFlow, promiseRecord, promiseResolve, promiseSection, anniversarySection, anniversariesList, MOOD_CHAINS, EMOTION_TIERS, FESTIVAL_CARD_SCRIPT, SOLAR_FESTIVALS, LUNAR_FESTIVALS, normBirthday, festivalCandidates, festivalInfo, festivalPromptSection, festivalCardData, matchesFestivalCardQuery, syncFestivalFile, ACHIEVEMENTS, ACHIEVEMENT_CATS, ACHIEVEMENT_MAP, achievementSnapshot, evaluateAchievements, checkAchievements, achievementSummary, achievementPromptSection, hintLedger, settings, looksLikeDailyValue, sanitizeDaily, dailyForPrompt, recentRepliesSection, DAILY_REPEAT_WINDOW_MS, FOOD_HINT_RE, INTIMATE_HINTS, stripRetiredStamina, normalizeSettings, managementList, senderIdOf, authorized, syncHintStage, DEFAULTS, GROUPS, INITIAL, blankState, normalizeState, ensureState, ensurePoses, moodProfile, clockInfo, extractEvent, updateConversationState, recordDailyFromText, memoryOngoingFromText, refreshStatusForCard, reportMasturbation, resetLibido, publicState, clamp, thresholdStage, HISTORY_LIMIT, CARD_DIR, pruneCards, flushState, compactDelta, voiceMoodTweak, archiveFile, archiveAppend, archiveSearch, archiveSearchText, archiveRead, detectUserMood, recordUserMood, userMoodActive, userIsLow, userMoodSection, ensureWardrobe, pickTodayOutfit, ensureMealPlan, decideMeal, settleReports, noteHeart, heartItems, heartSection, heartTopUnspoken, lifeLinkTargets, lifeLinkDelta, lifeLinkSection, moodStabilityFactor, memTerms, isMemoryNoise, memoryEnsure, memoryTopicLog, memoryPromptSection, applyDelta, sourceOfReason, naturalTick, matchesStatusQuery, matchesStoryStatusQuery, chatKeyFrom, libidoDelta, libidoRhythmFactor, libidoMoodFactor, aftercareCredit, libidoIntimateDelta, INTIMATE_RE, LEWD_CARD_SCRIPT, ZONES, ZONE_PATTERNS, ZONE_LEVEL_TITLES, ORGASM_RE, zoneThresholds, zoneLevelOf, zoneTitleOf, ensureAdult, detectZones, matchesLewdQuery, lewdStats, lewdText, lewdCardData, lewdPromptSection, applyZoneInteractions, reportSexAct, intimacyPhase, intimacyEmotion, intimacyAfterglowEmotion, intimacyPhaseSection, noteIntimacyAction, INTIMACY_PHASES, INTIMACY_CAT_EMO, INTIMACY_PHASE_WEIGHT, afterglowDecayFn, isOwnerChat, libidoGateOpen, lewdAccess, synthVoice, synthVoiceMimo, readHostMimoTts, sendVoice, voicePromptSection, VOICE_DIR, loadVoiceSettings, saveVoiceSettings, voiceSettingsText, parseVoiceCommand, handleVoiceCommand, VOICE_PRESETS, VOICE_TEST_TEXT, STORY_SCENARIOS, storyState, storyScenario, storyOptionsText, storyOptionsCardData, storyCardData, parseStoryCommand, storyCommandText, storyPromptSection, storyAutoAdvance, storyStatusText, updateStoryAffect, memoryEnsure, memoryRecordFromText, memoryConsolidate, memoryPromptSection, masturbGate, shouldAutoMasturbate, applyMasturbRelief, masturbPromptSection, adultContextText, cycleInfo, ensureCycle, toyEmoFlavor, TOY_EMO_FLAVOR, TOY_EMO_TABLE, cycleText, cyclePromptLine, periodSexGate, periodConsent, markPeriodStart, CYCLE_PHASE_LABEL, posePeriodGate, toyPeriodGate, periodBlockLines, periodMoodLines, CYCLE_PROFILE, CYCLE_CONSENT, hasAdultCue, buildSelfiePrompt, generateSelfie, sendSelfie, shouldSendSelfie, selfieNoteSection, TOYS, TOY_CARD_SCRIPT, TOY_LEVEL_TITLES, toyThresholds, toyLevelOf, toyTitleOf, toyStats, toyText, toyCardData, renderToyCard, sendToyCard, matchesToyQuery, useToy, toyPromptSection, libidoStage, libidoPromptSection, libidoDrivesMasturb, proactiveActivityPhrase, proactiveReportText, inProactiveWindow, POSES, POSE_CATEGORIES, POSE_LEVEL_TITLES, poseById, poseByName, poseStats, poseLevelOf, poseTitleOf, poseAvailable, switchPose, endPose, poseCardData, orderedPoseList, pickPoseFromText, matchesPoseQuery, matchesPoseEnd, isPoseEnabled, poseText, posePromptSection, PLAY_COMBO_MAX, playComboOf, buildPlayCombo, setPlayCombo, endPlayCombo,
+export const internals = { ensureBody, bodyNaturalTick, bodyBeforeContext, bodyCommand, bodyAfterReply, refreshBodyView, mergeBodyIntoDelta, bodyPrefs, lifePromptView,executeLifeProject,lifeReplyGate,lifeShareCapability,settleLifeReply,observeLifeChat, statusText, maybeProactiveGreeting, proactiveSimilar, proactiveIsDuplicate, proactiveReportText, rememberSender, jealousyPromptSection, expressionSection, updateMoodFlow, promiseRecord, promiseResolve, promiseSection, anniversarySection, anniversariesList, MOOD_CHAINS, EMOTION_TIERS, FESTIVAL_CARD_SCRIPT, SOLAR_FESTIVALS, LUNAR_FESTIVALS, normBirthday, festivalCandidates, festivalInfo, festivalPromptSection, festivalCardData, matchesFestivalCardQuery, syncFestivalFile, ACHIEVEMENTS, ACHIEVEMENT_CATS, ACHIEVEMENT_MAP, achievementSnapshot, evaluateAchievements, checkAchievements, achievementSummary, achievementPromptSection, hintLedger, settings, looksLikeDailyValue, sanitizeDaily, dailyForPrompt, recentRepliesSection, DAILY_REPEAT_WINDOW_MS, FOOD_HINT_RE, INTIMATE_HINTS, stripRetiredStamina, normalizeSettings, managementList, senderIdOf, authorized, syncHintStage, DEFAULTS, GROUPS, INITIAL, blankState, normalizeState, ensureState, ensurePoses, moodProfile, clockInfo, extractEvent, updateConversationState, recordDailyFromText, memoryOngoingFromText, refreshStatusForCard, reportMasturbation, resetLibido, publicState, clamp, thresholdStage, HISTORY_LIMIT, CARD_DIR, pruneCards, flushState, compactDelta, voiceMoodTweak, archiveFile, archiveAppend, archiveSearch, archiveSearchText, archiveRead, detectUserMood, recordUserMood, userMoodActive, userIsLow, userMoodSection, ensureWardrobe, pickTodayOutfit, ensureMealPlan, decideMeal, settleReports, noteHeart, heartItems, heartSection, heartTopUnspoken, lifeLinkTargets, lifeLinkDelta, lifeLinkSection, moodStabilityFactor, memTerms, isMemoryNoise, memoryEnsure, memoryTopicLog, memoryPromptSection, applyDelta, sourceOfReason, naturalTick, matchesStatusQuery, matchesStoryStatusQuery, chatKeyFrom, libidoDelta, libidoRhythmFactor, libidoMoodFactor, aftercareCredit, libidoIntimateDelta, INTIMATE_RE, LEWD_CARD_SCRIPT, ZONES, ZONE_PATTERNS, ZONE_LEVEL_TITLES, ORGASM_RE, zoneThresholds, zoneLevelOf, zoneTitleOf, ensureAdult, detectZones, matchesLewdQuery, lewdStats, lewdText, lewdCardData, lewdPromptSection, applyZoneInteractions, reportSexAct, intimacyPhase, intimacyEmotion, intimacyAfterglowEmotion, intimacyPhaseSection, noteIntimacyAction, INTIMACY_PHASES, INTIMACY_CAT_EMO, INTIMACY_PHASE_WEIGHT, afterglowDecayFn, isOwnerChat, libidoGateOpen, lewdAccess, synthVoice, synthVoiceMimo, readHostMimoTts, sendVoice, voicePromptSection, VOICE_DIR, loadVoiceSettings, saveVoiceSettings, voiceSettingsText, parseVoiceCommand, handleVoiceCommand, VOICE_PRESETS, VOICE_TEST_TEXT, STORY_SCENARIOS, storyState, storyScenario, storyOptionsText, storyOptionsCardData, storyCardData, parseStoryCommand, storyCommandText, storyPromptSection, storyAutoAdvance, storyStatusText, updateStoryAffect, memoryEnsure, memoryRecordFromText, memoryConsolidate, memoryPromptSection, masturbGate, shouldAutoMasturbate, applyMasturbRelief, masturbPromptSection, adultContextText, cycleInfo, ensureCycle, toyEmoFlavor, TOY_EMO_FLAVOR, TOY_EMO_TABLE, cycleText, cyclePromptLine, periodSexGate, periodConsent, markPeriodStart, CYCLE_PHASE_LABEL, posePeriodGate, toyPeriodGate, periodBlockLines, periodMoodLines, CYCLE_PROFILE, CYCLE_CONSENT, hasAdultCue, buildSelfiePrompt, generateSelfie, sendSelfie, shouldSendSelfie, selfieNoteSection, TOYS, TOY_CARD_SCRIPT, TOY_LEVEL_TITLES, toyThresholds, toyLevelOf, toyTitleOf, toyStats, toyText, toyCardData, renderToyCard, sendToyCard, matchesToyQuery, useToy, toyPromptSection, libidoStage, libidoPromptSection, libidoDrivesMasturb, proactiveActivityPhrase, proactiveReportText, inProactiveWindow, POSES, POSE_CATEGORIES, POSE_LEVEL_TITLES, poseById, poseByName, poseStats, poseLevelOf, poseTitleOf, poseAvailable, switchPose, endPose, poseCardData, orderedPoseList, pickPoseFromText, matchesPoseQuery, matchesPoseEnd, isPoseEnabled, poseText, posePromptSection, PLAY_COMBO_MAX, playComboOf, buildPlayCombo, setPlayCombo, endPlayCombo,
  matchesComboQuery, pickComboFromText, matchesRandomQuery, randomPickByLastCard,
  HIDDEN_ITEMS, HIDDEN_CATEGORIES, hiddenStats, hiddenById, hiddenByName, orderedHiddenList,
  hiddenLibidoNeed, hiddenAvailable, hiddenRefusalText, useHiddenItem, matchesHiddenQuery, pickHiddenFromText,

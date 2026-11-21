@@ -312,7 +312,7 @@ export function tickBody(body, ctx = {}) {
 
     // 生命体征
     const feverNow = feverTargetOf(body, now);
-    vit.bodyTemp = round1(clamp(approach(vit.bodyTemp, feverNow + D.exNow * 0.004 + (ctx.cycle?.phase === 'pms' ? 0.25 : 0) + vit.thermal * 0.004 - (asleep ? 0.2 : 0), 0.8, 0.5, hours), 35, 41.5));
+    vit.bodyTemp = round1(clamp(approach(vit.bodyTemp, feverNow + D.exNow * 0.004 + (ctx.cycle?.phase === 'pms' ? 0.25 : 0) + vit.thermal * 0.004 - (asleep ? 0.15 : 0), 0.8, 0.5, hours), 35, 41.5));
     const hrT = 70 + num(v['紧张'], 12) * 0.22 + num(v['兴奋'], 35) * 0.15 - 5 + num(v['焦虑'], 15) * 0.12 + vit.caffeine * 0.15 + Math.max(0, vit.bodyTemp - 37) * 10 + D.exNow * 0.5 - (asleep ? 10 : 0) + body.organs.adrenal * 0.1;
     vit.heartRate = Math.round(clamp(approach(vit.heartRate, hrT, 60, 40, hours), 45, 170));
     vit.sys = Math.round(clamp(110 + (vit.heartRate - 70) * 0.35 + D.stress * 0.1, 85, 165));
@@ -332,7 +332,7 @@ export function tickBody(body, ctx = {}) {
 }
 
 function feverTargetOf(body, now = Date.now()) {
-  let t = 36.5;
+  let t = 36.6;
   for (const a of body.ailments) { const k = AILMENT_BY_ID[a.id]; if (k?.fever && a.fever) t += k.fever * ailmentIntensity(a) * (num(body.events.medsUntil, 0) > now ? 0.7 : 1); }
   return t;
 }

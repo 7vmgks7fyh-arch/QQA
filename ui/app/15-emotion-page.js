@@ -19,6 +19,7 @@
       return '基本设置与生成';
     }
     if (/^(voice|tts|edge|customVoice)/.test(key)) return '语音与音色';
+    if (/^body(?!Form)/.test(key)) return '身体系统';
     if (/^(cycle|period|pms)/.test(key)) return '周期与身心';
     if (/^(libido|masturb|adult|privateAdult|lewd|zone|orgasm|afterglow)/.test(key)) return '亲密状态';
     if (/^(nsfw|gallery)/.test(key)) return '图片与图库';
