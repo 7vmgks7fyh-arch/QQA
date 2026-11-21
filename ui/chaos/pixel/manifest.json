@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "previewOnly": true,
+  "authoring": "Original native pixel polygons and clusters; no illustration conversion or AI assets.",
+  "frameWidth": 192,
+  "frameHeight": 192,
+  "width": 192,
+  "height": 192,
+  "feetX": 96,
+  "feetY": 180,
+  "bodyHeight": 144,
+  "heroes": {
+    "deepseek": {
+      "texture": "deepseek-preview.png",
+      "columns": 1,
+      "rows": 1,
+      "frameCount": 1,
+      "width": 192,
+      "height": 192,
+      "feetX": 96,
+      "feetY": 180,
+      "bodyHeight": 144,
+      "actions": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true,
+          "status": "preview"
+        },
+        "run": {
+          "frames": [],
+          "fps": 8,
+          "loop": true,
+          "status": "not-authored"
+        },
+        "jump": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "fall": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light1": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light2": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light3": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "heavy": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "launcher": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dive": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dash": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "skill": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "ultimate": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "hurt": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "slam": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light4": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        }
+      }
+    },
+    "claude": {
+      "texture": "claude-preview.png",
+      "columns": 1,
+      "rows": 1,
+      "frameCount": 1,
+      "width": 192,
+      "height": 192,
+      "feetX": 96,
+      "feetY": 180,
+      "bodyHeight": 144,
+      "actions": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true,
+          "status": "preview"
+        },
+        "run": {
+          "frames": [],
+          "fps": 8,
+          "loop": true,
+          "status": "not-authored"
+        },
+        "jump": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "fall": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light1": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light2": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light3": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "heavy": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "launcher": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dive": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dash": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "skill": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "ultimate": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "hurt": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "slam": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light4": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        }
+      }
+    },
+    "gpt": {
+      "texture": "gpt-preview.png",
+      "columns": 1,
+      "rows": 1,
+      "frameCount": 1,
+      "width": 192,
+      "height": 192,
+      "feetX": 96,
+      "feetY": 180,
+      "bodyHeight": 144,
+      "actions": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true,
+          "status": "preview"
+        },
+        "run": {
+          "frames": [],
+          "fps": 8,
+          "loop": true,
+          "status": "not-authored"
+        },
+        "jump": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "fall": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light1": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light2": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light3": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "heavy": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "launcher": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dive": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dash": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "skill": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "ultimate": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "hurt": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "slam": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light4": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        }
+      }
+    },
+    "qwen": {
+      "texture": "qwen-preview.png",
+      "columns": 1,
+      "rows": 1,
+      "frameCount": 1,
+      "width": 192,
+      "height": 192,
+      "feetX": 96,
+      "feetY": 180,
+      "bodyHeight": 144,
+      "actions": {
+        "idle": {
+          "frames": [
+            0
+          ],
+          "fps": 8,
+          "loop": true,
+          "status": "preview"
+        },
+        "run": {
+          "frames": [],
+          "fps": 8,
+          "loop": true,
+          "status": "not-authored"
+        },
+        "jump": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "fall": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light1": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light2": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light3": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "heavy": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "launcher": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dive": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "dash": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "skill": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "ultimate": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "hurt": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "slam": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        },
+        "light4": {
+          "frames": [],
+          "fps": 8,
+          "loop": false,
+          "status": "not-authored"
+        }
+      }
+    }
+  }
+}

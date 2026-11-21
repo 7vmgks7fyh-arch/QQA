@@ -1,0 +1,464 @@
+{
+ "version": "20261101-poses2",
+ "scale": 0.24,
+ "standHeight": 264,
+ "source": "assets/combat-poses",
+ "heroes": {
+  "deepseek": {
+   "01-idle-stance": {
+    "file": "deepseek/01-idle-stance.webp",
+    "w": 268,
+    "h": 342,
+    "ax": 113.0,
+    "ay": 339.8
+   },
+   "02-run-a": {
+    "file": "deepseek/02-run-a.webp",
+    "w": 306,
+    "h": 313,
+    "ax": 136.8,
+    "ay": 311.5
+   },
+   "03-run-b": {
+    "file": "deepseek/03-run-b.webp",
+    "w": 305,
+    "h": 317,
+    "ax": 136.1,
+    "ay": 315.6
+   },
+   "04-jump": {
+    "file": "deepseek/04-jump.webp",
+    "w": 315,
+    "h": 317,
+    "ax": 141.4,
+    "ay": 336.5
+   },
+   "05-fall": {
+    "file": "deepseek/05-fall.webp",
+    "w": 294,
+    "h": 314,
+    "ax": 130.6,
+    "ay": 336.5
+   },
+   "06-light1-windup": {
+    "file": "deepseek/06-light1-windup.webp",
+    "w": 275,
+    "h": 317,
+    "ax": 121.2,
+    "ay": 315.6
+   },
+   "07-light1-strike": {
+    "file": "deepseek/07-light1-strike.webp",
+    "w": 290,
+    "h": 310,
+    "ax": 128.9,
+    "ay": 308.9
+   },
+   "08-light2-strike": {
+    "file": "deepseek/08-light2-strike.webp",
+    "w": 304,
+    "h": 317,
+    "ax": 135.8,
+    "ay": 315.8
+   },
+   "09-light3-strike": {
+    "file": "deepseek/09-light3-strike.webp",
+    "w": 318,
+    "h": 287,
+    "ax": 142.8,
+    "ay": 285.4
+   },
+   "10-heavy-windup": {
+    "file": "deepseek/10-heavy-windup.webp",
+    "w": 241,
+    "h": 321,
+    "ax": 104.2,
+    "ay": 319.4
+   },
+   "11-heavy-strike": {
+    "file": "deepseek/11-heavy-strike.webp",
+    "w": 307,
+    "h": 300,
+    "ax": 137.3,
+    "ay": 299.0
+   },
+   "12-launcher": {
+    "file": "deepseek/12-launcher.webp",
+    "w": 307,
+    "h": 317,
+    "ax": 137.3,
+    "ay": 336.5
+   },
+   "13-dash": {
+    "file": "deepseek/13-dash.webp",
+    "w": 292,
+    "h": 276,
+    "ax": 129.8,
+    "ay": 274.6
+   },
+   "14-skill": {
+    "file": "deepseek/14-skill.webp",
+    "w": 317,
+    "h": 284,
+    "ax": 142.1,
+    "ay": 282.7
+   },
+   "15-ultimate": {
+    "file": "deepseek/15-ultimate.webp",
+    "w": 241,
+    "h": 316,
+    "ax": 104.2,
+    "ay": 314.2
+   },
+   "16-hurt": {
+    "file": "deepseek/16-hurt.webp",
+    "w": 317,
+    "h": 315,
+    "ax": 142.1,
+    "ay": 313.9
+   }
+  },
+  "claude": {
+   "01-idle-stance": {
+    "file": "claude/01-idle-stance.webp",
+    "w": 261,
+    "h": 342,
+    "ax": 109.7,
+    "ay": 339.8
+   },
+   "02-run-a": {
+    "file": "claude/02-run-a.webp",
+    "w": 296,
+    "h": 288,
+    "ax": 131.5,
+    "ay": 286.6
+   },
+   "03-run-b": {
+    "file": "claude/03-run-b.webp",
+    "w": 296,
+    "h": 294,
+    "ax": 131.8,
+    "ay": 292.8
+   },
+   "04-jump": {
+    "file": "claude/04-jump.webp",
+    "w": 300,
+    "h": 290,
+    "ax": 133.9,
+    "ay": 336.5
+   },
+   "05-fall": {
+    "file": "claude/05-fall.webp",
+    "w": 302,
+    "h": 294,
+    "ax": 134.6,
+    "ay": 336.5
+   },
+   "06-light1-windup": {
+    "file": "claude/06-light1-windup.webp",
+    "w": 277,
+    "h": 304,
+    "ax": 122.4,
+    "ay": 302.6
+   },
+   "07-light1-strike": {
+    "file": "claude/07-light1-strike.webp",
+    "w": 302,
+    "h": 295,
+    "ax": 134.6,
+    "ay": 293.5
+   },
+   "08-light2-strike": {
+    "file": "claude/08-light2-strike.webp",
+    "w": 293,
+    "h": 304,
+    "ax": 130.3,
+    "ay": 302.9
+   },
+   "09-light3-strike": {
+    "file": "claude/09-light3-strike.webp",
+    "w": 300,
+    "h": 284,
+    "ax": 133.7,
+    "ay": 282.7
+   },
+   "10-heavy-windup": {
+    "file": "claude/10-heavy-windup.webp",
+    "w": 217,
+    "h": 298,
+    "ax": 92.2,
+    "ay": 296.4
+   },
+   "11-heavy-strike": {
+    "file": "claude/11-heavy-strike.webp",
+    "w": 301,
+    "h": 268,
+    "ax": 134.4,
+    "ay": 266.9
+   },
+   "12-launcher": {
+    "file": "claude/12-launcher.webp",
+    "w": 281,
+    "h": 298,
+    "ax": 124.1,
+    "ay": 336.5
+   },
+   "13-dash": {
+    "file": "claude/13-dash.webp",
+    "w": 282,
+    "h": 273,
+    "ax": 124.8,
+    "ay": 271.9
+   },
+   "14-skill": {
+    "file": "claude/14-skill.webp",
+    "w": 301,
+    "h": 304,
+    "ax": 134.4,
+    "ay": 302.2
+   },
+   "15-ultimate": {
+    "file": "claude/15-ultimate.webp",
+    "w": 308,
+    "h": 297,
+    "ax": 137.8,
+    "ay": 295.7
+   },
+   "16-hurt": {
+    "file": "claude/16-hurt.webp",
+    "w": 307,
+    "h": 299,
+    "ax": 137.3,
+    "ay": 297.6
+   }
+  },
+  "gpt": {
+   "01-idle-stance": {
+    "file": "gpt/01-idle-stance.webp",
+    "w": 229,
+    "h": 342,
+    "ax": 93.7,
+    "ay": 339.8
+   },
+   "02-run-a": {
+    "file": "gpt/02-run-a.webp",
+    "w": 272,
+    "h": 250,
+    "ax": 120.0,
+    "ay": 248.4
+   },
+   "03-run-b": {
+    "file": "gpt/03-run-b.webp",
+    "w": 268,
+    "h": 265,
+    "ax": 117.6,
+    "ay": 263.8
+   },
+   "04-jump": {
+    "file": "gpt/04-jump.webp",
+    "w": 243,
+    "h": 263,
+    "ax": 105.4,
+    "ay": 329.0
+   },
+   "05-fall": {
+    "file": "gpt/05-fall.webp",
+    "w": 268,
+    "h": 270,
+    "ax": 117.6,
+    "ay": 318.5
+   },
+   "06-light1-windup": {
+    "file": "gpt/06-light1-windup.webp",
+    "w": 252,
+    "h": 272,
+    "ax": 109.9,
+    "ay": 271.0
+   },
+   "07-light1-strike": {
+    "file": "gpt/07-light1-strike.webp",
+    "w": 272,
+    "h": 254,
+    "ax": 119.5,
+    "ay": 252.2
+   },
+   "08-light2-strike": {
+    "file": "gpt/08-light2-strike.webp",
+    "w": 243,
+    "h": 267,
+    "ax": 105.1,
+    "ay": 265.7
+   },
+   "09-light3-strike": {
+    "file": "gpt/09-light3-strike.webp",
+    "w": 272,
+    "h": 236,
+    "ax": 119.8,
+    "ay": 234.7
+   },
+   "10-heavy-windup": {
+    "file": "gpt/10-heavy-windup.webp",
+    "w": 252,
+    "h": 270,
+    "ax": 109.7,
+    "ay": 268.6
+   },
+   "11-heavy-strike": {
+    "file": "gpt/11-heavy-strike.webp",
+    "w": 276,
+    "h": 256,
+    "ax": 121.7,
+    "ay": 254.4
+   },
+   "12-launcher": {
+    "file": "gpt/12-launcher.webp",
+    "w": 263,
+    "h": 261,
+    "ax": 115.2,
+    "ay": 312.5
+   },
+   "13-dash": {
+    "file": "gpt/13-dash.webp",
+    "w": 259,
+    "h": 222,
+    "ax": 113.3,
+    "ay": 220.6
+   },
+   "14-skill": {
+    "file": "gpt/14-skill.webp",
+    "w": 271,
+    "h": 229,
+    "ax": 119.5,
+    "ay": 227.8
+   },
+   "15-ultimate": {
+    "file": "gpt/15-ultimate.webp",
+    "w": 270,
+    "h": 272,
+    "ax": 118.6,
+    "ay": 270.2
+   },
+   "16-hurt": {
+    "file": "gpt/16-hurt.webp",
+    "w": 238,
+    "h": 271,
+    "ax": 102.7,
+    "ay": 269.5
+   }
+  },
+  "qwen": {
+   "01-idle-stance": {
+    "file": "qwen/01-idle-stance.webp",
+    "w": 245,
+    "h": 342,
+    "ax": 101.7,
+    "ay": 339.8
+   },
+   "02-run-a": {
+    "file": "qwen/02-run-a.webp",
+    "w": 276,
+    "h": 286,
+    "ax": 121.4,
+    "ay": 284.2
+   },
+   "03-run-b": {
+    "file": "qwen/03-run-b.webp",
+    "w": 248,
+    "h": 290,
+    "ax": 107.8,
+    "ay": 288.2
+   },
+   "04-jump": {
+    "file": "qwen/04-jump.webp",
+    "w": 268,
+    "h": 277,
+    "ax": 117.8,
+    "ay": 336.5
+   },
+   "05-fall": {
+    "file": "qwen/05-fall.webp",
+    "w": 269,
+    "h": 288,
+    "ax": 117.8,
+    "ay": 336.5
+   },
+   "06-light1-windup": {
+    "file": "qwen/06-light1-windup.webp",
+    "w": 257,
+    "h": 286,
+    "ax": 112.3,
+    "ay": 284.2
+   },
+   "07-light1-strike": {
+    "file": "qwen/07-light1-strike.webp",
+    "w": 282,
+    "h": 279,
+    "ax": 124.6,
+    "ay": 277.7
+   },
+   "08-light2-strike": {
+    "file": "qwen/08-light2-strike.webp",
+    "w": 259,
+    "h": 292,
+    "ax": 113.5,
+    "ay": 290.2
+   },
+   "09-light3-strike": {
+    "file": "qwen/09-light3-strike.webp",
+    "w": 288,
+    "h": 278,
+    "ax": 127.7,
+    "ay": 276.7
+   },
+   "10-heavy-windup": {
+    "file": "qwen/10-heavy-windup.webp",
+    "w": 280,
+    "h": 291,
+    "ax": 123.6,
+    "ay": 289.7
+   },
+   "11-heavy-strike": {
+    "file": "qwen/11-heavy-strike.webp",
+    "w": 280,
+    "h": 270,
+    "ax": 123.6,
+    "ay": 268.6
+   },
+   "12-launcher": {
+    "file": "qwen/12-launcher.webp",
+    "w": 273,
+    "h": 288,
+    "ax": 120.2,
+    "ay": 336.5
+   },
+   "13-dash": {
+    "file": "qwen/13-dash.webp",
+    "w": 269,
+    "h": 271,
+    "ax": 118.1,
+    "ay": 269.8
+   },
+   "14-skill": {
+    "file": "qwen/14-skill.webp",
+    "w": 279,
+    "h": 291,
+    "ax": 123.4,
+    "ay": 289.2
+   },
+   "15-ultimate": {
+    "file": "qwen/15-ultimate.webp",
+    "w": 210,
+    "h": 291,
+    "ax": 88.6,
+    "ay": 289.7
+   },
+   "16-hurt": {
+    "file": "qwen/16-hurt.webp",
+    "w": 260,
+    "h": 282,
+    "ax": 113.8,
+    "ay": 280.6
+   }
+  }
+ }
+}
