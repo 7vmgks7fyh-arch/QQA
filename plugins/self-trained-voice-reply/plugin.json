@@ -1,0 +1,57 @@
+{
+  "id": "self-trained-voice-reply",
+  "name": "自训练语音回复",
+  "version": "2.0.0",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "调用本机 GPT-SoVITS API，用用户自行训练和配置的中文、日语音色发送 QQ 原生语音。插件包不含录音、模型或可执行文件。",
+  "author": "QQ Agent User",
+  "enabledByDefault": false,
+  "capabilities": [],
+  "requires": [],
+  "settings": {
+    "configPath": "",
+    "apiUrl": "http://127.0.0.1:9880",
+    "maxChars": 80,
+    "fileTtlMinutes": 15,
+    "pathStyle": "file-url"
+  },
+  "configSchema": {
+    "configPath": {
+      "type": "string",
+      "label": "音色配置文件",
+      "description": "配套训练工具生成的 config.json；留空时读取 %LOCALAPPDATA%\\QQAgentVoice\\config.json。"
+    },
+    "apiUrl": {
+      "type": "string",
+      "label": "GPT-SoVITS API",
+      "description": "本机 GPT-SoVITS API 地址，默认 http://127.0.0.1:9880。"
+    },
+    "maxChars": {
+      "type": "number",
+      "label": "单条语音最长字数",
+      "description": "超出会截断，默认 80。"
+    },
+    "fileTtlMinutes": {
+      "type": "number",
+      "label": "临时语音保留时间",
+      "description": "单位为分钟，默认 15。"
+    },
+    "pathStyle": {
+      "type": "enum",
+      "values": ["file-url", "plain"],
+      "label": "发送路径格式",
+      "description": "协议端不接受 file URL 时改成 plain。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "voice-note",
+        "title": "语音",
+        "priority": 34,
+        "content": "想用声音进行简短闲聊、打招呼、安慰或接梗时，可调用 self-trained-voice-reply__send_voice。中文和日语会自动选择用户自己训练的音色，也可传 language=zh 或 language=ja。查询、办事、解释、报数字和讲代码时使用文字。语音内容应为纯口语，不含 Markdown、表情符号或括号动作。已经发过语音时不要再用文字复述相同内容。"
+      }
+    ]
+  }
+}

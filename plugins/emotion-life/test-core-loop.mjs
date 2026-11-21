@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'qqa-core-loop-'));process.env.QQ_AGENT_DATA_DIR=dir;
+const mod=await import('./index.js'),i=mod.internals,tools=new Map();
+const cfg={enabled:true,injectContext:true,cognitionEnabled:true,ownerQQ:'test',adultStateEnabled:false,lewdEnabled:false,cycleEnabled:false,proactiveGreetings:false,thresholdAlerts:false};
+mod.setup({config:()=>cfg,registerTool:t=>tools.set(t.id,t),log:()=>{},warn:()=>{},capability:()=>undefined});
+const originalNow=Date.now;
+try{
+ let clock=originalNow();Date.now=()=>clock;
+ const a=i.ensureState('private:clock-a'),b=i.ensureState('private:clock-b');a.values['开心']=65;b.values['开心']=65;a.values['体温']=37;b.values['体温']=37;
+ a.lastNaturalAt=b.lastNaturalAt=clock-1800000;
+ i.refreshStatusForCard('private:clock-a');i.naturalTick({chatKey:'private:clock-b',proactive:false});
+ assert.deepEqual(a.values,b.values,'query and background timer use identical settlement');
+ assert.ok(Math.abs(a.values['开心']-(65-0.35*0.5))<1e-8,'one elapsed-hours multiplication, no quadratic scaling');
+ assert.ok(Math.abs(a.values['体温']-36.995)<1e-8,'natural temperature adds delta rather than replacing body temperature');
+ const settled=JSON.stringify({v:a.values,h:a.history.length});i.refreshStatusForCard('private:clock-a');assert.equal(JSON.stringify({v:a.values,h:a.history.length}),settled,'same timestamp query adds no drift');
+ const audit=i.ensureState('private:audit');audit.values['开心']=99;
+ const res=i.applyDelta({开心:10,未知状态:10,精力:NaN},'audit test','private:audit',{eventId:'audit-one'});assert.ok(Math.abs(res.delta['开心']-0.6)<1e-8);assert.equal(audit.history.at(-1).delta['开心'],res.delta['开心']);assert.equal(audit.history.at(-1).requestedDelta['开心'],10);assert.equal('未知状态' in audit.values,false);
+ assert.equal(i.applyDelta({开心:-10},'retry','private:audit',{eventId:'audit-one'}).duplicate,true);assert.equal(audit.values['开心'],res.after['开心']);
+ const ctx={chatKey:'private:test',kind:'private',sessionId:'core-one',userId:'test',triggerEntries:[{text:'我喜欢咖啡',senderId:'test',messageId:'memory-one'}]};
+ await mod.hooks['before-context'](ctx);const messages=[{role:'system',content:'fixture'},{role:'user',content:'我喜欢咖啡'}];await mod.hooks['before-llm-messages']({...ctx,messages});
+ await mod.hooks['after-reply']({...ctx,status:'done',sent:[{type:'text',text:'记住了'}]});
+ const memory=JSON.parse((await tools.get('memory_evidence').execute(ctx,{action:'search',query:'咖啡'})).content);assert.ok(memory.hits[0].id);assert.equal(memory.hits[0].source.messageId,'memory-one');
+ const edit={...ctx,sessionId:'core-correction',triggerEntries:[{text:'更正，我喜欢茶',senderId:'test',messageId:'memory-two'}]};
+ const corrected=await tools.get('memory_evidence').execute(edit,{action:'correct',id:memory.hits[0].id,quote:'更正，我喜欢茶',content:'我喜欢茶'});assert.equal(JSON.parse(corrected.content).ok,true);
+ assert.equal(JSON.parse((await tools.get('memory_evidence').execute(edit,{action:'search',query:'咖啡'})).content).hits.length,0);
+ const task={...ctx,sessionId:'task-one',triggerEntries:[{text:'帮我整理学习计划',senderId:'test',messageId:'task-one'}]};await mod.hooks['before-context'](task);await mod.hooks['before-llm-messages']({...task,messages:[{role:'system',content:'fixture'},{role:'user',content:'帮我整理学习计划'}]});await mod.hooks['after-reply']({...task,status:'done',sent:[{type:'text',text:'计划如下'}]});
+ const list=JSON.parse((await tools.get('cognition_goal').execute(task,{action:'list'})).content);const goal=list.goals.at(-1);assert.equal(goal.status,'awaiting_feedback');
+ const feedback={...task,sessionId:'feedback',triggerEntries:[{text:'结果正确，问题解决了',senderId:'test',messageId:'feedback'}]};const verified=JSON.parse((await tools.get('cognition_goal').execute(feedback,{action:'feedback',goalId:goal.id,quote:feedback.triggerEntries[0].text})).content);assert.equal(verified.status,'verified');
+ cfg.cognitionEnabled=false;const direct={...ctx,sessionId:'independent-receipt'};await mod.hooks['after-reply']({...direct,status:'done',sent:[]});const stateFile=path.join(dir,'emotion-life','state.json'),before=fs.readFileSync(stateFile,'utf8');await mod.hooks['after-reply']({...direct,status:'done',sent:[]});assert.equal(fs.readFileSync(stateFile,'utf8'),before,'whole-reply dedup does not require cognition toggle');
+ i.flushState();const persisted=JSON.parse(fs.readFileSync(stateFile,'utf8'));assert.ok(persisted.chats['private:audit'].appliedStateEvents.includes('audit-one'));assert.ok(persisted.chats['private:test'].processedInteractionIds.includes('memory-one'));
+ console.log('PASS: unified clock/query settlement, no double time scale, temperature delta, actual audit, persisted event IDs, memory correction tools, goal feedback tool and cognition-disabled reply dedup');
+}finally{Date.now=originalNow;mod.dispose();fs.rmSync(dir,{recursive:true,force:true});}

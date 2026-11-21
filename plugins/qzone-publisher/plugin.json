@@ -1,0 +1,13 @@
+{
+  "id": "qzone-publisher",
+  "name": "QQ空间发布器",
+  "version": "1.0.0",
+  "type": "plugin",
+  "apiVersion": 1,
+  "description": "桥接 emotion-life 和 SnowLuma 的 QQ 空间发布能力",
+  "capabilities": ["qzone.publish"],
+  "requires": [],
+  "settings": {
+    "enabled": true
+  }
+}

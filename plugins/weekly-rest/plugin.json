@@ -1,0 +1,95 @@
+{
+  "id": "weekly-rest",
+  "name": "自动停止回复",
+  "version": "1.2.1",
+  "apiVersion": 1,
+  "category": "message",
+  "description": "让指定的私聊或群聊在一周的某几天自动停止回复：被选中的会话在休息日全天消息不记录、不唤醒、不消耗任何 token（原理与设置页白名单一致），第二天自动恢复。主人的号不受限制——「主人账号」里的私聊永远豁免。用法：「休息天数」选周一~周日（可多选），再在「应用休息的群聊 / 私聊」里勾选会话，共享同一组休息天数；下拉选项自动读自「设置→聊天设置」的白名单并同步，不能手输账号。本插件不注册工具、不调用模型，自身零 token 消耗。注意：① 休息日内手动把会话加回白名单，约 1 秒内会被再次移出，临时恢复请用「暂停执行」；② 想永久移出会话：先在下拉里取消勾选（等它回到白名单），再去设置页删除；③ 停用或卸载本插件会立即恢复所有被移出的会话。",
+  "author": "本机定制",
+  "enabledByDefault": true,
+  "capabilities": [
+    "chat.rest-state"
+  ],
+  "requires": [],
+  "permissions": [
+    "web_fetch"
+  ],
+  "settings": {
+    "restDays": [],
+    "restGroups": [],
+    "restPrivate": [],
+    "masters": [],
+    "paused": false,
+    "resolveNames": true
+  },
+  "configSchema": {
+    "restDays": {
+      "type": "multiselect",
+      "label": "休息天数（每周）",
+      "values": [
+        {
+          "value": "1",
+          "label": "周一"
+        },
+        {
+          "value": "2",
+          "label": "周二"
+        },
+        {
+          "value": "3",
+          "label": "周三"
+        },
+        {
+          "value": "4",
+          "label": "周四"
+        },
+        {
+          "value": "5",
+          "label": "周五"
+        },
+        {
+          "value": "6",
+          "label": "周六"
+        },
+        {
+          "value": "7",
+          "label": "周日"
+        }
+      ],
+      "description": "选中的星期几，下面两份名单里的会话统一休息（当天 00:00~24:00）。留空 = 谁都不休息。"
+    },
+    "restGroups": {
+      "type": "multiselect",
+      "label": "应用休息的群聊",
+      "values": [],
+      "description": "选项自动来自「设置→聊天设置」的白名单，白名单加群后这里约 30 秒内自动多出来；不能手输群号。"
+    },
+    "restPrivate": {
+      "type": "multiselect",
+      "label": "应用休息的私聊",
+      "values": [],
+      "description": "选项自动来自白名单里的私聊，随白名单自动更新；不能手输 QQ 号。"
+    },
+    "masters": {
+      "type": "multiselect",
+      "label": "主人账号（不受限制）",
+      "values": [],
+      "description": "名单里的私聊永远不会被停止回复——就算误勾进上面的「应用休息的私聊」也会被豁免。建议把主人自己的 QQ 放进来。"
+    },
+    "paused": {
+      "type": "boolean",
+      "label": "暂停执行（全部临时恢复）",
+      "description": "开启后约 1 秒内：把所有被本插件移出的会话加回白名单，并且不再按休息日移出。相当于给本插件自己放个假，不用关掉插件本体。"
+    },
+    "resolveNames": {
+      "type": "boolean",
+      "label": "用群名/昵称作为选项标签",
+      "description": "开启后通过本机控制台接口查询群名/好友昵称，让下拉选项好认一些。需要 QQ 已登录；查询失败时自动退回用账号数字做标签，不影响功能。"
+    },
+    "_notice": {
+      "type": "internal",
+      "label": "白名单里还没有会话",
+      "description": "请先在「设置 → 聊天设置 → 白名单」里添加群聊/私聊。添加后约 30 秒内上面的下拉里会自动出现它们。"
+    }
+  }
+}

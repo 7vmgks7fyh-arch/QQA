@@ -1,0 +1,169 @@
+{
+  "id": "weather-card",
+  "name": "天气播报",
+  "version": "1.6.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "天气查询与每日播报：查天气回一张天气卡图片（一行一个地区：图标、当前温度、体感、湿度、风向风力、气压、日落、空气质量、宜/不宜），支持多地区；「今日温度区间」和「未来三天」是两个独立开关，想开哪个开哪个；还可加未来 24 小时逐小时走势、以及今日「宜 / 不宜」（运动、洗车、钓鱼、旅游、晾晒等生活指数，仅和风天气支持）。卡片上会标注数据更新时刻，以及数据源实际解析到的地点（跟查询名不一致时）。数据源可换：默认 wttr.in（免密钥），也可选 OpenWeatherMap、和风天气，或自建接口（自己填 URL 模板 + 字段映射）。可设置每天定时把天气卡自动发到指定群。【指令方法】QQ 里发「\\天气」「今天天气怎么样」「上海天气」即可；地区列表在插件设置 regions 里配置，逗号或换行分隔都行。",
+  "author": "QQ Agent",
+  "entry": "index.js",
+  "permissions": [
+    "web_fetch"
+  ],
+  "enabledByDefault": true,
+  "capabilities": [],
+  "settings": {
+    "enabled": true,
+    "source": "wttr",
+    "apiKey": "",
+    "apiHost": "",
+    "todayRange": true,
+    "forecast": false,
+    "hourly": true,
+    "sun": true,
+    "indices": false,
+    "dailyRequestLimit": 300,
+    "apiUrl": "",
+    "customMap": "",
+    "customHeaders": "",
+    "regions": "北京",
+    "broadcastTime": "",
+    "broadcastTargets": "",
+    "theme": "dark",
+    "cacheMinutes": 15,
+    "air": false
+  },
+  "configSchema": {
+    "source": {
+      "type": "enum",
+      "label": "天气数据源",
+      "description": "wttr = wttr.in（免密钥、开箱即用，但省份名会解析到随机小地方）；openweather = OpenWeatherMap（需 Key）；qweather = 和风天气（需 Key + 专属 API Host，国内地名最准、支持到县级。⚠️ 按量计费：每月 5 万次免费额度，超出按 ¥0.0007/次 计费，不拦截，想省钱就别开「预报」）；custom = 自建或其他接口（填下面的 URL 模板与字段映射）。换数据源后旧缓存立即失效。",
+      "values": [
+        "wttr",
+        "openweather",
+        "qweather",
+        "custom"
+      ]
+    },
+    "apiKey": {
+      "type": "string",
+      "label": "API Key",
+      "description": "openweather / qweather / 自建接口用到。自建接口时会被填进 URL 模板的 {key} 占位符。用 wttr 时留空即可。",
+      "secret": true
+    },
+    "apiHost": {
+      "type": "string",
+      "label": "和风天气 API Host",
+      "description": "仅数据源 = qweather 时必填。⚠️ 和风已废弃共享域名 devapi/geoapi.qweather.com，改用每个账号独有的 API Host（形如 xxxx.re.qweatherapi.com）。获取：控制台 https://console.qweather.com/setting 的「设置」页，复制 API Host 填这里（只填域名，不用写 https://）。填错或填旧域名会返回 403 Invalid Host。",
+      "placeholder": "xxxx.re.qweatherapi.com"
+    },
+    "todayRange": {
+      "type": "boolean",
+      "label": "附带今日温度区间（今天最高/最低）",
+      "description": "默认开。跟「未来三天」是**两个独立开关**：只开这个 → 地区名下面多一行「今天 18~29°」；两个都开 → 卡片上出现「今天/明天/后天」三格。「今天」这一格归这个开关管，不归「未来三天」管。wttr.in / OpenWeatherMap / 自建接口一次请求本来就带当天温度区间，**开这个不花钱**；只有和风天气会因此多一次请求（见下面「未来三天」里的省钱说明）。"
+    },
+    "forecast": {
+      "type": "boolean",
+      "label": "附带未来三天预报（明天/后天的温度区间、天气、是否有降水）",
+      "description": "默认关。开了之后卡片上每个地区多出未来几天的小格（同时开了「今日温度区间」就是「今天/明天/后天」三格，只开这个就是「明天/后天」两格），工具返回给模型的摘要里也会带上，可以回答「后天热不热」这类问题。⚠️ 省钱重点（仅和风天气）：今日温度区间和未来三天来自**同一个接口** /v7/weather/3d（本来就返回 3 天，第三天不额外花钱），所以这两个开关**只要开着任意一个就会多花 1 次请求** —— 想彻底省掉这次请求，必须两个都关。每次查询、每个地区多 1 次请求，5 个地区播报一次 = 从 5 次变 10 次。wttr.in / OpenWeatherMap / 自建接口不受影响（一次请求本来就带多天）。和风按量计费（每月 5 万次免费额度，超出按 ¥0.0007/次 计费且不拦截）。"
+    },
+    "hourly": {
+      "type": "boolean",
+      "label": "附带逐小时走势",
+      "description": "默认开。开了之后卡片上多一条逐小时走势（12 个点），工具摘要里也带，可以回答「下午几点最热」「待会儿会不会下雨」。仅和风天气会多花一次请求（/v7/weather/24h），按「地区 + 整点」缓存 —— 同一小时内多次查询只算 1 次，所以 5 个地区播报 3 次 ≈ 15 次/日 ≈ 450 次/月（免费额度 0.9%）。wttr.in / OpenWeatherMap 免费档只有 3 小时粒度，图上会如实标注「每 3 小时」而不是假装逐小时，且不额外花钱。⚠️ 地区超过 3 个时卡片里不画逐小时条（避免卡片过高），但文字摘要里仍然有。"
+    },
+    "sun": {
+      "type": "boolean",
+      "label": "附带日出日落时刻",
+      "description": "默认开。仅和风天气会多花请求：按「地区 + 日期」缓存，每个地区每天最多 1 次（5 个地区 = 5 次/日 ≈ 150 次/月，占免费额度 0.3%，可忽略）。wttr.in / OpenWeatherMap / 自建接口本来就在同一次响应里带日落，不受此项影响、也不额外花钱。日出时刻同样会取，但卡片上只显示日落。"
+    },
+    "indices": {
+      "type": "boolean",
+      "label": "附带今日「宜 / 不宜」生活指数（运动、洗车、钓鱼、旅游、晾晒…）",
+      "description": "默认关。开了之后卡片上每个地区多一行，比如「宜 运动·洗车·晾晒　不宜 钓鱼」（绿=宜、红=不宜），工具摘要里也会带上，可以回答「今天适合洗车吗」「能不能去钓鱼」这类问题。判定依据是各指数自带的等级词（极适宜/适宜/较适宜 vs 较不宜/不宜），所以只有运动、洗车、钓鱼、旅游、晾晒这类「能不能做」的指数会入选；穿衣、紫外线、过敏这种是另一类度量（说的是「热」「弱」「极易发」），不会硬塞进宜/不宜。**仅和风天气支持**（wttr.in / OpenWeatherMap 没有生活指数，自建接口可在字段映射里配 indices 路径）。和风会多花 1 次请求（/v7/indices/1d），但按「地区 + 日期」缓存 —— 每地区每天最多 1 次，5 个地区 = 5 次/日 ≈ 150 次/月，占 5 万次免费额度的 0.3%。"
+    },
+    "dailyRequestLimit": {
+      "type": "number",
+      "label": "每日请求上限（0 = 不限）",
+      "description": "计费保护闸门：当天累计请求数达到上限后就不再请求，直接报错，防止脚本异常循环刷出天价账单（和风超额不拦截、照常扣费）。0 = 不限制。正常用量参考：5 个地区每天播报一次 ≈ 5 次（关预报）+ 少量手动查询，300 足够宽松。查询命中缓存不计入。",
+      "min": 0
+    },
+    "apiUrl": {
+      "type": "string",
+      "label": "自建接口 URL 模板",
+      "description": "仅数据源 = custom 时生效。支持 {region}（地区名，会自动 URL 编码）和 {key}（上面的 API Key）两个占位符。例：https://api.example.com/weather?city={region}&key={key}。必须以 http:// 或 https:// 开头。",
+      "placeholder": "https://api.example.com/weather?city={region}&key={key}"
+    },
+    "customMap": {
+      "type": "string",
+      "label": "自建接口字段映射（JSON）",
+      "description": "仅数据源 = custom 时生效。用点号路径告诉插件去返回 JSON 的哪里取值，数组下标直接写数字。只有 temp 必填，其余留空则该项不显示。例：{\"temp\":\"main.temp\",\"feels\":\"main.feels_like\",\"humidity\":\"main.humidity\",\"wind\":\"wind.speed\",\"text\":\"weather.0.description\",\"todayMax\":\"daily.0.temp.max\",\"todayMin\":\"daily.0.temp.min\",\"tomorrowMax\":\"daily.1.temp.max\",\"tomorrowMin\":\"daily.1.temp.min\",\"tomorrowText\":\"daily.1.weather.0.description\"}。温度按摄氏度、风速按 km/h、气压按 hPa 计。可选追加：windDir（风向，给中文/度数/英文缩写都能转）、pressure（气压）、sunrise/sunset（日出日落，支持 \"18:16\"、\"06:14 PM\"、ISO 三种写法）。多日/逐小时：days（数组路径，取前 3 条）、hours（数组路径，取前 12 条）；内层字段名会自动识别常见写法（tempMax/temp_max/tmax/max/maxtempC、fxTime/dt/time、text/textDay/description…），日期支持 \"2026-09-21\" 和 10 位 unix 秒。",
+      "placeholder": "{\"temp\":\"main.temp\"}"
+    },
+    "customHeaders": {
+      "type": "string",
+      "label": "自建接口额外请求头",
+      "description": "可选。格式「请求头名: 值」，多个用分号隔开，例：X-Api-Key: abc123; Accept: application/json。自建接口走的是普通 fetch —— 地址由你自己配置，不经模型或群友控制，所以不做内网拦截（自建服务部署在局域网是合法用法）。",
+      "placeholder": "X-Api-Key: abc123"
+    },
+    "regions": {
+      "type": "string",
+      "label": "地区列表",
+      "description": "默认查询/播报的地区，逗号、顿号、分号或换行分隔都行（如：北京、上海、杭州西湖），最多 6 个，支持中文地名。查询单独地区不用改这里，直接在 QQ 里说「上海天气」即可。注意：wttr.in 对省份名（广东/山东/宁夏）解析不准，换和风天气或改成具体城市名。",
+      "placeholder": "北京, 上海"
+    },
+    "cacheMinutes": {
+      "type": "number",
+      "label": "数据缓存（分钟）",
+      "description": "同一地区的天气数据缓存多久，避免频繁查询。默认 15，最小 2。跨日自动失效（避免「今天」栏显示成昨天的数据）。卡片底部会显示实际更新时刻。",
+      "min": 2
+    },
+    "broadcastTime": {
+      "type": "string",
+      "label": "每日播报时间",
+      "description": "如 07:30。留空 = 不自动播报。到点把天气卡发到下面的目标群。**支持填多个**：逗号/顿号/分号/空格分隔（如 09:30,12:30,21:30），每个时间点当天各播一次。⚠️ 机器人必须在那个时间点处于运行状态，错过了不会补发。",
+      "placeholder": "09:30, 12:30, 21:30"
+    },
+    "broadcastTargets": {
+      "type": "string",
+      "label": "播报发到哪些群",
+      "description": "逗号、分号或空格分隔的群号（如 123456789,1107928133）。每日播报时间到点发送。",
+      "placeholder": "123456789"
+    },
+    "theme": {
+      "type": "string",
+      "label": "卡片配色",
+      "description": "dark 深色（默认）/ light 浅色。"
+    },
+    "enabled": {
+      "type": "boolean",
+      "label": "启用天气查询",
+      "description": "关闭后不响应查询、不做定时播报。"
+    },
+    "air": {
+      "type": "boolean",
+      "label": "附带空气质量（AQI、等级、PM2.5）",
+      "description": "默认关。开了之后卡片上每个地区多一行「空气 优 · AQI 44 · PM2.5 8」，等级按 AQI 着色（优=绿、良=黄、轻度=橙、中度=红、重度=紫、严重=褐），工具摘要里也会带，可以回答「今天空气怎么样」「能户外跑步吗」。**仅和风天气支持**（用的是 /airquality/v1/current，按经纬度查；城市查询本来就返回经纬度，不额外花请求）。wttr.in / OpenWeatherMap 没接（OW 的空气质量是另一个接口且要付费档），自建接口可在字段映射里配 air 路径。和风会多花 1 次请求，按「地区 + 整点」缓存 —— 3 次播报落在不同小时，5 个地区 ≈ 15 次/日 ≈ 450 次/月，占 5 万次免费额度的 0.9%。注意：香港等境外地区给的是当地标准（实测 AQHI (HK)=5「中」），卡片上会标出标准名，因为跟内地 0-500 的 AQI 不是一个量级，不能横向比数字。"
+    }
+  },
+  "prompt": {
+    "when": "当用户问天气时——例如「\\天气」「今天天气怎么样」「现在多少度」「上海天气」「明天会下雨吗」「杭州冷不冷」。",
+    "examples": [
+      "\\天气",
+      "今天天气怎么样？",
+      "上海现在多少度？",
+      "明天会下雨吗？",
+      "今天适合洗车吗？"
+    ],
+    "instruction": "调用 get_weather_card 工具即可 —— 天气卡图片由工具**直接发送到当前会话**，不要再用发送工具转发或复述。用户点名了地区（如「上海天气」）就传 region（多个用逗号分隔），没点名就不传（用插件设置的地区列表）。工具返回后最多用一句自然的话带过（如「北京 20 度，轻度霾」），不要复述卡片全部内容。如果返回结果里标注了「数据源解析为 XX」且与用户问的地方不是同一个地方，要如实提醒一句查到的可能是另一个地方。摘要里给了「宜 / 不宜」就直接据此回答「今天适合洗车吗」「能不能去钓鱼」「适合户外运动吗」，并可以引用摘要里给的原因；没开生活指数或摘要里没有的别编。摘要里给了空气质量（如「空气 优，AQI 44，PM2.5 8」）就直接据此回答「今天空气怎么样」「能户外跑步吗」「要不要戴口罩」，没开或摘要里没有就如实说没取空气质量、别猜。⚠️ 如果 AQI 前面带的不是「AQI」而是别的标准名（如「AQHI (HK)」），说明那是当地标准，跟内地 0-500 的 AQI **不是一个量级**，回答时不要拿它跟内地的数字比大小，也不要换算。摘要里没给到的信息一律如实说查不到、别外推：没给今日温度区间（用户关了这项）就别说「今天最高 30 度」；没给未来三天（用户关了预报）就说当前只取了实况、没开预报，不要凭空估算或编温度；给了未来几天和逐小时就直接据此回答，没给到的时间段（比如只到后天却问大后天、只到未来 24 小时却问明天晚上）也如实说查不到。卡片上「每 N 小时」表示数据源只有 N 小时粒度，回答时别说成逐小时。"
+  },
+  "tools": [
+    {
+      "id": "get_weather_card",
+      "name": "查天气",
+      "description": "查天气并发一张天气卡图片到当前会话（一行一个地区）。可传 region 指定地区（支持多个，逗号分隔）。图片由工具直接发出。",
+      "category": "utility",
+      "icon": "🌤️"
+    }
+  ]
+}

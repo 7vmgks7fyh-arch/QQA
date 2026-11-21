@@ -1,0 +1,85 @@
+{
+  "id": "zimage-turbo",
+  "name": "OpenAI 文生图",
+  "version": "2.0.0",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "使用 OpenAI Images API 或兼容 OpenAI 的端点生成图片，并自动发送到当前 QQ 私聊或群聊。",
+  "author": "QQ Agent",
+  "enabledByDefault": true,
+  "capabilities": [
+    "image.generate"
+  ],
+  "permissions": [
+    "web_fetch"
+  ],
+  "settings": {
+    "apiKey": "",
+    "baseUrl": "https://api.openai.com/v1",
+    "model": "gpt-image-1",
+    "size": "1024x1024",
+    "quality": "auto",
+    "responseFormat": "b64_json",
+    "timeoutMs": 180000,
+    "negativePrompt": "",
+    "proxyUrl": "http://127.0.0.1:7890"
+  },
+  "configSchema": {
+    "apiKey": {
+      "type": "string",
+      "label": "OpenAI API Key",
+      "description": "填写 OpenAI API Key，或填写 OpenAI-compatible 服务商提供的 Key。",
+      "secret": true
+    },
+    "baseUrl": {
+      "type": "string",
+      "label": "OpenAI-compatible Base URL",
+      "description": "默认 https://api.openai.com/v1；兼容端点通常填写到 /v1，例如 https://ai.11na.cn/v1。"
+    },
+    "model": {
+      "type": "string",
+      "label": "图片模型",
+      "description": "默认 gpt-image-1；兼容端点按其支持的图片模型填写。"
+    },
+    "size": {
+      "type": "string",
+      "label": "图片尺寸",
+      "description": "例如 1024x1024、1536x1024。"
+    },
+    "quality": {
+      "type": "enum",
+      "values": ["auto", "low", "medium", "high"],
+      "label": "图片质量"
+    },
+    "responseFormat": {
+      "type": "string",
+      "label": "响应格式",
+      "description": "OpenAI 推荐 b64_json；部分兼容端点可填写 url。"
+    },
+    "timeoutMs": {
+      "type": "number",
+      "label": "生成超时毫秒",
+      "description": "默认 180000，即 3 分钟。"
+    },
+    "negativePrompt": {
+      "type": "string",
+      "label": "默认负面提示词",
+      "description": "可选，例如 blurry, low quality, distorted hands。"
+    },
+    "proxyUrl": {
+      "type": "string",
+      "label": "出口代理",
+      "description": "默认 http://127.0.0.1:7890；填 direct / none / off 表示直连。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "openai-image-usage",
+        "title": "OpenAI 文生图",
+        "priority": 62,
+        "content": "【画图唯一入口】用户要求画图、生成图片、来一张图、画个XX 时，必须调用 zimage-turbo__generate（OpenAI 文生图），把描述整理成 prompt。图片由该工具直接发到当前会话：不要再调 find_image / search_image / pixiv_image，也不要再调发送工具，不要描述画面内容。没有 draw 这个工具，不要试着调它。只有用户明确要求找现成图片、搜图或发个表情包时，才使用搜索类工具。"
+      }
+    ]
+  }
+}

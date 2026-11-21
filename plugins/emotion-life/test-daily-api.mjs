@@ -1,0 +1,32 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qq-daily-api-'));
+process.env.QQ_AGENT_DATA_DIR = dir;
+try {
+  fs.mkdirSync(path.join(dir, 'emotion-life'));
+  fs.writeFileSync(path.join(dir, 'config.json'), JSON.stringify({ ownerQQ: '1000000000' }));
+  const { dailyOf } = await import('../../src/remote-api.js');
+  const now = Date.now();
+  const d = new Date(now);
+  const date = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const save = c => fs.writeFileSync(path.join(dir, 'emotion-life', 'state.json'), JSON.stringify({chats:{'private:1000000000':c}}));
+  save({ wardrobe: {date, outfit:'白色卫衣'}, mealPlan: {date, meals:{lunch:'牛肉面'}}, heart:[{text:'挂念',at:now,spokenAt:now}], micro:{items:[{text:'低头',at:now,ttl:90000}]} });
+  let r = dailyOf();
+  assert.equal(r.wardrobe.name, '白色卫衣');
+  assert.equal(r.meals[0].statusLabel, '计划');
+  assert.equal(r.heart[0].held, '已经说出口');
+  assert.equal(r.micro.length, 1);
+  save({wardrobe:{date,outfitName:'衬衫'},mealPlan:{date,decided:{dinner:{name:'米饭',status:'eat'}}},heart:{items:[{text:'旧结构心事',at:now,expiresAt:now+90000}]}});
+  r = dailyOf();
+  assert.equal(r.wardrobe.name,'衬衫');
+  assert.equal(r.meals[0].statusLabel,'已吃');
+  assert.equal(r.heart.length,1);
+  save({daily:{date,outfit:'外套',meals:['包子']},wardrobe:{date:'2000-01-01',outfit:'旧衣'},mealPlan:{date:'2000-01-01',meals:{lunch:'旧饭'}}});
+  r = dailyOf();
+  assert.equal(r.wardrobe.name,'外套');
+  assert.equal(r.meals.length,1);
+  assert.equal(r.meals[0].name,'包子');
+  console.log('daily API: current, legacy, fallback and date isolation passed');
+} finally { fs.rmSync(dir,{recursive:true,force:true}); }

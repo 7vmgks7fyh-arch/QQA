@@ -1,0 +1,63 @@
+# ===== 敏感数据：聊天记录、记忆、含 API Key 的配置 =====
+data/
+data-shared/
+plugins/*/data/
+skills/*/data/
+voice/config.json
+voice/certs/
+*.key
+*.pem
+*.pfx
+*.p12
+.env
+.env.*
+community.key
+
+# ===== 第三方独立项目 / 不可再分发的素材 =====
+# SnowLuma：第三方项目，自带 EULA，使用者自行下载
+snowluma/
+# 大肥鱼 / DeepSeek-chan 模型：仅供学习参考，不得再分发
+ui/assets/layered-deepseek/
+
+# ===== 依赖 =====
+node_modules/
+
+# ===== 备份与旧版本（本地留存即可）=====
+_brain-backups/
+_old-plugins/
+_old-skills/
+_plugin-backups/
+_ui-backups/
+ui-backup/
+ui.backup-*/
+ui/_ui-backups-*/
+*.bak
+*.bak-*
+
+# ===== 日志、临时、诊断 =====
+*.log
+*.pid
+tmp-diag/
+.trash/
+*.tmp
+
+# ===== AI 协作过程记录 =====
+findings.md
+progress.md
+task_plan.md
+.goal-baseline/
+
+# ===== 打包产物 =====
+dist/
+release/
+runtime/
+*.exe
+*.msi
+
+# ===== 系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp

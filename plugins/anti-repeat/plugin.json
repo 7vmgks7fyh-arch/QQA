@@ -1,0 +1,71 @@
+{
+  "id": "anti-repeat",
+  "name": "打断复读",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "message",
+  "description": "群里出现连续相同内容复读，或一连串 +1 / 加一时，自动发一句打断，打断复读机。不经过模型，0 token。",
+  "author": "local",
+  "enabledByDefault": false,
+  "capabilities": ["status.anti-repeat"],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "groups": "",
+    "threshold": 3,
+    "cooldownSec": 30,
+    "checkIntervalSec": 3,
+    "maxTextLen": 40,
+    "breakPlusOne": true,
+    "breakExact": true,
+    "breakTexts": "打断复读！\n不许复读\n+1 到此为止\n复读机罢工了\n别跟了，散了吧"
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用打断复读",
+      "description": "总开关。关掉后不再扫描、不再发打断。"
+    },
+    "groups": {
+      "type": "string",
+      "label": "目标群号（逗号分隔）",
+      "description": "留空 = 跟随设置页发送白名单里的所有群。只填几个群号 = 只盯这些群（白名单外的会被忽略）。"
+    },
+    "threshold": {
+      "type": "number",
+      "label": "打断阈值",
+      "description": "连续相同内容（或连续 +1）达到几条就打断，默认 3。最少 2。"
+    },
+    "cooldownSec": {
+      "type": "number",
+      "label": "同群冷却（秒）",
+      "description": "同一个群两次打断的最小间隔，防止自己变成复读机，默认 30。"
+    },
+    "checkIntervalSec": {
+      "type": "number",
+      "label": "扫描间隔（秒）",
+      "description": "多久扫一轮群消息存档，默认 3 秒（越小反应越快）。"
+    },
+    "maxTextLen": {
+      "type": "number",
+      "label": "最长复读字数",
+      "description": "超过这个长度的消息不按复读处理（避免长文粘贴误伤），默认 40。"
+    },
+    "breakPlusOne": {
+      "type": "boolean",
+      "label": "打断 +1 链",
+      "description": "开启后，连续的 +1 / ＋1 / 加一 也会被打断。"
+    },
+    "breakExact": {
+      "type": "boolean",
+      "label": "打断相同内容复读",
+      "description": "开启后，连续多条完全相同的短文本会被打断。"
+    },
+    "breakTexts": {
+      "type": "string",
+      "multiline": true,
+      "label": "打断台词（一行一条）",
+      "description": "触发时随机抽一条发出。留空则用内置默认句。"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#0B0B0C" />
+<title>语音通话</title>
+<style>
+  :root {
+    --bg: #0B0B0C;
+    --fg: #F5F5F7;
+    --dim: #8A8A8E;
+    --accent: #0A6CF1;
+    --danger: #E5484D;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+    overscroll-behavior: none;
+  }
+
+  body { display: flex; }
+
+  .call {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    padding: calc(var(--safe-t) + 18px) 22px calc(var(--safe-b) + 22px);
+  }
+
+  header { text-align: center; }
+
+  .name {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: .2px;
+  }
+
+  .status {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--dim);
+  }
+
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #5F5E5A;
+    transition: background .25s;
+  }
+  .dot.busy { background: #B4B2A9; }
+  .dot.ok { background: #30A46C; box-shadow: 0 0 0 3px rgba(48,164,108,.18); }
+  .dot.bad { background: var(--danger); }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    min-height: 0;
+  }
+
+  .orb {
+    --level: 0;
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    background: rgba(10, 108, 241, .16);
+    border: 1px solid rgba(10, 108, 241, .45);
+    transform: scale(calc(1 + var(--level) * 0.14));
+    transition: transform .12s linear, background .3s, border-color .3s;
+  }
+
+  body.live .orb { background: rgba(10, 108, 241, .22); }
+
+  body.speaking .orb {
+    background: rgba(10, 108, 241, .34);
+    border-color: rgba(10, 108, 241, .8);
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(1.02); }
+    50% { transform: scale(1.1); }
+  }
+
+  .hint {
+    font-size: 13px;
+    color: var(--dim);
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  .captions {
+    min-height: 76px;
+    max-height: 26vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 14px;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 2px;
+  }
+
+  .line { word-break: break-word; }
+  .line.me { color: var(--dim); }
+  .line.bot { color: var(--fg); }
+  .line:empty { display: none; }
+  .line.me::before { content: "你："; opacity: .55; }
+  .line.bot::before { content: "她："; opacity: .55; }
+
+  .controls { display: flex; justify-content: center; padding-top: 14px; }
+
+  button#toggle {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    max-width: 320px;
+    height: 56px;
+    border-radius: 28px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    transition: background .25s, transform .12s;
+  }
+
+  button#toggle:active { transform: scale(.985); }
+  button#toggle:disabled { opacity: .55; }
+  body.live button#toggle { background: var(--danger); }
+
+  .warn {
+    position: fixed;
+    left: 12px; right: 12px;
+    top: calc(var(--safe-t) + 10px);
+    z-index: 9;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: #2A1D12;
+    border: 1px solid #55371C;
+    color: #F5C375;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .warn[hidden] { display: none; }
+</style>
+</head>
+<body>
+  <div class="warn" id="warn" hidden></div>
+
+  <main class="call">
+    <header>
+      <div class="name" id="name">小鲸鱼</div>
+      <div class="status"><span class="dot" id="dot"></span><span id="status">未开始</span></div>
+    </header>
+
+    <div class="stage">
+      <div class="orb" id="orb"></div>
+      <div class="hint" id="hint">点下方按钮开始通话，建议戴耳机</div>
+    </div>
+
+    <div class="captions">
+      <div class="line me" id="me"></div>
+      <div class="line bot" id="bot"></div>
+    </div>
+
+    <div class="controls">
+      <button id="toggle">开始通话</button>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

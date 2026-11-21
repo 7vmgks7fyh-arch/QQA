@@ -1,0 +1,46 @@
+{
+  "id": "ai-status",
+  "name": "AI状态查询",
+  "version": "1.3.1",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "查询机器人当前状态并发送一张深色状态面板图：模型与渠道显示中文品牌名（deepseek-v4-pro → 深度思索 v4-pro、token.sensenova.cn → 商汤，映射表内置主流厂商可随时补充）、今日 token 用量与缓存命中率、今日花费、今日会话、运行时长、DeepSeek 峰谷时段与转档倒计时、日志告警、最近节日倒计时。图片由工具直接发出（渲染失败自动回退 6 行文字卡）。",
+  "author": "QQ Agent",
+  "entry": "index.js",
+  "permissions": [],
+  "enabledByDefault": true,
+  "capabilities": [],
+  "settings": {},
+  "configSchema": {},
+  "prompt": {
+    "when": "当用户发送「/状态」「状态」「AI状态」「今日用量」「用了多少token」「当前模型」「花了多少钱」「烧了多少钱」「今天成本」「峰谷」「高峰时段」「什么时候贵」「是不是高峰」「运行多久了」「日志」「告警」「快到什么节了」「还有几天过节」等指令，或询问机器人的运行状态、模型、token 消耗、花费、峰谷时段、运行时长、节日倒计时时",
+    "examples": [
+      "/状态",
+      "AI现在用的什么模型？",
+      "今天用了多少token？",
+      "今天花了多少钱？",
+      "现在是不是高峰时段？",
+      "机器人运行多久了？",
+      "距离中秋还有几天？"
+    ],
+    "instruction": "调用 get_ai_status 工具即可 —— 状态面板图由工具**直接发送到当前会话**，不需要（也不要）再调用 send_message 转发或复述面板内容。工具返回的 content 里有几个关键数字，最多用一句简短自然的话带过即可。用户明确要文字版时可传 format:\"text\"，此时返回 6 行文字卡，必须原样整条发送（messages 传单个字符串，严禁拆分或改写）。"
+  },
+  "tools": [
+    {
+      "id": "get_ai_status",
+      "name": "查看AI状态",
+      "description": "查询机器人状态并把一张深色状态面板图直接发到当前会话（模型、今日 token 用量与缓存命中率、今日花费、今日会话、运行时长、峰谷时段、日志告警、节日倒计时）。图片由本工具自己发出，不要再用发送工具转发。用户明确要文字版时传 format:\"text\"。",
+      "category": "system",
+      "icon": "📊",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "description": "可选：image（默认，发面板图）或 text（发 6 行文字卡）。仅当用户明确要文字时才传 text。"
+          }
+        }
+      }
+    }
+  ]
+}

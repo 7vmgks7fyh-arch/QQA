@@ -1,0 +1,84 @@
+{
+  "id": "thinking-toggle-pro",
+  "name": "通用思考控制",
+  "version": "2.1.1",
+  "apiVersion": 1,
+  "category": "model",
+  "description": "按端点方言下发正确的思考参数，一个开关管所有模型（不用去翻系统 API 设置）。先认方言再写字段：百炼/DashScope 用 enable_thinking + thinking_budget，DeepSeek 官方用 thinking:{type} + reasoning_effort，Claude 用 thinking.budget_tokens，Gemini 用 thinking_config，OpenRouter 用 reasoning，OpenAI o 系/xAI 用 reasoning_effort，Ollama 用 think，自建/未知端点不发思考参数（宁可没有思考，也别多发未知字段把网关打 400）。模式：smart = 智能思考（默认，纯本地判断消息复杂度，自动选 关闭/低/中/高 四档，不额外调用模型 token）；on = 强制开启；off = 强制关闭；auto = 完全不干预（内核与模型默认说了算）。on/off/smart 会先摘掉 body 里内核已写的思考字段再写自己的，避免同一请求里出现互相矛盾的参数；auto 一个字段都不碰。smart 判据：明确要求（认真分析/简单回答）、任务类型（数学、代码排错、方案设计、多条件比较、长文分析）、约束数量、不确定性、风险性、是否已进入工具循环、简单行为（整句问候/应答/纯表情直接关闭）。诊断日志前缀 [通用思考]，可看到方言、档位、预算与命中原因。诊断文件：data/thinking-toggle-pro.log。",
+  "author": "本地自建",
+  "enabledByDefault": true,
+  "capabilities": [
+    "llm.request-params"
+  ],
+  "requires": [],
+  "settings": {
+    "mode": "smart",
+    "budget": 0,
+    "effort": "",
+    "smartLowBudget": 512,
+    "smartMidBudget": 1024,
+    "smartHighBudget": 2048,
+    "smartEffort": true,
+    "judgeOff": true,
+    "toolLoopBoost": true,
+    "dialect": "auto",
+    "verbose": true
+  },
+  "configSchema": {
+    "mode": {
+      "type": "string",
+      "label": "思考模式",
+      "description": "smart = 智能思考（本地判档，默认）；on = 强制开启思考；off = 强制关闭思考；auto = 完全不干预（内核与模型默认说了算）。"
+    },
+    "dialect": {
+      "type": "string",
+      "label": "端点方言",
+      "description": "auto = 自动识别（默认）。识别不准时手动指定：dashscope / deepseek / qwen / glm / anthropic / gemini / openrouter / openai-o / xai / ollama / local-openai / generic。"
+    },
+    "budget": {
+      "type": "number",
+      "label": "手动思考预算（token）",
+      "description": "仅 on 模式生效。0 = 不指定预算；正数 = 单轮思考长度上限（仅预算类方言：百炼/千问/Claude/Gemini/OpenRouter 有效）。"
+    },
+    "effort": {
+      "type": "string",
+      "label": "手动推理强度",
+      "description": "仅 on 模式生效。留空 = 不下发强度（跟随模型默认，DeepSeek 这类模型本身就是 high）。可填 low / medium / high / max（会按方言就近映射）。"
+    },
+    "smartLowBudget": {
+      "type": "number",
+      "label": "智能·低强度预算",
+      "description": "简单任务每轮思考预算（默认 512）。"
+    },
+    "smartMidBudget": {
+      "type": "number",
+      "label": "智能·中强度预算",
+      "description": "中等任务每轮思考预算（默认 1024）。"
+    },
+    "smartHighBudget": {
+      "type": "number",
+      "label": "智能·高强度预算",
+      "description": "复杂任务每轮思考预算（默认 2048）。"
+    },
+    "smartEffort": {
+      "type": "boolean",
+      "label": "智能档同时下发推理强度",
+      "description": "开启时，支持强度参数的方言（DeepSeek/OpenAI o 系/xAI/OpenRouter）会按档位下发 low/high/max；关掉则只发预算、不发强度。"
+    },
+    "judgeOff": {
+      "type": "boolean",
+      "label": "判定类调用强制关闭思考",
+      "description": "调用方显式标记 thinkingMode=off（判分类请求）时，显式下发关闭思考参数，避免混合思考模型默认开着思考白烧 CoT。"
+    },
+    "toolLoopBoost": {
+      "type": "boolean",
+      "label": "工具循环升档",
+      "description": "历史里已出现工具调用/工具结果时，说明这一轮是多步任务的一环，升到高强度。工具目录本身（常驻的 web_search 等）不计分。"
+    },
+    "verbose": {
+      "type": "boolean",
+      "label": "输出诊断日志",
+      "description": "每次请求写一行诊断到 data/thinking-toggle-pro.log（时间、模式、档位、分数、原因、实际下发的参数字段、消息片段）。本应用的 api.log 在打包版里没有去处（无控制台、logger 不收插件 console），所以诊断走独立文件才能看得见。关掉可减少磁盘写入。"
+    }
+  }
+}

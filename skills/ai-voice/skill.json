@@ -1,0 +1,174 @@
+{
+  "id": "ai-voice",
+  "name": "AI 语音",
+  "version": "2.3.1",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "把一句话合成语音直接发进会话。两种后端：本机 VoxCPM 按参考音频克隆音色；或远程 GPT-SoVITS 用陪伴页数字人的同一个音色（角色原声，只念日语，10~20 秒）。协议端自动转成 QQ 语音格式。群友明确要求语音时才用。对外提供 ai-voice.synthesize 能力，供定时提醒等技能提前合成语音。",
+  "author": "QQ Agent",
+  "enabledByDefault": true,
+  "capabilities": [
+    "ai-voice.synthesize"
+  ],
+  "requires": [],
+  "permissions": [
+    "web_fetch"
+  ],
+  "settings": {
+    "referenceAudio": "D:\\AI\\qqagent\\QQ Agent\\resources\\app\\skills\\ai-voice\\assets\\ref_A410_audio.wav",
+    "serverBase": "http://127.0.0.1:7860",
+    "serverDir": "D:\\AI\\hear",
+    "pythonCmd": "python",
+    "autoStart": true,
+    "maxChars": 50,
+    "styleHint": "年轻女性嗓音，中高音域，音色轻盈柔和清澈，带明显空气感与细腻高频质感，中等偏轻的气声，薄薄一层呼吸感但主体是清晰实声，不虚弱不漏气，中高频柔亮通透无金属质感、不尖锐不刺耳，中频偏薄偏低干净，低频存在感弱，不做厚重磁性御姐音，共鸣以口腔与头腔为主胸腔少，声音靠前贴耳亲近，自然咬字，逗号和句末停顿处有轻微呼气声",
+    "notifyStart": true,
+    "fallbackToDesign": true,
+    "fallbackVoice": "young_female",
+    "cfgValue": 2,
+    "inferenceTimesteps": 16,
+    "seed": 0,
+    "readyTimeoutMs": 300000,
+    "jobTimeoutMs": 600000,
+    "keepOutputs": 30,
+    "backend": "gpt-sovits",
+    "sovitsBase": "http://127.0.0.1:19980",
+    "sovitsLang": "auto",
+    "sovitsSpeed": 1
+  },
+  "configSchema": {
+    "referenceAudio": {
+      "type": "string",
+      "label": "参考音频",
+      "description": "克隆音色的唯一依据，生成结果会尽量贴合它。推荐 10~20 秒干净人声（wav/mp3/m4a/ogg/aac/flac）。文件不在时会退回「回退音色」合成，不会让功能停摆。"
+    },
+    "fallbackVoice": {
+      "type": "enum",
+      "label": "回退音色",
+      "values": [
+        "young_female",
+        "mature_female",
+        "young_male",
+        "steady_male",
+        "energetic_girl",
+        "gentle",
+        "warm_friendly",
+        "lively",
+        "serious",
+        "broadcaster",
+        "storytelling"
+      ],
+      "description": "参考音频缺失时改用的内置音色（young_female=年轻女声，gentle=温柔，steady_male=沉稳男声…）。"
+    },
+    "fallbackToDesign": {
+      "type": "boolean",
+      "label": "参考音频缺失时回退",
+      "description": "开启：参考音频找不到时改用上面的内置音色合成，功能照常；关闭：直接报错，提醒你去修路径。"
+    },
+    "serverBase": {
+      "type": "string",
+      "label": "语音服务地址",
+      "description": "默认 http://127.0.0.1:7860，一般不用改。"
+    },
+    "serverDir": {
+      "type": "string",
+      "label": "语音服务目录",
+      "description": "含 server.py 的目录，默认 D:\\AI\\hear。自动拉起服务、读取生成的 wav 都用它。"
+    },
+    "pythonCmd": {
+      "type": "string",
+      "label": "Python 命令",
+      "description": "拉起服务用的 python，默认 python（已在 PATH 里）。也可填完整路径。"
+    },
+    "autoStart": {
+      "type": "boolean",
+      "label": "自动拉起语音服务",
+      "description": "开启：服务没启动时由本技能在后台静默启动（首次加载模型约 20~60 秒，无窗口）。关闭：服务没开就直接提示你手动启动。"
+    },
+    "maxChars": {
+      "type": "number",
+      "label": "单条语音字数上限",
+      "description": "默认 50。合成跑在 CPU 上，字数越多越慢，QQ 语音也过长不好听。超限时工具会要求模型压短再发，不会硬发。"
+    },
+    "styleHint": {
+      "type": "string",
+      "label": "风格提示（音色+停顿气息）",
+      "description": "克隆时附加给模型的唯一指令。默认=年轻女性、中高音域、轻盈清澈、薄气声、高空气感、中频偏薄、低频弱、口腔头腔共鸣、靠前贴耳，并在逗号句末停顿处带轻微呼气声（S1 定稿版）。留空 = 完全纯克隆。不要写括号。"
+    },
+    "notifyStart": {
+      "type": "boolean",
+      "label": "合成前先打声招呼",
+      "description": "开启后动手合成前先发一句「🎙 正在合成语音，稍等…」。单条要等 30~90 秒，不说一声会被当成机器人卡死。"
+    },
+    "cfgValue": {
+      "type": "number",
+      "label": "贴合强度 (0.1~10)",
+      "description": "默认 2。越大越贴合参考音频/条件，过高会不自然。实测 2.0 最贴合参考音色。"
+    },
+    "inferenceTimesteps": {
+      "type": "number",
+      "label": "推理步数 (1~100)",
+      "description": "默认 16。越低越快但毛刺越多，CPU 上 16 步约 30~50 秒一条。"
+    },
+    "seed": {
+      "type": "number",
+      "label": "随机种子",
+      "description": "默认 0 = 用服务端固定种子（20260930），每次结果完全一致。想换一版不同抽样的音色就改成别的正整数（如 1、2、3…），同一数字结果可复现。服务端已支持该参数。"
+    },
+    "readyTimeoutMs": {
+      "type": "number",
+      "label": "等待服务启动超时（毫秒）",
+      "description": "默认 300000（5 分钟）。首次要加载模型，比之后慢很多。"
+    },
+    "jobTimeoutMs": {
+      "type": "number",
+      "label": "单次合成超时（毫秒）",
+      "description": "默认 600000（10 分钟）。超时会取消任务并报错，不会一直挂着。"
+    },
+    "keepOutputs": {
+      "type": "number",
+      "label": "保留语音文件数量",
+      "description": "默认 30，超出自动删最旧的。填 0 = 不清理。"
+    },
+    "backend": {
+      "type": "enum",
+      "label": "合成后端",
+      "values": [
+        "voxcpm",
+        "gpt-sovits"
+      ],
+      "description": "voxcpm=本机 VoxCPM 克隆（要装服务，30~90 秒）；gpt-sovits=陪伴页数字人的角色原声（走 127.0.0.1:19980，10~20 秒）。"
+    },
+    "sovitsBase": {
+      "type": "string",
+      "label": "角色原声服务地址",
+      "description": "GPT-SoVITS 的地址，默认 http://127.0.0.1:19980（SSH 隧道映射到 ECS 的 9880）。隧道断了会报「角色原声服务不可达」。"
+    },
+    "sovitsLang": {
+      "type": "enum",
+      "label": "念读语言",
+      "values": [
+        "auto",
+        "zh",
+        "ja",
+        "en"
+      ],
+      "description": "auto=有假名按日语、否则按中文念。"
+    },
+    "sovitsSpeed": {
+      "type": "number",
+      "label": "语速",
+      "description": "1 为正常语速。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "ai-voice-note",
+        "title": "AI 语音",
+        "priority": 35,
+        "content": "语音有两个嗓子，只在对方明确要求时才开口，其余一律正常文字回复。默认用 mimo-tts__say：1~2 秒出音，中文就用它，对方说「用语音回我」「说句话」「念一下」都调这个。ai-voice__voice_speak 是「她本人的声音」（陪伴页数字人同一个音色），但那个音色是日语训的，**只念日语**：念中文会带很重的日语腔、听起来很怪，所以调用前你要先把中文意思翻成自然的口语日语再传 text，不要音译、不要夹中文；对方明确要原声、要角色本人的声音时才用它，一句要等 10~20 秒。两个工具都要求内容压成一句口语、50 字以内，不带表情符号和 markdown；发完不要把同一句再用文字复述一遍（原声念的是日语时，可以用一句中文把意思带过）。需要「过多久用语音说某句话」时不要自己等待，改调 reminder__set_reminder 并带上 voice:true。"
+      }
+    ]
+  }
+}

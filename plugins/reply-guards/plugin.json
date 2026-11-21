@@ -1,0 +1,75 @@
+{
+  "id": "reply-guards",
+  "name": "回复护栏·复读接梗",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "message",
+  "entry": "index.js",
+  "description": "发送前拦住自己复读/整条旁白/定型短句，群里复读或空呼叫时提示模型接梗。纯 hooks、不改核心。\n\n【怎么用】\n· 装上即生效：同一句 10 分钟内复读会被拦下，并回一句中文理由让模型自己换个说法（不是偷偷丢消息）。\n· 阈值都在下面调；不想要哪条就把对应开关关掉。",
+  "author": "QQ Agent（迁移自 0.2）",
+  "enabledByDefault": true,
+  "capabilities": [
+    "reply.guard-state",
+    "reply.echo-state"
+  ],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "repeatWindowMin": 10,
+    "shortLen": 12,
+    "guardNarration": true,
+    "echoHint": true,
+    "echoMinCount": 3,
+    "echoWindowMin": 10,
+    "bareCallHint": true,
+    "selfRepeatHint": true
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用回复护栏",
+      "description": "关掉后既不拦发送、也不往提示词里加提醒。"
+    },
+    "repeatWindowMin": {
+      "type": "number",
+      "label": "复读窗口（分钟）",
+      "description": "窗口内说过一模一样的话就拦下来，默认 10 分钟（与 0.2 的定型短句闸门同口径）。"
+    },
+    "shortLen": {
+      "type": "number",
+      "label": "短句阈值（字）",
+      "description": "不超过这么多字的句子按「定型短句」从严判定（忽略标点空格），默认 12。"
+    },
+    "guardNarration": {
+      "type": "boolean",
+      "label": "拦旁白/动作描写",
+      "description": "拦住「（沉默）」「（心里想：…）」这类整条都是舞台提示的消息。"
+    },
+    "echoHint": {
+      "type": "boolean",
+      "label": "复读接梗提醒",
+      "description": "群里多人复读同一句时，在提示词里告诉它可以接一句梗。"
+    },
+    "echoMinCount": {
+      "type": "number",
+      "label": "复读判定次数",
+      "description": "同一句在窗口内出现这么多次才算复读，默认 3。"
+    },
+    "echoWindowMin": {
+      "type": "number",
+      "label": "复读判定窗口（分钟）",
+      "description": "默认 10 分钟内的消息。"
+    },
+    "bareCallHint": {
+      "type": "boolean",
+      "label": "空呼叫接上文提醒",
+      "description": "只 @ 了名字、没别的内容时，提醒它别当打招呼、接着上文说。"
+    },
+    "selfRepeatHint": {
+      "type": "boolean",
+      "label": "自我复读提醒",
+      "description": "窗口内同一句已经发过两次以上时，提示它换一句（拦下来后不至于再撞一次）。"
+    }
+  },
+  "prompt": null
+}

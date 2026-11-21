@@ -1,0 +1,15 @@
+{
+  "id": "her-world",
+  "name": "她的一天",
+  "version": "2.0.0",
+  "apiVersion": 1,
+  "type": "plugin",
+  "category": "utility",
+  "entry": "index.js",
+  "main": "index.js",
+  "author": "本机定制",
+  "description": "念头场架构：没有日程表。每天只生成\"她可能想做的事\"（无时间顺序）；心跳每 10 分钟加权随机选（身体信号优先：饿了自然吃饭）；事情有自然长度，做到一半放下是常态；外部事件会打断手头的事、把它推进\"没做完\"池子；注入只说此刻/刚才/没做完，绝不说接下来。",
+  "enabledByDefault": true,
+  "settings": {},
+  "requires": []
+}

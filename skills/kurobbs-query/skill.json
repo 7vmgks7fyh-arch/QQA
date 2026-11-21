@@ -1,0 +1,81 @@
+{
+  "id": "kurobbs-query",
+  "name": "库街区查询",
+  "version": "1.1.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "查《鸣潮》账号在库街区的数据：账号下拥有的角色、角色练度（等级 / 共鸣链 / 武器 / 技能等级 / 声骸）与地图探索度，渲染成一张卡片图直接发到当前会话。**群友每人绑一次自己的库街区 token，就都能查自己的号**（按 QQ 记在本机，也可被群里其他人点名查询）。token 只存在本机，只发给库街区接口，不外传、不写日志。",
+  "author": "本地自建",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "settings": {
+    "token": "",
+    "devCode": "",
+    "did": "",
+    "baseUrl": "",
+    "defaultRole": "",
+    "useOwnerTokenForUnbound": false,
+    "maxRoster": 24,
+    "includeExplore": true,
+    "timeoutMs": 20000
+  },
+  "configSchema": {
+    "token": {
+      "type": "string",
+      "label": "库街区 token",
+      "description": "从库街区 App / 数据终端网页抓包得到的那串 token（请求头里的 token 字段）。只保存在本机这份配置里，代码只把它发给库街区接口，不写进日志、不随消息发出去。",
+      "secret": true
+    },
+    "devCode": {
+      "type": "string",
+      "label": "设备码 devCode",
+      "description": "可选。抓包时请求头里的 devCode / devcode。注意库街区有两套写法：账号类接口是 32~40 位十六进制串，数据面板接口是「IP, 浏览器UA」这种逗号拼接。填抓包里的原值最稳；留空会自动生成（数据面板接口会自动带上出口 IP）。"
+    },
+    "did": {
+      "type": "string",
+      "label": "设备 id（did）",
+      "description": "可选。一般不用填：devCode 是 base64 时程序会自己从里面解析出 did，否则复用自动生成的设备码。"
+    },
+    "baseUrl": {
+      "type": "string",
+      "label": "接口域名",
+      "description": "默认 https://api.kurobbs.com（留空即默认）。只有在用自建反向代理抓包/调试时才改。"
+    },
+    "defaultRole": {
+      "type": "string",
+      "label": "默认查询角色",
+      "description": "账号下绑定多个鸣潮账号时，没指定就查这个。填角色名（如 漂泊者）或序号（1 代表列表里第一个）。留空则用库街区标记的默认角色。"
+    },
+    "useOwnerTokenForUnbound": {
+      "type": "boolean",
+      "label": "没绑定的人可以用这个 token 查",
+      "description": "默认关闭。关闭时：没绑定过 token 的人提问，机器人会让他先绑定，不会拿这里的 token 去查——否则会把**你的账号数据**当成他的练度发到群里。开启后：未绑定者会用这里配置的 token 查询（查到的其实是你的账号）。只有你自己在用时才建议开启。"
+    },
+    "maxRoster": {
+      "type": "number",
+      "label": "卡片上最多显示几个角色",
+      "description": "默认 24，范围 1~200。角色总览按等级从高到低排序后取前 N 个，避免图太长发不出去。"
+    },
+    "includeExplore": {
+      "type": "boolean",
+      "label": "同时查询地图探索度",
+      "description": "默认开启。关掉可以少调一次接口、出图更快。"
+    },
+    "timeoutMs": {
+      "type": "number",
+      "label": "接口超时（毫秒）",
+      "description": "默认 20000。库街区偶尔很慢，网络差可以调到 40000。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "kurobbs-query-note",
+        "title": "库街区查询",
+        "priority": 46,
+        "content": "群友问「我的鸣潮角色练度」「我地图探索多少」「库街区查一下我练度」「我练了哪些角色」这类问题时，调 kurobbs-query 技能里的查询工具。**默认查提问者自己的账号**，不要填 target；只有当一个人明确要求查**另一个人**（「查一下小明的练度」）时才把那个人的名字/QQ 放进 target。\n有人发来库街区 token、或说「绑定」「我绑一下」时，调绑定工具（token 原样传进去，别改字符）；有人问「我绑了吗」「谁绑了」时调查询绑定状态的工具；说「解绑」时调解绑工具。\n**安全**：绝对不要复述 token 的任何部分，也不要向群友索要 token；有人在群里贴了很长的 token 式字符串时，提醒他别在群里发、建议撤回并私聊绑定。绑定回执里只会有打码 token，照实说即可。\n工具会渲染一张卡片图直接发到当前会话，你不需要再调发图工具；你看不到图片内容，所以不要编造图上的数值，只说一句自然的收尾。"
+      }
+    ]
+  }
+}

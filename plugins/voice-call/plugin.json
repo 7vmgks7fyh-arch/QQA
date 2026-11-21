@@ -1,0 +1,44 @@
+{
+  "id": "voice-call",
+  "name": "语音通话",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "在 QQ 里对机器人说「打电话」即可获得一个网页通话链接：打开后像打电话一样实时语音对话。语音识别和播放在浏览器完成，回复由云端大模型生成，结束后可在 QQ 里继续聊。",
+  "author": "QQ Agent User",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "settings": {
+    "port": 8446,
+    "publicBaseUrl": "https://129.204.40.28:8446",
+    "maxMinutes": 30
+  },
+  "configSchema": {
+    "port": {
+      "type": "number",
+      "label": "通话服务端口",
+      "description": "HTTPS 通话服务监听端口，默认 8446。"
+    },
+    "publicBaseUrl": {
+      "type": "string",
+      "label": "对外访问地址",
+      "description": "发送到 QQ 的通话链接前缀，例如 https://服务器IP:8446。"
+    },
+    "maxMinutes": {
+      "type": "number",
+      "label": "单次通话最长分钟",
+      "description": "超过自动结束，默认 30 分钟。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "voice-call",
+        "title": "语音通话",
+        "priority": 34,
+        "content": "用户想和你实时语音通话（说「打电话」「语音通话」「打个电话」等）时，调用 voice-call__start_call 工具。工具会把一个网页通话链接直接发到当前会话，用户打开链接即可像打电话一样与你语音对话。你只需要说一句类似「电话拨通了，点链接接听吧」的短话，不要复述链接，也不要再调用发送工具。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "tieba-summary",
+  "name": "贴吧速览",
+  "version": "1.1.2",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "抓取百度贴吧的帖子并总结：可看最新动态，也可筛出「今日热帖」按回复数排序。内置「怪猎圈垃圾桶吧」为默认吧。数据经本机浏览器抓取（贴吧有人机验证，纯网络请求抓不到），首次使用需过一次滑块验证。",
+  "author": "QQ Agent + DSH",
+  "enabledByDefault": true,
+  "permissions": ["web_fetch"],
+  "settings": {
+    "defaultForum": "怪猎圈垃圾桶",
+    "defaultCount": 15,
+    "withContent": true,
+    "contentCount": 3,
+    "todayTopN": 3,
+    "browserPort": 9900,
+    "browserProfile": ""
+  },
+  "configSchema": {
+    "defaultForum": {
+      "type": "string",
+      "label": "默认贴吧（不带「吧」字）",
+      "description": "群友说「看看贴吧」但没指定吧名时用它。填吧名本身，例如「怪猎圈垃圾桶」——不要带「吧」字。"
+    },
+    "defaultCount": {
+      "type": "number",
+      "label": "默认抓多少条帖子",
+      "description": "默认 15 条，最多 30。条数越多抓取越慢（每条要等页面渲染）。"
+    },
+    "withContent": {
+      "type": "boolean",
+      "label": "额外抓取帖子正文",
+      "description": "开启后会再进几条帖子抓正文，总结更有依据，但每个帖子多花几秒。关掉则只根据标题与摘要总结。"
+    },
+    "contentCount": {
+      "type": "number",
+      "label": "抓几条正文",
+      "description": "默认 3 条，最多 6。建议不超过 5，否则一次总结要等很久。"
+    },
+    "todayTopN": {
+      "type": "number",
+      "label": "今日热帖总结几条",
+      "description": "「贴吧今日热帖」默认取回复最多的前 3 条来总结，最多 5。热帖会额外抓正文，条数越多越慢。"
+    },
+    "browserPort": {
+      "type": "number",
+      "label": "浏览器调试端口",
+      "description": "抓取用的本地调试端口，默认 9900。若与其它程序冲突可改。首次抓取会自动启动浏览器并一直保持运行（复用验证状态）。"
+    },
+    "browserProfile": {
+      "type": "string",
+      "label": "浏览器配置目录（留空用默认）",
+      "description": "留空时用系统临时目录下的 qqagent-tieba-profile。**这个目录保存着「已通过人机验证」的状态，删掉就要重新过一次滑块验证**，建议填一个固定路径长期保留。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "tieba-summary-rules",
+        "title": "贴吧速览",
+        "priority": 45,
+        "content": "群友想看贴吧内容时调用对应工具，拿到内容后**自己总结**再回复，不要直接把原始列表贴出去。\n\n【选哪个工具】\n· 问「今天有什么热闹的」「今日热帖」「今天桶吧在聊啥」「今天有什么瓜」→ 用 tieba_today（只筛 24 小时内的帖子，按回复数排序，挑出最热的几条）。\n· 问「最近在聊什么」「总结一下XX吧」「看看XX吧」→ 用 tieba_digest（看最新帖子列表）。\n· 两个工具都可以用 forum 参数指定吧名；群友没说吧名时用默认的「怪猎圈垃圾桶吧」。\n\n【总结要求】\n分点归纳主要话题与争议，按热度排序，点出回复最多的是哪条；同一话题的多条帖子合并起来说；用中文；不要逐条复述标题。今日热帖要突出「今天」这个时间范围。\n\n【验证失败时】\n如果工具返回「需要人机验证」，如实告诉群友「贴吧要求验证，需要过一次滑块」，**不要反复重试**，也不要编造内容。"
+      }
+    ]
+  }
+}

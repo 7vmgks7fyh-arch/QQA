@@ -1,0 +1,7 @@
+# 本地密钥，不要提交
+config.json
+
+# 证书私钥
+certs/ca.key
+certs/server.key
+certs/ca.srl

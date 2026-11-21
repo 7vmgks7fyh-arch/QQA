@@ -1,0 +1,99 @@
+{
+  "id": "music-local",
+  "name": "本地点歌",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "把本机音乐文件夹里的歌以 QQ 语音消息发出去：扫描曲库、按顺序/随机/单曲循环挑选、用 ffmpeg 转成适合语音发送的低码率单声道 MP3，超长自动切段。与在线点歌（music 技能）互不干扰。",
+  "author": "小鲸鱼",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "settings": {
+    "musicDir": "F:\\雨夜流汐\\Documents\\DeepSeek\\音乐",
+    "mode": "sequential",
+    "bitrateKbps": 64,
+    "maxSendMb": 4,
+    "maxSegments": 3,
+    "keepTemp": false,
+    "tempKeepDays": 3,
+    "ffmpegPath": "",
+    "allowCrossChat": false,
+    "crossChatAllow": "",
+    "quoteTrigger": true,
+    "listLimit": 25
+  },
+  "configSchema": {
+    "musicDir": {
+      "type": "string",
+      "label": "曲库目录",
+      "description": "音乐文件夹的绝对路径（可以含子目录，递归扫描）。支持 mp3/flac/wav/m4a/aac/ogg/opus/wma/ape。"
+    },
+    "mode": {
+      "type": "string",
+      "label": "播放模式",
+      "description": "sequential 顺序 / shuffle 随机 / repeat-one 单曲循环。群里说「随机」「循环」会临时切换并记住。"
+    },
+    "bitrateKbps": {
+      "type": "number",
+      "label": "语音码率（kbps）",
+      "description": "转码后的 MP3 码率，默认 64。调大更清晰但更容易超单条上限，需要切段。"
+    },
+    "maxSendMb": {
+      "type": "number",
+      "label": "单条语音上限（MB）",
+      "description": "默认 4。超过就按时间切段，分多条语音发出。"
+    },
+    "maxSegments": {
+      "type": "number",
+      "label": "最多发几段",
+      "description": "默认 3。特别长的歌只发前几段，并说明还有多少段没发。"
+    },
+    "keepTemp": {
+      "type": "boolean",
+      "label": "保留临时文件",
+      "description": "打开后转码产物不删除，便于排查音质问题（会占用磁盘）。"
+    },
+    "tempKeepDays": {
+      "type": "number",
+      "label": "临时文件保留天数",
+      "description": "每次点歌时顺手清理临时目录里超过这么多天的旧文件，默认 3 天。"
+    },
+    "ffmpegPath": {
+      "type": "string",
+      "label": "ffmpeg 路径",
+      "description": "留空自动找（QQ Agent 根目录自带的 ffmpeg.exe → Program Files → PATH）。找不到时才需要手填。"
+    },
+    "allowCrossChat": {
+      "type": "boolean",
+      "label": "允许发到别的会话",
+      "description": "默认关闭：只能把歌发到当前会话。打开后仍需核心的「跨会话发送」总开关也是开的。"
+    },
+    "crossChatAllow": {
+      "type": "string",
+      "label": "跨会话白名单",
+      "description": "只允许这些目标，如 group:123456 private:10001（空格/逗号分隔）。留空 = 不限制。"
+    },
+    "quoteTrigger": {
+      "type": "boolean",
+      "label": "语音引用触发消息",
+      "description": "打开时语音消息会引用那句「放首歌」，知道在回谁。"
+    },
+    "listLimit": {
+      "type": "number",
+      "label": "列表条数",
+      "description": "music_list 默认最多列几首，默认 25。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "music-local-note",
+        "title": "本地曲库点歌",
+        "priority": 34,
+        "content": "本地音乐：当群友想听的是**存在本机曲库**里的歌（说了「本地」「曲库」「你电脑里的歌」这类限定），用 [tool:music_list] 查、用 [tool:music_play] 点，歌会以 QQ 语音消息发出去。\n- 不确定曲库里有没有这首，就先 music_list 搜关键词，别猜歌名。\n- 没说「本地/曲库」的普通点歌走 music 技能的 send_music（在线分享卡片），两个工具别混用。\n- music_play 成功后这一轮就结束：不要复述歌名、不要贴链接、也不要再调一次工具。\n- 「随机/单曲循环/按顺序」→ music_mode 切模式；「换一首」→ 直接再 music_play 一次，别带 song 参数，让模式自己挑。\n- 曲库空、找不到歌、或 ffmpeg 缺失导致发不出去时，如实说明原因，不要假装发了。"
+      }
+    ]
+  }
+}

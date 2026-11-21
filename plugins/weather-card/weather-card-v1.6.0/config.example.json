@@ -1,0 +1,22 @@
+{
+  "_说明": "weather-card 配置示例，凭据已清空",
+  "enabled": true,
+  "source": "qweather",
+  "apiKey": "填写你的和风天气API密钥",
+  "apiHost": "xxxx.re.qweatherapi.com",
+  "regions": "北京,福建福州闽侯,广东,山东,宁夏",
+  "broadcastTime": "09:30,12:30,21:30",
+  "broadcastTargets": "123456789",
+  "theme": "dark",
+  "cacheMinutes": 15,
+  "todayRange": true,
+  "forecast": true,
+  "hourly": true,
+  "indices": true,
+  "air": true,
+  "sun": true,
+  "dailyRequestLimit": 300,
+  "apiUrl": "",
+  "customMap": "",
+  "customHeaders": ""
+}

@@ -1,0 +1,17 @@
+{
+  "id": "real-weather",
+  "name": "真实天气",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "type": "plugin",
+  "category": "utility",
+  "entry": "index.js",
+  "main": "index.js",
+  "author": "本机定制",
+  "description": "每小时从 wttr.in 拉一次真实天气，写 data/real-weather.json。her-world 的 weatherInfo() 优先读它，所以她的描述和小屋页面的天气都用真实的（不再是按季节随机模拟）。拉不到就保留上一次的；超过 6 小时没更新会退回模拟。",
+  "enabledByDefault": true,
+  "settings": {
+    "city": "Shanghai"
+  },
+  "requires": []
+}

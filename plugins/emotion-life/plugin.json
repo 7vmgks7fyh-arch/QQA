@@ -1,0 +1,892 @@
+{
+  "id": "emotion-life",
+  "name": "拟人化情绪与生活状态",
+  "version": "2.40.0",
+  "type": "plugin",
+  "apiVersion": 1,
+  "entry": "index.js",
+  "main": "index.js",
+  "category": "utility",
+  "author": "QQ Agent + DSH",
+  "description": "持久化管理机器人情绪、身心、生活与每日活动状态，所有指标使用 0-100 阈值并可查询、更新和重置；含成人向敏感带开发系统（部位经验、淫乱度、图片卡，仅私聊生效）。 2.13.0：自定义音色（文字设定语音音色/语速/音调/喘息风格，音色预设 淫乱/软萌/御姐，语音测试样音）。 2.14.0：新增可保存/续接的私聊互动剧情（剧情选项、章节推进、关闭存档、剧情进度图与大纲选项图）。 2.15.0：剧情以自然对话隐式进行，后台根据互动自动推进，不向模型暴露元命令。 2.16.0：新增跨会话长期记忆，归档人物、明确事件、偏好与承诺，自动去重整理并按当前话题检索。 2.17.0：剧情与普通聊天分离好感度和情绪，支持剧情今日情绪查询及剧情波动记录。 2.18.0：今日情绪图片生成前刷新时间波动，自动记录对话中的穿着、饮食、活动与心情。 2.19.0：性欲小幅随聊天与长时间空窗增长；高欲望时可自慰但不降值，完成性行为才归零；增加性欲重置/正常状态入口及疼痛对话反馈。 2.21.0：顶级持久记忆记录正在进行的事项，并在每轮回复前回看相关记忆。 2.23.0：优化进行中事项去重、完成移除、每轮必回看和上下文长度限制。 2.24.0：成人上下文按当前话题注入，普通聊天不再重复成人内容。2.21.0：扩充虚拟玩具种类、查看玩具盒随机生成玩法提示；剧情阶段更细致保存最近事件与现实时间。2.25.0：主动消息改为汇报「正在做什么/刚做完什么」，按活跃时段（默认 8-24 点）避开深夜；新增性欲值四档行为驱动（30 含蓄/50 撒娇/80 求欢/100 强烈），高性欲本身即可触发自慰设定注入。2.26.0：新增做爱姿势系统——51 种动作库（前戏/插入/后背/上位/高难/手技 六大类，含后入、乳交、口交、深喉、足交、镜前、浴缸等），发送姿势索引卡图片、支持编号或姿势名选择、更换动作与结束动作；每种姿势独立计数与熟练等级（生疏→戒不掉），并给对应敏感带加经验、按强度反馈情绪。 2.27.0：性欲不足时不再播报数值——改为按缺口分档（差一点/差一些/差很多）用角色口吻婉拒并给出替代，台词轮换不重样；前戏类轻姿势（深吻/舔耳/揉胸等）不再被全局阀门一刀切，尊重自身门槛；卡片锁定状态与实际可用性严格一致；对认不出的动作指令只回一句自然的「没听懂」，普通聊天绝不误伤。 2.28.0：亲密数值档位暗示——性欲/亲密需求/疼痛/孤独/压力/疲惫/余韵七项数值跨档时，自动以「她此刻的内在状态+引导方向」注入系统提示，让机器人主动牵引语气与话题（只做自然流露，不报数字、不发通知）；每档只提示一次，档内波动不打扰，掉档后再升可重新提示；同时停发旧的【状态提醒】私聊。 2.29.0：新增角色图库——把图片放进 data/emotion-life/gallery 即被自动扫描（支持子目录与 png/jpg/jpeg/webp/gif），亲密情节中随机穿插发送一张角色形象图（有性欲门槛、冷却与最近发送记忆，不会连续重复）；新增 gallery_console 工具可查看/立即发送/清空记忆。图片内容为角色出镜，氛围由文案承担。2.29.1：清理重复注册的 masturbate_report（旧「自慰行为上报」曾静默覆盖完整结算工具，现已删除，模型只看到带结算能力的「自慰上报」）；补上其缺失的参数 schema 校验（移除空 required 数组）。2.30.0：跨平台支持（Windows 正式可用）——把硬编码的 python3 换成解释器自动探测（Windows 优先 py -3，其次 python/python3，可用 EMOTION_LIFE_PYTHON 覆盖）；全部 6 个卡片脚本 + 水印模块补上 Windows/macOS 中文字体候选；修复 ▶ ✓ ▸ ◀ 等符号在 Windows 字体下渲染成豆腐块的问题；玩具卡图标改为 emoji 字体绘制（找不到就留空，绝不画豆腐块）；补全 manifest 缺失的 toy_card.py / wm.py。 2.30.2：修复三项影响实际体验的缺陷——① 上下文钩子在声明前读取记忆变量，命中该路径时整轮情绪与提示注入静默失效（现在先声明后使用）；② 档位暗示的记账被自然变化抢先写入，导致「该提醒时不提醒」，而注入函数又逐轮按当前档位拼提示、同一档反复刷（改为跨档入队、确认注入成功才消费，同一档只提一次）；③ 管理白名单留空时反而放行所有人（改为：主人私聊可管理，其余只认显式白名单，两者皆空则拒绝）。同时：清洗源码与清单里预置的接口凭证（一律留空）、归一化被写成 schema 对象的图库设置（布尔关闭与 0 值不再失效）、合并重复定义的主人判定函数、补齐 pack.mjs 的宿主校验入口。 2.30.3：新增「做爱玩法库」——与姿势库正交的新维度：姿势描述身体怎么摆，玩法描述在哪、以什么关系、什么规则（落地窗、正对镜、蒙眼、师生、雨天窗边……共 73 种，分场景/角色扮演/主导束缚/挑逗控制/情境氛围/温存收尾六类）。发送「今日玩法」即可收到玩法卡图片：按分类编号、标出强度、性欲门槛与风险等级，顶部带今日推荐和执行提示。每种玩法都写了「怎么做更好/更安全」的实操提示（落地窗先确认对面看不到、束缚要留安全剪刀、公共场合要压低声音），中高风险玩法要求先自然确认意愿与边界。同时修复：① 卡片编号与选择编号可能错位（Python 按码位排序、JS 按拼音排序，并列项顺序不一致；改为由 JS 传已排序列表、渲染脚本只分组不重排，姿势卡一并修正）；② 玩法/姿势的更换冷却在「当前没有进行中的动作」时也会触发，导致结束之后想立刻开始下一个会被误拦（现在只在真正切换时才计时）；③ 裸编号选择改为归「最后发出的那张卡」，玩法卡与姿势卡不再互相抢编号。 2.30.4：一轮代码审计后的修复与优化。修复：① 姿势/玩法提示段用原始数据表取「当前项」，把「第 undefined 次 Lv.undefined」原样写进了提示词（改为从聚合后的列表取）；② 图库发送没有走成人内容门槛，性欲 50-59 时其它成人功能全锁、图库却已开始发图（补上门槛）；③ 三个「死旋钮」接上——libidoSexResetValue 原本被硬编码的 0 覆盖，libidoRecoverPerHour 与 masturbReliefPerTime 全代码零读取点（现在默认值仍为 0，行为不变，但配置真的生效了）。优化：玩法/姿势改用各自的 xxxLibidoGate 作为系统可见线（不再被更高的 lewdTriggerLibido 覆盖，卡上「需XX」不再误导），未达线时给出自然的婉拒而不是沉默；空闲时（无进行中姿势/玩法、余韵已散）提示段只输出一行摘要，实测两段合计从约 1600 字降到 200 余字；今日推荐新增「搭配姿势」联动推荐（按强度贴近度挑 3 个可用姿势）；新增 playTipInReply 开关控制是否在回复里附带执行提示；玩法卡行距收紧约 6%。 2.30.5：修复「语音发不出声」。原因：voice_moan 的合成只有「OpenAI 兼容接口 → edge-tts」两条路，而本机两者都没配（ttsApiBase 为空、edge-tts 未安装），失败只被 warn 吞掉，所以一直静默无声。现在在中间插入**宿主 MiMo TTS**（直接复用 data/config.json 里 mimo-tts 插件的音色与提示词，同一个角色不会有两种声音），引擎优先级改为「OpenAI 兼容接口 → 宿主 MiMo → edge-tts」；新增 voiceTtsEngine 设置与「语音引擎：自动／mimo／edge／openai」指令，可强制指定单个引擎便于排查；「查看音色」现在会显示当前引擎、MiMo 接入状态与 edge-tts 是否可用；合成失败时的报错会列出每个引擎的失败原因并给出三条出路，不再只报一句 edge-tts 缺失。已实测本机 MiMo 合成成功（用 mimo-tts 里配置的鸣潮角色音色）。 2.30.6：修掉 2.30.5 里一个我自己引入的静默失效——玩法设定用了 add('紧张', …)，而情绪表里根本没有「紧张」这个键，applyDelta 只会静默忽略并打一条 warn，所以「高风险玩法让人紧张」这个设计一直没生效（结束玩法时的紧张回落同理）。改用表内最接近的「焦虑」。同时新增静态回归：扫描全文件的 add()/applyDelta() 调用，任何不在情绪表内的键都会让测试失败（这类错误只靠运行时 warn 太容易漏）。 2.30.7：修「对话感觉很怪」的三个根因。① 生活记录被污染——饮食提取只用「吃了／点了」这类动词 + 惰性捕获，句子碎片也被当成食物存进 state（线上真实数据是 吗 / 好吃的 / 米饭和豆芽 / 吧宝宝 / 吧 / 右方括号），而提示词又要求模型「顺着她吃过的饭接话」，于是一条垃圾记录被当天每一轮反复消费（表现就是「白饭」翻来覆去）；现在加了形状校验 + 食物特征字校验 + 疑问句过滤，并在加载时清洗老存档里的脏数据。② 记录整天原样注入——现在同一项在 30 分钟窗口内只注入一次，全部被抑制时明确告诉模型「没有需要主动提起的新记录」。③ 没存机器人自己的回复，模型看不到自己刚说过什么——现在在 after-reply 里记下本轮真正发出去的文本（最近 4 条），下一轮直接把原话摆给模型并明确「不要再说一遍、不要复用开头字」。另新增【表达质量】规则：情绪要具体不要贴标签、允许层次与矛盾（嘴硬心软）、连续几条不要都用「唔／哼」起头。新增 verify-daily.mjs（44 项）。\nv2.31.0：新增「隐藏卡片」——独立的一张图片卡，私聊发「隐藏卡片」即可展开**情趣道具库**（65 种，8 大类：助兴／敏感增强／心理暗示／身体控制／节奏控制／氛围／安全护理／情趣小物）。它与已有的三层都不重叠：玩具盒是**器具**、姿势库是**身体怎么摆**、玩法库是**在哪与什么规则**，而道具库是**改变身体状态的消耗品与状态类东西**，可以直接叠在上面三层之上。每件道具都带形态、持续时长、强度、风险等级、所需性欲值与一条**实操提示**（怎么用更好、更安全）；使用后会真实结算到现有系统——性欲值、敏感带经验、余韵、情绪，并登记一段有效期，提示模型在后续描写里体现「效果还在」。新增 hidden_console 工具（card/list/use/random）。【硬边界】道具库只收录「她全程清醒、随时能说停」的东西：限制身体可以，剥夺意愿不行——不收录任何以「失去意识／无法表达停止／事后不记得」为目的的道具。因此「心理暗示」一类全部建立在**清醒催眠**上（效果来自放松与专注，不是失去意识），「身体控制」类只让四肢发软、不让意识模糊，中高风险道具的提示里都要求先确认意愿；库里还放了一张「暂停牌」，把这条边界做成了实物。同时新增 verify-hidden.mjs（81 项断言，含边界检查、编号一致性、门槛豁免、结算正确性、渲染脚本自检）。\nv2.31.1：玩法支持**自由组合**。原来一次只能设定一个玩法（换一个就替换掉上一个），但玩法分 6 类并不互斥——一个完整夜晚本来就是「在某个地方、以某种关系、按某套规则、某个节奏、某种气氛，最后收尾」，单挑一个只覆盖其中一层。现在可以同时生效多个、任意搭配：手动说「落地窗＋蒙眼＋师生」「玩法13、20、33」「搭配：落地窗 蒙眼」（支持 ＋/+、顿号、逗号、空格分隔，名字与编号可混用，最多 5 个）；或说「搭配玩法」「帮我配一套」「自由搭配」「随便配」「今晚的剧本」让系统随机配一套（默认 3 个，可用 playComboCount 配 2-5，优先挑不同分类与没试过的，「温存与收尾」永远排在最后）。组合不限制分类——同分类叠两个也行，那是用户的自由。整套会写进系统提示，明确要求「这几层同时成立、不要把某一层写成背景板」。同时补上「让 bot 自己挑」：说「你帮我选」「随便来一个」「随机」会按**最后一张卡**的类型随机挑一个（玩法卡→挑玩法、姿势卡→挑姿势、道具卡→挑道具），门槛按当前性欲过滤，不会挑到做不到的。「结束玩法」现在会清掉整套组合。新增 verify-combo.mjs（81 项断言）。\nv2.31.2：补上「不知道怎么选」的说法。说「今天怎么做爱」「今晚怎么做爱」「怎么做爱」「今天怎么来」「今天想怎么玩」「你安排」「今晚听你的」「你说了算」等，都会让系统直接随机配一套（等价于「搭配玩法」），不用自己挑。匹配是**整句锚定**的，所以「今天怎么做饭」「今晚怎么做事」「你安排一下行程」这类带别的词的句子不会误触发；也不会抢走玩具盒（今天玩什么）、玩法卡（今日玩法）、道具库（隐藏卡片）、姿势系统（换姿势）的说法。verify-combo.mjs 扩到 105 项。 v2.31.3：把所有成人选项的情绪结算从固定公式改成亲密阶段弧线。原来每个动作的情绪增量是同一套数字（兴奋 = 3 + 强度 × 1.6），于是「第一次碰」和「第二十次」给的情绪一模一样——数值在动，读起来却是个平的人。现在先判断处在哪个阶段，再按「分类 × 强度 × 风险」组合出增量：日常 → 起势（期待与紧张比兴奋多，还放不开）→ 沉溺（兴奋与失控感一起涨，话变少）→ 失控（只剩失控与兴奋，羞耻反而变淡，句子会碎）→ 余韵（满足、依恋、安心上来，还有一点说不清的空落，整个人软而黏）。为此新增 6 个情绪维度：被需要／依恋／失控感／羞耻／空落／紧张——「紧张」这次是正式进表（身体上的紧张与心理上的焦虑是两回事，做爱时真正体会到的是前者），顺带解决了 2.30.6 里只能用焦虑代替紧张的遗留问题。玩法按分类自带情绪底色（束缚类天生带失控与羞耻、温存类天生带安心与依恋、挑逗类天生带期待），风险等级越高越紧张羞耻，强度越高越控制不住自己。结束时走统一的收尾弧线：满足／依恋／安心／空落一起上来，失控感与羞耻回落——高潮次数越高，事后越满足也越空、越黏。提示词里新增【此刻的亲密阶段】一段（只在真的进入亲密时注入），明确要求情绪要有走向、不要一直停在同一种情绪、也不要一上来就拉满，并列出此刻偏高的几项情绪。同时修掉一个配置 bug：playSwitchCooldownSec／poseSwitchCooldownSec 配成 0（想关掉冷却）时会被默认值吃掉，于是关冷却永远关不掉（改用 ?? 兜底）；selftest.mjs 改为自建临时数据目录（原来复用 cwd/data，第二次运行必失败）。新增 verify-intimacy.mjs（118 项断言）。 v2.32.0：生理期门禁补全。① 把「进入小穴」的判定落到每一条姿势上——51 条姿势逐条标注（进入 28 条／不进入 23 条；指交算进入，揉阴蒂与舔阴不算），经期中「进入小穴」的姿势与玩具一律硬禁止、与情绪无关；不进入小穴的方式（深吻、口舌、手足、后穴等）必须先提出、再由她当时的情绪决定同不同意，同意与否完全由当下情绪算出来（生气／烦躁／疼痛／委屈／焦虑高、心情稳定低 → 拒绝；安心／舒适度／满足／依恋／亲密需求高 → 答应），所以「先把她安抚好再问」是真的有用的。门禁覆盖姿势、玩具、亲密上报三条入口。② 极度敏感：经期／经前对负面刺激做放大（经期最高约 2 倍），任何负面事件额外补一点委屈与生气，真正做到「有一点不对劲都会生气」；正面事件不放大，被安慰时该温柔还是温柔。③ 症状按阶段区分：经期腹痛向目标值靠拢（维持在高位而不是无限上涨）、性欲下降、依恋与被需要上升（需要被照顾）；排卵期反过来——身体敏锐、心情与性欲都更好；平常阶段不再叠加任何症状。④ 修掉 4 个缺陷：生理期叠加段被后面的赋值式写法覆盖（腹痛与性欲变化被冲掉）、Number(x) || 1 把配置 0 吃掉（想关掉影响却关不掉）、经期强度分档 off-by-one、症状消退被强度门槛挡住导致离开经期后腹痛永不回落。本版同时包含节日与生日、成就、情绪二期、分条节奏、记忆层优化（承诺账本／纪念日／生活日记／事项回访）等已有功能。新增 verify-cycle.mjs（134 项断言）。 2.34.0：新增可自由选择的当前年龄（默认 24，范围 1-120）。私聊发「年龄：25」「我今年 25 岁」「把年龄设为 25」即可改，「查看年龄」「重置年龄」可读可复位；设置写入数据目录 emotion-life/age.json（原子写、mtime+size 缓存），插件配置项 age 作为默认值兜底，命令优先。年龄注入独立提示词段，要求自称、经历、作息与年龄一致，且不出现「设定值」这类出戏说法。 2.34.1：年龄真正参与行为——① 性格与人设：按 少年感/年轻/盛年/成熟/年长 五档给出性格底色、生活处境、亲密节奏，并注入【年龄带来的人设】段；② 情绪：applyDelta 里情绪类键的增减量按 reactScale 缩放（越年轻起伏越大），moodStabilityFactor 乘 stabilityScale（越年长越稳）；③ 成人门槛：poseLibidoNeed / hiddenLibidoNeed / poseSystemOpen / hiddenSystemOpen / masturbGate / libidoDrivesMasturb / libidoGateOpen / nsfwImageGate / shouldSendSelfie / shouldSendGallery 全部改走 ageAdjustedGate，性欲增长与恢复走 ageLibidoGrowthScale 与 recoveryScale，玩法的心情拒绝阈值按 moodToleranceScale 缩放；④ 安全边界：成人相关系数永不低于 1（年纪小只会门槛更高、涨得更慢），未成年档额外收紧到 1.6 倍门槛与 0.3 倍增长；提示词里只说性格与节奏，绝不输出倍率或数字。新增 test-age.mjs（45 项断言）。2.34.2：年龄命令支持中文数字与口语约数「年龄：二十五」「年龄 十八岁」「她今年一百零五岁」「我今年27」都能识别；「二十多」「三十来岁」「二十五左右」「二十五六」按首个数字记录并回执说明是范围值；查看类补齐「多少岁」「年龄是多少」「她今年几岁」；越界与非法写法给统一提示。 2.34.3：年龄扩展到 15 档（婴幼儿/幼儿/学龄初/学龄中/青春期初/青春期中/青年初/青年/成熟初/盛年/中年前/成熟/中老年/老年/高龄），每档 12 个维度全部手写：身体状态、情绪倾向、性格底色、生活处境、饮食、穿衣、每天做的事、内心想法，以及成年档的亲密节奏、玩法偏好、道具偏好、情趣衣物偏好。【年龄带来的人设】段从 4 条扩到 8 条，逐项注入，明确「年龄决定底色，不决定她对某件事的答案」；新增 [年龄带来的亲密差异] 段，只在成年档且本轮确有成人语境或正在场景内时注入，写法是偏好与反应方式而非门槛或邀约，末尾固定「她说停就立刻停」。1-17 岁六档的四个亲密字段留空，永不注入成人段落。新增 AGE_STAGES 常量与 ageAdultSection()，AGE_BANDS 保留为兼容别名。test-age.mjs 扩到 62 项。 2.36.1：修掉最影响体验的一类 bug——普通聊天被误判成卡片指令。原因是姿势/玩法/道具/玩具的名字都拿去做**子串**匹配：她只要在句子里提到「口交」「深喉」「后入」「蒙眼」这类词，甚至只是「我想你了」里撞上一个字的碎片，就会被当成「选择这个玩法/姿势」，于是回一句「这个道具我没有」「这次就算了」把对话硬生生掐断。现在改成三道闸门：① 只认「整句就是在说要这个」的指令形态（可以带「换/用/来/试试/我想」这类前后缀），句子里含别的实词就不算选择；② 需要命中名称的大部分长度（不是两三个字的碎片）；③ 直接命中与模糊匹配分开判定，模糊匹配额外要求高覆盖率。同时保留原有的「认不出就回一句自然的话」，普通聊天、亲密描写、情绪倾诉都不再被卡片系统打断。新增 test-keyword-misfire.mjs（覆盖真实误伤句子 + 反例，防止为了不误伤而把正常选择也一起关掉）。",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "settings": {
+    "cognitionEnabled": true,
+    "cognitionContextBudget": 6000,
+    "brainHistoryLimit": 40,
+    "enabled": true,
+    "age": 24,
+    "injectContext": true,
+    "timezone": "Asia/Shanghai",
+    "privateAdultState": true,
+    "adultStateEnabled": false,
+    "ownerQQ": "",
+    "thresholdAlerts": true,
+    "proactiveGreetings": true,
+    "proactiveReportDoing": true,
+    "proactiveActiveStart": 8,
+    "proactiveActiveEnd": 24,
+    "proactiveSilentHours": 5,
+    "proactiveIntervalHours": 6,
+    "tickMinutes": 30,
+    "dailyResetHour": 4,
+    "allowedUserIds": "",
+    "libidoGrowth": true,
+    "libidoGrowAfterHours": 12,
+    "libidoGrowPerHour": 0.15,
+    "libidoMax": 100,
+    "libidoAdultWordGain": 1,
+    "libidoIntimateGain": 2,
+    "libidoHighThreshold": 70,
+    "libidoSexResetValue": 0,
+    "libidoRecoverPerHour": 0,
+    "masturbEnabled": true,
+    "masturbTriggerLibido": 70,
+    "masturbChance": 0.3,
+    "masturbCooldownHours": 10,
+    "masturbIdleHours": 18,
+    "masturbReliefPerTime": 0,
+    "nsfwImageEnabled": true,
+    "nsfwImageChance": 0.8,
+    "nsfwImageLibido": 60,
+    "nsfwImageCooldownMin": 45,
+    "nsfwImageApiBase": "",
+    "nsfwImageApiKey": "",
+    "nsfwImageModel": "gpt-image-2.5,gpt-image-2.5-flare,gpt-image-2.5-sunburst",
+    "nsfwImageSize": "1024x1024",
+    "nsfwImageTimeoutMs": 180000,
+    "lewdEnabled": false,
+    "zoneExpPerUse": 1,
+    "zoneExpMax": 999,
+    "lewdGainPerUse": 1,
+    "lewdEmotionFeedback": true,
+    "zoneLevelThresholds": "50,150,300,500,750",
+    "orgasmTracking": true,
+    "afterglowPerAct": 40,
+    "afterglowDecayPerHour": 10,
+    "toysEnabled": true,
+    "toyExciteGain": 8,
+    "posesEnabled": true,
+    "poseLibidoGate": 50,
+    "poseSwitchCooldownSec": 20,
+    "playsEnabled": true,
+    "playLibidoGate": 50,
+    "playSwitchCooldownSec": 30,
+    "playTipInReply": true,
+    "hiddenEnabled": true,
+    "hiddenLibidoGate": 30,
+    "hiddenTipInReply": true,
+    "playComboCount": 3,
+    "galleryEnabled": true,
+    "galleryChance": 0.45,
+    "galleryLibido": 50,
+    "galleryCooldownMin": 12,
+    "lewdTriggerLibido": 60,
+    "voiceEnabled": true,
+    "voiceTtsEngine": "auto",
+    "voiceMoanRate": 0.6,
+    "ttsApiBase": "",
+    "ttsApiKey": "",
+    "ttsModel": "tts-1",
+    "ttsVoice": "alloy",
+    "ttsSpeed": 0.92,
+    "edgeVoice": "zh-CN-XiaoxiaoNeural",
+    "edgeRate": "-8%",
+    "edgePitch": "+18Hz",
+    "cycleEnabled": true,
+    "cycleLength": 28,
+    "periodLength": 5,
+    "pmsDays": 5,
+    "cycleEmotionImpact": 1,
+    "cyclePainImpact": 1,
+    "cycleSexBlocked": true,
+    "cycleNonInsertAsk": true,
+    "cycleConsentBase": 20,
+    "cycleConsentJitter": 15,
+    "cycleInjectContext": true,
+    "cycleAutoAdvance": true,
+    "cycleLastStartAt": 0,
+    "festivalEnabled": true,
+    "botBirthday": "",
+    "ownerBirthday": "",
+    "voiceLang": "zh-CN-XiaoxiaoNeural",
+    "proactiveChance": 0.6,
+    "customVoiceUrl": "",
+    "customVoiceToken": "",
+    "customVoiceModel": "",
+    "adultContinuousMode": true,
+    "sceneEnabled": true,
+    "sceneIdleMinutes": 90,
+    "hypnosisEnabled": true,
+    "hypnosisMinutes": 180,
+    "relationPreset": "owner",
+    "relationTitles": "主人,我家的",
+    "relationScope": "private",
+    "relationCaption": "",
+    "relationEnabled": true,
+    "personalLifeEnabled": true,
+    "dailyRoutineEnabled": true,
+    "lifeAttentionEnabled": true,
+    "lifeAttentionMaxMinutes": 10,
+    "lifeSharingEnabled": true
+  },
+  "configSchema": {
+    "cognitionEnabled": {
+      "type": "boolean",
+      "label": "启用认知工作空间与脑视图记录",
+      "description": "在现有情绪插件中记录21条功能链的实际事件；不增加模型调用，不展示隐藏推理。关闭后保留旧记录。",
+      "default": true
+    },
+    "cognitionContextBudget": {
+      "type": "number",
+      "label": "统一注入预算（UTF-8字节）",
+      "description": "默认6000，2048-48000。限制本插件每轮注入内容而非删除记忆；字节预算是保守代理值，不冒充模型token计数。宿主原始输入独立保留。",
+      "default": 6000,
+      "min": 2048,
+      "max": 48000,
+      "step": 256
+    },
+    "brainHistoryLimit": {
+      "type": "number",
+      "label": "每会话保留认知轮次",
+      "description": "保留5-80轮，默认40；脑视图可回看历史回执。",
+      "default": 40,
+      "min": 5,
+      "max": 80,
+      "step": 1
+    },
+    "age": {
+      "type": "number",
+      "label": "机器人当前年龄（影响性格与人设）",
+      "description": "1-120 岁。年龄决定她的性格底色、情绪起伏幅度和生活处境，也会影响成人系统的门槛与节奏（姿势/玩法/道具/图库/自慰/敏感带的性欲门槛按年龄换算）。24 岁是锚点，取 24 岁时行为与旧版完全一致；年纪越小门槛只会越高、性欲涨得越慢，绝不会变得更易触发。私聊发「年龄：25」也能改，命令设置优先于这里。",
+      "default": 24,
+      "min": 1,
+      "max": 120,
+      "step": 1
+    },
+    "enabled": {
+      "type": "boolean",
+      "label": "启用情绪与生活状态",
+      "default": true
+    },
+    "injectContext": {
+      "type": "boolean",
+      "label": "将当前状态注入对话",
+      "description": "开启后主模型会参考当前情绪、生活状态和当前时间。",
+      "default": true
+    },
+    "timezone": {
+      "type": "string",
+      "label": "时间所在时区",
+      "description": "默认 Asia/Shanghai；模型和主动问候使用此时区判断早上、中午、下午、晚上或凌晨。",
+      "default": "Asia/Shanghai"
+    },
+    "privateAdultState": {
+      "type": "boolean",
+      "label": "私聊显示成人身心指标",
+      "description": "仅作为抽象数值状态，不自动生成露骨内容，也不代表同意。",
+      "default": true
+    },
+    "adultStateEnabled": {
+      "type": "boolean",
+      "label": "启用性欲值状态",
+      "description": "启用后记录并在私聊状态卡显示性欲值；不会自动生成露骨内容或强迫行为。",
+      "default": false
+    },
+    "ownerQQ": {
+      "type": "string",
+      "label": "主人 QQ 号",
+      "description": "主人 QQ 号。留空则不识别主人身份。主人私聊始终拥有管理权限，并可接收主动生活消息。",
+      "default": ""
+    },
+    "thresholdAlerts": {
+      "type": "boolean",
+      "label": "启用阈值提醒",
+      "description": "性欲值达到 30/50/80/100 阶段时向主人私聊发送非露骨状态提醒。",
+      "default": true
+    },
+    "proactiveGreetings": {
+      "type": "boolean",
+      "label": "启用主动生活问候",
+      "description": "按间隔向主人私聊发送睡醒、吃饭、今日心情等非露骨生活状态问候。",
+      "default": true
+    },
+    "proactiveIntervalHours": {
+      "type": "number",
+      "label": "主动问候间隔（小时）",
+      "description": "范围 1-24。",
+      "default": 6
+    },
+    "proactiveReportDoing": {
+      "type": "boolean",
+      "label": "主动消息汇报在做什么",
+      "description": "开启后，主动消息不再只发固定问候语，而是结合「正在进行的事项」和「今日做过的事」告诉主人自己现在在干什么、刚做完什么。",
+      "default": true
+    },
+    "proactiveActiveStart": {
+      "type": "number",
+      "label": "主动消息活跃时段-起（小时）",
+      "description": "默认 8，即早 8 点之后才主动发消息。填 0-23。",
+      "default": 8
+    },
+    "proactiveActiveEnd": {
+      "type": "number",
+      "label": "主动消息活跃时段-止（小时）",
+      "description": "默认 24，即全天到零点。若起始值大于终止值（如 21 与 7），则按跨夜时段处理。",
+      "default": 24
+    },
+    "tickMinutes": {
+      "type": "number",
+      "label": "自然变化间隔（分钟）",
+      "description": "范围 5-240。",
+      "default": 30
+    },
+    "dailyResetHour": {
+      "type": "number",
+      "label": "每日记录切换时间",
+      "description": "本地时间 0-23 点。",
+      "default": 4
+    },
+    "allowedUserIds": {
+      "type": "string",
+      "label": "允许管理状态的 QQ 号",
+      "description": "额外允许管理状态的 QQ 号（逗号分隔，可为空）。主人私聊自动放行；其余用户只认此处的显式名单；此名单与主人 QQ 都为空时，拒绝一切管理操作。",
+      "default": ""
+    },
+    "libidoGrowth": {
+      "type": "boolean",
+      "label": "性欲值随空窗期增长",
+      "description": "开启后，超过空窗起算时间仍未发生亲密互动时，性欲值按每小时速度自动上升。",
+      "default": true
+    },
+    "libidoGrowAfterHours": {
+      "type": "number",
+      "label": "空窗起算时间（小时）",
+      "description": "距离上次亲密互动超过这个小时数后开始增长。0 = 立即开始。默认 12。",
+      "default": 12
+    },
+    "libidoGrowPerHour": {
+      "type": "number",
+      "label": "增长速度（每小时）",
+      "description": "空窗期每小时增加的数值。默认 0.8。",
+      "default": 0.15
+    },
+    "libidoMax": {
+      "type": "number",
+      "label": "增长上限",
+      "description": "性欲值最高增长到该数值，范围 20-100。默认 100。",
+      "default": 100
+    },
+    "libidoIntimateGain": {
+      "type": "number",
+      "label": "亲密互动涨幅",
+      "description": "检测到亲密互动时性欲值一次性增加的数值，仍受上限约束。默认 12。",
+      "default": 2
+    },
+    "lewdEnabled": {
+      "type": "boolean",
+      "label": "启用敏感带开发系统",
+      "description": "成人向功能总开关：敏感带经验、淫乱度、淫乱度图片卡。仅在私聊生效，且需同时开启 adultStateEnabled（启用性欲值状态）。",
+      "default": false
+    },
+    "zoneExpPerUse": {
+      "type": "number",
+      "label": "每次互动部位经验",
+      "description": "敏感带被使用一次增加多少经验。默认 1。",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 1
+    },
+    "zoneExpMax": {
+      "type": "number",
+      "label": "部位经验上限",
+      "description": "每个部位的经验上限（同时是淫乱度上限）。默认 999。",
+      "min": 100,
+      "max": 9999,
+      "step": 1,
+      "default": 999
+    },
+    "lewdGainPerUse": {
+      "type": "number",
+      "label": "每次互动淫乱度",
+      "description": "每次敏感带互动增加多少淫乱度。默认 1。新部位首次开发额外 +2，高潮额外 +2。",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 1
+    },
+    "lewdEmotionFeedback": {
+      "type": "boolean",
+      "label": "开发反馈到情绪",
+      "description": "部位被使用时按开发等级提升害羞、兴奋、疲惫等情绪；等级越高反馈越强。",
+      "default": true
+    },
+    "zoneLevelThresholds": {
+      "type": "string",
+      "label": "开发等级门槛",
+      "description": "Lv.1~Lv.5 的经验门槛，5 个递增数字，默认 50,150,300,500,750（初醒/敏感/高敏/淫乱/成瘾）。格式错误自动回退默认。",
+      "default": "50,150,300,500,750"
+    },
+    "orgasmTracking": {
+      "type": "boolean",
+      "label": "统计高潮次数",
+      "description": "检测到相关表述时累计高潮次数并额外反馈情绪、增加淫乱度。",
+      "default": true
+    },
+    "afterglowPerAct": {
+      "type": "number",
+      "label": "每次余韵涨幅",
+      "description": "每次做爱后余韵上升多少（0-100）。默认 40。",
+      "default": 40
+    },
+    "afterglowDecayPerHour": {
+      "type": "number",
+      "label": "余韵每小时消退",
+      "description": "余韵每小时下降多少。默认 10。",
+      "default": 10
+    },
+    "toysEnabled": {
+      "type": "boolean",
+      "label": "启用玩具盒系统",
+      "description": "成人向：玩具使用统计、玩具盒图片卡。仅私聊生效，需同时开启敏感带系统。",
+      "default": true
+    },
+    "toyExciteGain": {
+      "type": "number",
+      "label": "玩具兴奋涨幅基数",
+      "description": "使用玩具时兴奋上升的基数，随强度放大。默认 8。",
+      "default": 8
+    },
+    "posesEnabled": {
+      "type": "boolean",
+      "label": "启用做爱姿势系统",
+      "description": "成人向姿势/动作库：发送姿势索引卡图片、按编号或名称选择与更换姿势、结束动作。仅在私聊主人处生效，需同时开启 adultStateEnabled 与 lewdEnabled。",
+      "default": true
+    },
+    "poseLibidoGate": {
+      "type": "number",
+      "label": "姿势系统解锁性欲值",
+      "description": "姿势系统的可见线：性欲值达到该值后，姿势提示段与姿势控制台才会生效（每种姿势另有各自的 minLibido 门槛，最终取两者较大值）。与成人内容解锁线相互独立。默认 50。",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 50
+    },
+    "poseSwitchCooldownSec": {
+      "type": "number",
+      "label": "更换姿势冷却（秒）",
+      "description": "两次更换不同姿势之间的最小间隔；选择同一姿势继续不受冷却限制。默认 20。",
+      "min": 0,
+      "max": 600,
+      "step": 5,
+      "default": 20
+    },
+    "playsEnabled": {
+      "type": "boolean",
+      "label": "启用做爱玩法库",
+      "description": "成人向玩法/情境库：发送「今日玩法」收到玩法卡图片，按编号或名称设定场景与规则，可结束回到日常。玩法与姿势正交——玩法给场景与规则，姿势给具体动作。仅在私聊主人处生效，需同时开启 adultStateEnabled 与 lewdEnabled。",
+      "default": true
+    },
+    "playLibidoGate": {
+      "type": "number",
+      "label": "玩法系统解锁性欲值",
+      "description": "玩法系统的可见线：性欲值达到该值后，玩法卡、玩法提示段与玩法控制台才会生效（每种玩法另有各自的 minLibido 门槛，最终取两者较大值；温存类轻玩法不受此限制）。与成人内容解锁线相互独立。默认 50。",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 50
+    },
+    "playSwitchCooldownSec": {
+      "type": "number",
+      "label": "更换玩法冷却（秒）",
+      "description": "从一个进行中的玩法换到另一个时的最小间隔；重复设定同一玩法、或结束玩法后重新开始都不受冷却限制。默认 30。",
+      "min": 0,
+      "max": 600,
+      "step": 5,
+      "default": 30
+    },
+    "playTipInReply": {
+      "type": "boolean",
+      "label": "回复中附带执行提示",
+      "description": "设定玩法时，是否在角色回复后面附加一行「小提示：…」（该玩法的安全与实操提示）。关掉可以让回复保持纯角色口吻；提示本身仍会注入模型上下文，不影响执行。默认开。",
+      "default": true
+    },
+    "lewdTriggerLibido": {
+      "type": "number",
+      "label": "淫乱/玩具解锁性欲门槛",
+      "description": "成人内容解锁线：性欲值达到该值后，敏感带开发、玩具、语音、自拍与亲密上报才会解锁。玩法与姿势系统用的是各自的「玩法/姿势系统解锁性欲值」，两者独立、互不覆盖。默认 60。",
+      "default": 60
+    },
+    "voiceEnabled": {
+      "type": "boolean",
+      "label": "启用情绪语音",
+      "description": "亲密情节中发送喘息/呻吟语音（edge-tts 合成）。仅主人 + 性欲值达门槛后生效。",
+      "default": true
+    },
+    "voiceLang": {
+      "type": "string",
+      "label": "语音音色",
+      "description": "edge-tts 音色名，如 zh-CN-XiaoxiaoNeural（女，甜）zh-CN-XiaoyiNeural（女，俏皮）",
+      "default": "zh-CN-XiaoxiaoNeural"
+    },
+    "ttsApiBase": {
+      "type": "string",
+      "label": "TTS 接口地址（OpenAI 兼容）",
+      "description": "如 https://api.xiaomimimo.com/v1 或任意支持 /audio/speech 的 OpenAI 兼容接口。留空则用本地兜底引擎。",
+      "default": ""
+    },
+    "ttsApiKey": {
+      "type": "string",
+      "label": "TTS API Key",
+      "description": "对应接口的密钥。",
+      "default": ""
+    },
+    "ttsModel": {
+      "type": "string",
+      "label": "TTS 模型",
+      "description": "如 tts-1 / mimo-v2.5-tts-voicedesign。",
+      "default": "tts-1"
+    },
+    "ttsVoice": {
+      "type": "string",
+      "label": "TTS 音色",
+      "description": "如 alloy / echo 等，或渠道自定义音色名。",
+      "default": "alloy"
+    },
+    "ttsSpeed": {
+      "type": "number",
+      "label": "语速",
+      "description": "0.5-2，默认 0.92（略慢更黏）。",
+      "default": 0.92
+    },
+    "libidoSexResetValue": {
+      "type": "number",
+      "label": "做完后性欲值回落到",
+      "description": "每次性行为结算后性欲值直接回落到该值（贤者时间），随后按低位恢复速率自行缓慢回升。默认 5。",
+      "default": 0
+    },
+    "libidoRecoverPerHour": {
+      "type": "number",
+      "label": "低位恢复速率/小时",
+      "description": "性欲值低于基线 20 时的每小时回升量，默认 1.5（从 5 回到解锁线 60 约 3 天；调大可加快）。",
+      "default": 0
+    },
+    "masturbEnabled": {
+      "type": "boolean",
+      "label": "启用自慰系统",
+      "description": "性欲值≥自慰线且久未做爱时，随机触发自慰剧情（她会向主人坦白），也允许角色自主决定。",
+      "default": true
+    },
+    "masturbTriggerLibido": {
+      "type": "number",
+      "label": "自慰触发线",
+      "description": "性欲值达到该值才可能触发自慰（低于做爱解锁线的空窗期就是她\"忍不住\"的区间）。默认 50。",
+      "default": 70
+    },
+    "masturbChance": {
+      "type": "number",
+      "label": "随机触发概率",
+      "description": "满足条件时每条主人消息的触发概率 0-1，默认 0.3；冷却 10 小时内不会重复。",
+      "default": 0.3
+    },
+    "masturbCooldownHours": {
+      "type": "number",
+      "label": "自慰冷却/小时",
+      "description": "两次自慰剧情之间的最短间隔，默认 10。",
+      "default": 10
+    },
+    "masturbIdleHours": {
+      "type": "number",
+      "label": "空窗判定/小时",
+      "description": "距离上次做爱超过该小时数才算\"还没做\"，默认 18。",
+      "default": 18
+    },
+    "masturbReliefPerTime": {
+      "type": "number",
+      "label": "自慰性欲回落/次",
+      "description": "每次自慰回落多少性欲值（比做爱的重置轻）。默认 15。",
+      "default": 0
+    },
+    "nsfwImageEnabled": {
+      "type": "boolean",
+      "label": "启用现况自拍",
+      "description": "性欲值≥60 时机率自动生成并发送\"现在在做什么\"的图片（OpenAI 兼容生图），内容随性欲值递进（软色情→露骨）。",
+      "default": true
+    },
+    "nsfwImageChance": {
+      "type": "number",
+      "label": "随机自拍概率",
+      "description": "满足条件时每条主人消息的触发概率 0-1，默认 0.8。",
+      "default": 0.8
+    },
+    "nsfwImageLibido": {
+      "type": "number",
+      "label": "自拍触发线",
+      "description": "性欲值达到该值才可能触发随机自拍，默认 60。",
+      "default": 60
+    },
+    "nsfwImageCooldownMin": {
+      "type": "number",
+      "label": "自拍冷却/分钟",
+      "description": "两张随机自拍的最短间隔，默认 45。",
+      "default": 45
+    },
+    "nsfwImageModel": {
+      "type": "string",
+      "label": "生图模型",
+      "description": "OpenAI 兼容 /images/generations 模型名，默认 gpt-image-2.5。",
+      "default": "gpt-image-2.5,gpt-image-2.5-flare,gpt-image-2.5-sunburst"
+    },
+    "nsfwImageApiBase": {
+      "type": "string",
+      "label": "生图接口地址",
+      "description": "OpenAI 兼容接口根地址。",
+      "default": ""
+    },
+    "nsfwImageApiKey": {
+      "type": "string",
+      "label": "生图 API Key",
+      "description": "对应接口密钥。",
+      "default": ""
+    },
+    "proactiveChance": {
+      "type": "number",
+      "label": "主动消息概率",
+      "description": "每次 tick(默认 2 小时)主动向主人发消息的概率 0-1，默认 0.6。",
+      "default": 0.6
+    },
+    "customVoiceUrl": {
+      "type": "string",
+      "label": "自定义音色接口",
+      "description": "任意自定义 TTS 服务地址（POST JSON {model,input,voice}，接受 audio 二进制/b64/URL）。优先于 OpenAI 兼容与内置引擎，用于定制音色。",
+      "default": ""
+    },
+    "customVoiceToken": {
+      "type": "string",
+      "label": "自定义音色密钥",
+      "description": "自定义接口的 Bearer Token（可选）。",
+      "default": ""
+    },
+    "customVoiceModel": {
+      "type": "string",
+      "label": "自定义音色模型",
+      "description": "自定义接口的模型/音色名（可选）。",
+      "default": ""
+    },
+    "galleryEnabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "角色图库随机发送开关",
+      "label": "启用角色图库"
+    },
+    "galleryChance": {
+      "type": "number",
+      "default": 0.45,
+      "description": "亲密场景中每次触发的概率 0-1",
+      "label": "图库触发概率"
+    },
+    "galleryLibido": {
+      "type": "number",
+      "default": 50,
+      "description": "发送角色图所需的最低性欲值",
+      "label": "图库性欲门槛"
+    },
+    "galleryCooldownMin": {
+      "type": "number",
+      "default": 12,
+      "description": "两次发送之间的冷却分钟数",
+      "label": "图库冷却（分钟）"
+    },
+    "proactiveSilentHours": {
+      "type": "number",
+      "label": "主动消息静默时长（小时）",
+      "description": "刚和主人聊过之后的一段时间内不主动打扰。默认 5。",
+      "default": 5
+    },
+    "libidoAdultWordGain": {
+      "type": "number",
+      "label": "成人话题涨幅",
+      "description": "对话里出现成人向内容时，性欲值单次增加的数值。默认 1。",
+      "default": 1
+    },
+    "libidoHighThreshold": {
+      "type": "number",
+      "label": "高欲望线",
+      "description": "性欲值达到该值视为「高欲望」，会触发更主动的行为倾向。默认 70。",
+      "default": 70
+    },
+    "nsfwImageSize": {
+      "type": "string",
+      "label": "生图尺寸",
+      "description": "OpenAI 兼容生图接口的尺寸参数，如 1024x1024。",
+      "default": "1024x1024"
+    },
+    "nsfwImageTimeoutMs": {
+      "type": "number",
+      "label": "生图超时（毫秒）",
+      "description": "单张图片生成的等待上限。默认 180000（3 分钟）。",
+      "default": 180000
+    },
+    "voiceMoanRate": {
+      "type": "number",
+      "label": "语音触发概率",
+      "description": "满足语音条件时，每轮生成语音的概率 0-1。默认 0.6。",
+      "default": 0.6
+    },
+    "voiceTtsEngine": {
+      "type": "string",
+      "label": "语音合成引擎",
+      "description": "auto=依次尝试「OpenAI 兼容接口 → 宿主 MiMo TTS → edge-tts」；也可强制单个引擎（openai / mimo / edge）便于排查。默认 auto。私聊发「语音引擎：mimo」也能改。",
+      "default": "auto"
+    },
+    "edgeVoice": {
+      "type": "string",
+      "label": "edge-tts 音色",
+      "description": "edge-tts 使用的音色名，如 zh-CN-XiaoxiaoNeural（女，甜）、zh-CN-XiaoyiNeural（女，俏皮）、zh-CN-XiaoxuanNeural（女，沉稳）。",
+      "default": "zh-CN-XiaoxiaoNeural"
+    },
+    "edgeRate": {
+      "type": "string",
+      "label": "edge-tts 语速",
+      "description": "带符号的百分比，如 -8%（略慢更黏）或 +10%。",
+      "default": "-8%"
+    },
+    "edgePitch": {
+      "type": "string",
+      "label": "edge-tts 音调",
+      "description": "带符号的音调偏移，如 +18Hz（略高更软）。",
+      "default": "+18Hz"
+    },
+    "hiddenEnabled": {
+      "type": "boolean",
+      "label": "情趣道具库（隐藏卡片）",
+      "description": "开启后，说「隐藏卡片」会发一张独立的道具卡。道具是改变身体状态的消耗品与状态类东西，与玩具／姿势／玩法都不重叠，可以叠加。",
+      "default": true
+    },
+    "hiddenLibidoGate": {
+      "type": "number",
+      "label": "道具库可见线",
+      "description": "性欲值达到该值后道具库才生效（每种道具另有各自的 minLibido，取较大值；护理类不受此限制）。默认 30。",
+      "default": 30
+    },
+    "hiddenTipInReply": {
+      "type": "boolean",
+      "label": "回复中附带使用提示",
+      "description": "使用道具时是否在角色回复后附一行「小提示」。关掉可保持纯角色口吻。默认开。",
+      "default": true
+    },
+    "playComboCount": {
+      "type": "number",
+      "label": "搭配玩法个数",
+      "description": "说「搭配玩法」「帮我配一套」时随机配几个玩法（2-5，默认 3）。玩法分 6 类但不互斥，配成一套让它们同时生效。",
+      "default": 3
+    },
+    "cycleEnabled": {
+      "type": "boolean",
+      "label": "启用生理期",
+      "description": "按现实时间推算周期（经期/经前/排卵/平常），并影响情绪与亲密门禁。默认开。",
+      "default": true
+    },
+    "cycleLength": {
+      "type": "number",
+      "label": "周期长度（天）",
+      "description": "两次经期之间的天数，21-40。默认 28。",
+      "default": 28
+    },
+    "periodLength": {
+      "type": "number",
+      "label": "经期长度（天）",
+      "description": "每次经期持续的天数，2-10。默认 5。",
+      "default": 5
+    },
+    "pmsDays": {
+      "type": "number",
+      "label": "经前天数（天）",
+      "description": "经期开始前多少天进入「经前」阶段（情绪起伏、容易烦躁）。默认 5；0 表示不设经前。",
+      "default": 5
+    },
+    "cycleEmotionImpact": {
+      "type": "number",
+      "label": "症状强度倍率",
+      "description": "生理期对情绪的影响倍率。默认 1；0 表示只保留门禁、不影响情绪。",
+      "default": 1
+    },
+    "cyclePainImpact": {
+      "type": "number",
+      "label": "腹痛强度倍率",
+      "description": "经期腹痛的强度倍率。默认 1；0 表示不叠加腹痛。",
+      "default": 1
+    },
+    "cycleSexBlocked": {
+      "type": "boolean",
+      "label": "经期禁止插入",
+      "description": "经期中「进入小穴」的姿势与玩具一律拒绝（硬规则，与情绪无关）。默认开。",
+      "default": true
+    },
+    "cycleNonInsertAsk": {
+      "type": "boolean",
+      "label": "经期非插入需征询",
+      "description": "经期中不进入小穴的亲密需要先提出、再由她当时的情绪决定同不同意。默认开。",
+      "default": true
+    },
+    "cycleConsentBase": {
+      "type": "number",
+      "label": "同意判定基准分",
+      "description": "经期非插入请求的同意基准分，越高越容易答应。默认 20。",
+      "default": 20
+    },
+    "cycleConsentJitter": {
+      "type": "number",
+      "label": "同意判定随机幅度",
+      "description": "同意判定的随机波动幅度（±），让同样情绪下的回答不至于每次都一样。默认 15。",
+      "default": 15
+    },
+    "cycleInjectContext": {
+      "type": "boolean",
+      "label": "注入生理期状态",
+      "description": "把当前周期阶段与行为约束写进系统提示。默认开；关掉可省 token。",
+      "default": true
+    },
+    "cycleAutoAdvance": {
+      "type": "boolean",
+      "label": "周期自动滚动",
+      "description": "时间自然走到下一个周期时自动记录一次历史。默认开。",
+      "default": true
+    },
+    "cycleLastStartAt": {
+      "type": "number",
+      "label": "经期起始时间戳（毫秒）",
+      "description": "钉死最近一次经期的开始时间（毫秒时间戳）。留 0 则由对话里的「来例假了」或控制台记录。",
+      "default": 0
+    },
+    "festivalEnabled": {
+      "type": "boolean",
+      "label": "启用节日与生日",
+      "description": "按公历与农历节日、以及双方生日，在当天给出对应的节日感与祝福。默认开。",
+      "default": true
+    },
+    "botBirthday": {
+      "type": "string",
+      "label": "她的生日",
+      "description": "支持 YYYY-MM-DD 或 MM-DD（如 03-14）。留空表示不设；当天她会自己记着这个日子。",
+      "default": ""
+    },
+    "ownerBirthday": {
+      "type": "string",
+      "label": "主人的生日",
+      "description": "支持 YYYY-MM-DD 或 MM-DD（如 08-20）。留空表示不设；当天她会主动祝生日快乐。",
+      "default": ""
+    },
+    "relationPreset": {
+      "type": "string",
+      "label": "关系设定（我们是什么关系）",
+      "description": "选定她和你之间是什么关系，会写进每轮上下文。私聊发「我们是夫妻」「我们是恋人」「关系：暧昧」也能当场改，优先级高于这里。留空 = 沿用关系文件或默认「主人」。",
+      "default": "owner",
+      "enum": [
+        "owner",
+        "lovers",
+        "husband",
+        "clingy",
+        "ambiguous",
+        "friend",
+        "neutral"
+      ]
+    },
+    "relationTitles": {
+      "type": "string",
+      "label": "她怎么称呼你",
+      "description": "逗号分隔可写多个（如「老公,亲爱的,宝宝」），她会按心情挑一个用。私聊发「你要叫我哥哥」也能改。",
+      "default": "主人,我家的"
+    },
+    "relationScope": {
+      "type": "string",
+      "label": "关系生效范围",
+      "description": "private=只在私聊里按这层关系说话（默认）；all=群聊里也按这层关系说话。",
+      "default": "private",
+      "enum": [
+        "private",
+        "all"
+      ]
+    },
+    "relationCaption": {
+      "type": "string",
+      "label": "她希望你叫她什么",
+      "description": "留空则她按场合自己叫（不写死）。填了会在上下文里作为她对你的称呼期待。",
+      "default": ""
+    },
+    "relationEnabled": {
+      "type": "boolean",
+      "label": "启用关系设定",
+      "description": "关闭后完全不注入关系段落，恢复成不设定关系的原人设。",
+      "default": true
+    },
+    "personalLifeEnabled": {
+      "type": "boolean",
+      "default": true,
+      "title": "持续角色生活",
+      "description": "持续项目、事件结果与情绪联动（【你手头的事】）；关闭保留已有经历。用 her-world 作息时建议关闭，避免两套生活各说各的",
+      "label": "持续角色生活"
+    },
+    "dailyRoutineEnabled": {
+      "type": "boolean",
+      "default": true,
+      "title": "三餐穿搭与自主恢复",
+      "description": "每天自动定穿搭、按时吃三餐；不聊天时也会自己吃喝、补觉，避免饥饿睡意只涨不降。与「持续角色生活」相互独立",
+      "label": "三餐穿搭与自主恢复"
+    },
+    "lifeAttentionEnabled": {
+      "type": "boolean",
+      "default": true,
+      "title": "生活注意力影响回复",
+      "description": "在已有专注阶段适度延后普通消息，急事和连续聊天优先回复",
+      "label": "生活注意力影响回复"
+    },
+    "lifeAttentionMaxMinutes": {
+      "type": "number",
+      "default": 10,
+      "minimum": 0,
+      "maximum": 30,
+      "title": "普通消息最长暂缓（分钟）",
+      "label": "普通消息最长暂缓（分钟）"
+    },
+    "lifeSharingEnabled": {
+      "type": "boolean",
+      "default": true,
+      "title": "分享新的生活进展",
+      "description": "通过现有内心世界发送通道分享已登记事件，未知回执先核对",
+      "label": "分享新的生活进展"
+    }
+  },
+  "files": [
+    "plugin.json",
+    "index.js",
+    "hint-ledger.mjs",
+    "daily-reply-records.mjs",
+    "test-daily-reply-records.mjs",
+    "test-daily-api.mjs",
+    "test-query-tools.mjs",
+    "README.md",
+    "status_card.py",
+    "lewd_card.py",
+    "pose_card.py",
+    "body_card.py",
+    "play_card.py",
+    "story_card.py",
+    "toy_card.py",
+    "wm.py",
+    "gallery_gen.py",
+    "selftest.mjs",
+    "test-keyword-misfire.mjs",
+    "hidden_card.py",
+    "festival_card.py",
+    "gen-remote-meta.mjs",
+    "personal-life.mjs",
+    "life-attention.mjs",
+    "life-sharing.mjs",
+    "daily-routine.mjs"
+  ]
+}

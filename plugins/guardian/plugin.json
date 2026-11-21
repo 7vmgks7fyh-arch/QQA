@@ -1,0 +1,81 @@
+{
+  "id": "guardian",
+  "name": "防崩溃和记忆断层",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "author": "QQ Agent + DSH",
+  "description": "给机器人配一个守夜的。① 崩溃自愈：程序意外挂掉（崩溃 / 被强杀 / 重启后没起来）时，由一个跑在进程外的看门狗把它自动拉起来，并 QQ 私聊通知你；你自己正常关闭时它绝不动手。② 记忆断层：关机到重启这段时间的消息机器人收不到，而核心不知道这件事（提示词里只有消息时间戳），于是它会以为对话是连续的、接着上一轮的话题说，表现出来就是「答得毫不相干」。本插件在提示词最末尾补一句内部提醒：中间的消息你没收到，只回应当前这条、别硬接旧话题。纯扩展实现，不碰核心代码，关掉即恢复原样。",
+  "entry": "index.js",
+  "enabledByDefault": true,
+  "permissions": [],
+  "capabilities": [],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "gapEnabled": true,
+    "gapMinutes": 30,
+    "longGapHours": 6,
+    "silentHint": true,
+    "crashGuardEnabled": true,
+    "maxRestarts": 2,
+    "restartWindowHours": 6,
+    "notifyOnRestart": true
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "group": "总开关",
+      "label": "启用守夜人",
+      "description": "关掉后两件事都停（断层不再提醒，看门狗也会自己退出）。"
+    },
+    "gapEnabled": {
+      "type": "boolean",
+      "group": "记忆断层",
+      "label": "启用记忆断层提醒",
+      "description": "关机/重启后提醒模型「中间的消息你没收到、别接旧话题」。"
+    },
+    "gapMinutes": {
+      "type": "number",
+      "group": "记忆断层",
+      "label": "超过多少分钟算断层",
+      "description": "同一个会话距上次处理超过这个时间就提醒一次，默认 30 分钟。"
+    },
+    "longGapHours": {
+      "type": "number",
+      "group": "记忆断层",
+      "label": "多久算「隔了很久」",
+      "description": "超过这个小时数会用「隔了很久」的说法，默认 6 小时。"
+    },
+    "silentHint": {
+      "type": "boolean",
+      "group": "记忆断层",
+      "label": "要求它别把这件事说出来",
+      "description": "默认开：提示里写明「这是内部提示」，免得群里冒出「我刚重启」这类话。"
+    },
+    "crashGuardEnabled": {
+      "type": "boolean",
+      "group": "崩溃自愈",
+      "label": "启用崩溃自愈",
+      "description": "程序异常退出时由进程外看门狗自动拉起。你自己正常关闭不会被拉起。"
+    },
+    "maxRestarts": {
+      "type": "number",
+      "group": "崩溃自愈",
+      "label": "时间窗内最多自动重启几次",
+      "description": "默认 2 次。避免程序反复崩溃时陷入重启循环、把机器拖死。"
+    },
+    "restartWindowHours": {
+      "type": "number",
+      "group": "崩溃自愈",
+      "label": "重启次数的时间窗（小时）",
+      "description": "默认 6 小时：6 小时内最多重启 maxRestarts 次。"
+    },
+    "notifyOnRestart": {
+      "type": "boolean",
+      "group": "崩溃自愈",
+      "label": "自动重启后 QQ 私聊通知机主",
+      "description": "默认开。会用 OneBot 的 HTTP 接口发给你（程序挂了它照样能发，因为 OneBot 是独立进程）。"
+    }
+  }
+}

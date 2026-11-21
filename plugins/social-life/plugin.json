@@ -1,0 +1,30 @@
+{
+  "id": "social-life",
+  "name": "社交生活",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "type": "plugin",
+  "category": "utility",
+  "entry": "index.js",
+  "main": "index.js",
+  "author": "本机定制",
+  "description": "让四位角色像真人一样有自己的社交分寸：出门前/刚到地方会说一声去了哪、做什么、大概多久回来；遇到好看的、有趣的会拍下来发过来，配一句自己的感受；心情和生活琐事会主动分享；记得你们之间说过的事；也会在你忙、你晚睡、外面下雨时问一句。临时改了主意会说明原因，而不是凭空消失。每个人的频率和方式不同：小鲸鱼爱说也爱拍，Claude 少而准，GPT 话多爱热闹，千问嘴硬、报备像通知。内置边界：卫生间不拍照、深夜静默、每人每天有上限、连着两条没被回就主动降频、不追问、不刷屏；和内心世界共用一个发送闸，避免两个人格同时说话。默认关闭，确认后再开。",
+  "enabledByDefault": false,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "settings": {
+    "enabled": true,
+    "ownerQQ": "",
+    "ownerTitle": "",
+    "dryRun": false,
+    "globalDailyCap": 10,
+    "otherGapMin": 80,
+    "ownerActiveMin": 6,
+    "gapScale": 1,
+    "photoEnabled": true,
+    "photoCooldownMin": 210,
+    "inject": true,
+    "debug": true
+  }
+}

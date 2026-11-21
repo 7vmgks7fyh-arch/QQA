@@ -1,0 +1,681 @@
+// 每日更新采集 + 查看排版（jm-suomingor）
+// ---------------------------------------------------------------------------
+// 两个角色，一个文件：
+//   ① 采集器：系统 cron 定期调用（不经宿主），抓禁漫「当日更新」写状态文件。
+//   ② 排版/发送：index.js 的「更新JM」工具 import 本文件，把状态变成
+//      文字清单 + 封面图发到会话。单测也可以命令行直接排版预览。
+//
+// 状态文件：data/<技能 id>/daily_updates.json
+//   { "date": "2026-10-06", "items": [ { id, name, author, category,
+//       categorySub, tags, updateAt, seenAt, cover } ], lastRun }
+//   · 按 date 键存：过午夜后第一次采集自动重置 —— 「晚上 12 点清空重新积累」
+//   · items 按 id 去重；同一天同一本只记一次（记首次发现时间）
+//
+// 命令行：
+//   node daily_updates.mjs                  # 采集一轮（默认 3 页）
+//   node daily_updates.mjs --pages 2        # 只抓前 2 页
+//   node daily_updates.mjs --view           # 打印当日排版预览（不发送）
+//
+// 接口来源（2026-10-06 探测确认）：
+//   · 列表 GET /latest?p=N —— 每页 80 条，按发布时间倒序，字段含 update_at（unix 秒）
+//     （/albums 会被 "Not legal.albums" 拒掉，search 空词返回 0，/latest 是唯一可用列表口）
+//   · 封面 GET /media/albums/<id>_3x4.jpg —— 与正文同批图片域名，带 v=时间戳 最稳
+//   · tags 不在列表里，逐本调 /album?id= 补（失败不致命，tags 留空）
+// ---------------------------------------------------------------------------
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import * as engine from './engine.js';
+
+const SKILL_DIR = path.dirname(fileURLToPath(import.meta.url));
+const SKILL_ID = (() => {
+  try {
+    const id = String(JSON.parse(fs.readFileSync(path.join(SKILL_DIR, 'skill.json'), 'utf8'))?.id || '').trim();
+    if (/^[a-z0-9][a-z0-9._-]*$/.test(id)) return id;
+  } catch { /* 落到目录名 */ }
+  return path.basename(SKILL_DIR) || 'jm-suomingor';
+})();
+
+const HOST_ROOT = path.resolve(SKILL_DIR, '..', '..'); // qq-agent 根目录
+const STATE_KEEP_DAYS = 3; // 状态归档保留天数（防文件无限增长）
+const MAX_ITEMS = 300;     // 单日上限：超过不再追加（防异常刷爆）
+
+function readHostSettings() {
+  try {
+    const c = JSON.parse(fs.readFileSync(path.join(HOST_ROOT, 'data', 'config.json'), 'utf8'));
+    return c?.skills?.[SKILL_ID] ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** 数据目录：尊重技能设置里的自定义下载目录（与 index.js 的 downloadRoot 同一套规则）。 */
+export function dataRoot(settings = readHostSettings()) {
+  const custom = String(settings.downloadDir ?? '').trim();
+  return custom ? custom : path.join(HOST_ROOT, 'data', SKILL_ID);
+}
+
+export const stateFile = (settings) => path.join(dataRoot(settings), 'daily_updates.json');
+export const coverDir = (settings) => path.join(dataRoot(settings), 'daily-covers');
+
+/** 东八区的今天（服务器是 UTC，手动偏移 8 小时，不然日期会错位）。 */
+export function todayKey(now = Date.now()) {
+  const d = new Date(now + 8 * 3600000);
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+/** 今天 0 点（东八区）的 unix 秒。 */
+export function todayStartTs(now = Date.now()) {
+  return Math.floor(Date.parse(`${todayKey(now)}T00:00:00+08:00`) / 1000);
+}
+
+function readSettingsAndPaths() {
+  const settings = readHostSettings();
+  return { settings, statePath: stateFile(settings), coversPath: coverDir(settings) };
+}
+
+function loadState(statePath) {
+  try {
+    const s = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+    if (s && typeof s === 'object' && Array.isArray(s.items)) return s;
+  } catch { /* 没有/损坏都从空开始 */ }
+  return { date: todayKey(), items: [] };
+}
+
+// ───────────────────────── 采集 ─────────────────────────
+
+async function fetchLatestPage(client, page) {
+  const r = await client.jmApi(`/latest?p=${encodeURIComponent(page)}`);
+  return Array.isArray(r) ? r : (r?.list ?? r?.content ?? []);
+}
+
+/** 下载封面 /media/albums/<id>_3x4.jpg，多域名轮询。失败返回 ''（不致命）。 */
+async function fetchCover(client, albumId, coversPath) {
+  fs.mkdirSync(coversPath, { recursive: true });
+  const target = path.join(coversPath, `${albumId}.jpg`);
+  if (fs.existsSync(target) && fs.statSync(target).size > 1024) return target;
+  const ts = Math.floor(Date.now() / 1000);
+  for (const domain of engine.IMAGE_DOMAINS) {
+    for (const q of [`?v=${ts}`, '']) {
+      const res = await client.httpGet(
+        `https://${domain}/media/albums/${albumId}_3x4.jpg${q}`,
+        {
+          headers: {
+            'user-agent': engine.UA_APP,
+            accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+            referer: `https://${engine.IMAGE_DOMAINS[0]}/`,
+            'accept-language': 'zh-CN,zh;q=0.9',
+          },
+          retries: 0,
+        },
+      );
+      if (res.ok && res.buffer?.length > 1024) {
+        const b = res.buffer;
+        const looksLikeImage = (b[0] === 0xff && b[1] === 0xd8) || b[0] === 0x89 || (b[0] === 0x52 && b[1] === 0x49);
+        if (!looksLikeImage) continue;
+        fs.writeFileSync(target, b);
+        return target;
+      }
+    }
+  }
+  return '';
+}
+
+/** 跨天时清掉昨天的封面（只保留今天的），防止目录无限膨胀。 */
+function pruneOldCovers(keepIds, coversPath) {
+  try {
+    for (const f of fs.readdirSync(coversPath)) {
+      if (!f.endsWith('.jpg')) continue;
+      if (!keepIds.has(f.slice(0, -4))) fs.rmSync(path.join(coversPath, f), { force: true });
+    }
+  } catch { /* 目录不存在就算了 */ }
+}
+
+/**
+ * 按 albumId 从站点拉封面（/media/albums/<id>_3x4.jpg），结果缓存在 daily-covers。
+ * 供「今日JM」书架卡片兜底用：本地图被 PDF 合成清掉时，卡片还能有图。
+ * @returns {Promise<string>} 本地 jpg 路径；失败返回 ''
+ */
+export async function fetchSiteCover(albumId) {
+  const { coversPath, settings } = readSettingsAndPaths();
+  try {
+    const client = engine.createClient({
+      fetchImpl: globalThis.fetch.bind(globalThis),
+      timeoutMs: () => (Number(settings.timeoutSeconds) || 30) * 1000,
+      domains: settings.domains || '',
+      warn: () => {},
+      proxy: settings.proxy || '',
+    });
+    return await fetchCover(client, String(albumId), coversPath);
+  } catch {
+    return '';
+  }
+}
+
+/** 归档：把过期日期的状态压到 days 字段里，只保留最近 STATE_KEEP_DAYS 天。 */
+function archiveOld(state, statePath) {
+  try {
+    const arch = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : {};
+    const days = arch.days && typeof arch.days === 'object' ? arch.days : {};
+    if (arch.date && Array.isArray(arch.items) && arch.date !== state.date) {
+      days[arch.date] = { count: arch.items.length, at: arch.lastRun ?? '' };
+    }
+    while (Object.keys(days).length > STATE_KEEP_DAYS) {
+      const oldest = Object.keys(days).sort()[0];
+      delete days[oldest];
+    }
+    state.days = days;
+  } catch { /* 归档失败不影响主流程 */ }
+}
+
+/**
+ * 采集一轮。
+ * @returns {Promise<{added:number,total:number,error?:string}>}
+ */
+export async function collect({ pages = 3, quiet = false } = {}) {
+  const { settings, statePath, coversPath } = readSettingsAndPaths();
+  const client = engine.createClient({
+    fetchImpl: globalThis.fetch.bind(globalThis),
+    timeoutMs: () => (Number(settings.timeoutSeconds) || 30) * 1000,
+    domains: settings.domains || '',
+    warn: () => {},
+    proxy: settings.proxy || '',
+  });
+
+  const state = loadState(statePath);
+  const today = todayKey();
+  if (state.date !== today) {
+    // 「晚上 12 点清空重新积累」：跨天后旧状态归档，当天从零开始
+    archiveOld(state, statePath);
+    pruneOldCovers(new Set(), coversPath);
+    state.date = today;
+    state.items = [];
+  }
+
+  const known = new Set(state.items.map((x) => String(x.id)));
+  const startTs = todayStartTs();
+  const todayItems = [];
+  let newestUpdateAt = 0;
+
+  for (let page = 1; page <= pages; page++) {
+    const list = await fetchLatestPage(client, page);
+    if (!list.length) break;
+    let allStale = true;
+    for (const raw of list) {
+      const upd = Number(raw?.update_at) || 0;
+      if (upd >= startTs) allStale = false;
+      if (upd >= startTs && upd > newestUpdateAt) newestUpdateAt = upd;
+      const id = String(raw?.id ?? '').trim();
+      if (!id || upd < startTs || known.has(id)) continue;
+      todayItems.push({
+        id,
+        name: String(raw.name ?? '').trim(),
+        author: String(raw.author ?? '').trim(),
+        category: String(raw.category?.title ?? '').trim(),
+        categorySub: String(raw.category_sub?.title ?? '').trim(),
+        updateAt: upd,
+      });
+      known.add(id);
+    }
+    if (allStale) break; // 这一页全是昨天以前的，后面只会更旧
+  }
+
+  let added = 0;
+  for (const item of todayItems) {
+    if (state.items.length >= MAX_ITEMS) break;
+    let tags = [];
+    try {
+      const detail = await client.albumInfo(item.id);
+      tags = (detail.tags ?? []).slice(0, 8);
+      if (!item.name) item.name = detail.name ?? '';
+      if (!item.author) item.author = (detail.authors ?? [])[0] ?? '';
+    } catch { /* 详情偶发失败就先记列表信息，tags 留空 */ }
+    item.tags = tags;
+    item.cover = await fetchCover(client, item.id, coversPath);
+    item.seenAt = new Date().toISOString();
+    state.items.push(item);
+    added += 1;
+  }
+
+  state.lastRun = new Date().toISOString();
+  state.newestUpdateAt = Math.max(state.newestUpdateAt || 0, newestUpdateAt);
+  fs.mkdirSync(path.dirname(statePath), { recursive: true });
+  fs.writeFileSync(statePath, JSON.stringify(state, null, 1));
+  if (!quiet || added) console.log(`[${today}] 采集完成：新增 ${added}，当日累计 ${state.items.length}`);
+  return { added, total: state.items.length };
+}
+
+// ───────────────────────── 排版 ─────────────────────────
+
+/** 去掉「[xxx漢化組](C108)」这类前缀/标签块，让标题干净可读。 */
+export function cleanTitle(name) {
+  let s = String(name ?? '');
+  s = s
+    .replace(/^\s*(?:\[[^\]]*\]|\([^)]*\)|【[^】]*】)+\s*/g, '')
+    .replace(/\s*\[[^\]]*?(?:漢化|汉化|翻譯|翻译|漢化組|字幕|掃圖|嵌字|個人|汉化组)[^\]]*?\]\s*/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return s || String(name ?? '').trim();
+}
+
+/**
+ * 读状态并产出「已处理」的清单条目（繁→简、日文标题翻译、排序）。
+ * 供文字版与图片版共用。
+ * @returns {Promise<{date:string, until:string, items:Array<{id,title,kind,tags,cover,updateAt}>}>}
+ */
+export async function loadDigestItems({ simplify, translate } = {}) {
+  const { statePath } = readSettingsAndPaths();
+  const state = loadState(statePath);
+  const today = todayKey();
+  const simp = (s) => (typeof simplify === 'function' ? simplify(s) : String(s ?? ''));
+
+  if (state.date !== today || !state.items.length) return { date: today, until: '', items: [] };
+
+  // 按更新时间倒序（最新排最前）
+  const items = [...state.items].sort((a, b) => Number(b.updateAt || 0) - Number(a.updateAt || 0));
+
+  // 日语标题翻译（复用 index.js 的带缓存流程；失败/未传就跳过）
+  if (typeof translate === 'function') {
+    await translate(items.slice(0, 40).map((it) => {
+      const zh = simp(String(it.name || '').trim());
+      return { key: it.id, title: zh, apply: (t) => { if (t) it._name = t; } };
+    }));
+  }
+
+  const hhmm = (ts) => {
+    const d = new Date(Number(ts) * 1000 + 8 * 3600000);
+    return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  };
+
+  return {
+    date: today,
+    until: hhmm(state.newestUpdateAt || Math.floor(Date.now() / 1000)),
+    items: items.map((it) => {
+      const catParts = [it.category, it.categorySub].map((c) => simp(String(c ?? '').trim())).filter(Boolean);
+      const kind = catParts[0] === catParts[1] ? catParts[0] : catParts.join('/'); // 「同人/同人」这种重复去掉
+      return {
+        id: String(it.id),
+        title: cleanTitle(simp(String(it._name || it.name || `JM${it.id}`))),
+        kind,
+        tags: (it.tags ?? []).map((t) => simp(t)).filter(Boolean).slice(0, 5),
+        cover: it.cover && fs.existsSync(it.cover) ? it.cover : '',
+        updateAt: it.updateAt,
+      };
+    }),
+  };
+}
+
+/**
+ * 「JM关键词」搜索：按关键词搜站点（/search?search_query=...），拉最多 4 页，
+ * 洗牌后取最多 200 本，并行补封面（搜索接口没有 tags，只展示 类型）。
+ * 每次调用都重新洗牌 → 同一个词反复输入就是「刷新换一批」。
+ * @param {object} opts
+ * @param {string} opts.keyword     搜索词（如「少妇」）
+ * @param {Function} [opts.simplify] 繁→简
+ * @param {number} [opts.maxItems]  最多几本（默认 200）
+ * @returns {Promise<{keyword:string,total:number,items:Array<{id,title,kind,tags,cover,updateAt}>}>}
+ */
+/** 公共管道：洗牌或排序后取前 maxItems，并行补封面 + 标签（15 个一批），组装 items。 */
+async function assembleDigestItems({ client, coversPath, raw, maxItems, shuffle, simplify }) {
+  const simp = (s) => (typeof simplify === 'function' ? simplify(s) : String(s ?? ''));
+  const pool = [...raw];
+  if (shuffle) {
+    // 洗牌 → 每次输入同一个词都是新的一批
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+  } else {
+    // 不洗牌：按更新时间新→旧（/latest 天然有序；搜索结果按 update_at 排稳）
+    pool.sort((a, b) => (Number(b.update_at) || 0) - (Number(a.update_at) || 0));
+  }
+  const picked = pool.slice(0, maxItems);
+
+  // 并行补封面 + 标签（列表接口不带 tags，逐本调 albumInfo；15 个一批并行压时间）。
+  // 2026-10-07：用户要求卡片上要有具体类型标签（巨乳/人妻…），不能只写 单本/同人。
+  // 任一本失败不致命：tags/cover 留空即可。
+  const batch = 15;
+  const covers = new Array(picked.length).fill('');
+  const tagss = new Array(picked.length).fill([]);
+  for (let i = 0; i < picked.length; i += batch) {
+    const slice = picked.slice(i, i + batch);
+    const got = await Promise.all(slice.map(async (x) => {
+      const id = String(x.id);
+      const [cover, tags] = await Promise.all([
+        fetchCover(client, id, coversPath).catch(() => ''),
+        (async () => {
+          try {
+            const d = await client.albumInfo(id);
+            return (d?.tags ?? []).slice(0, 8);
+          } catch { return []; }
+        })(),
+      ]);
+      return { cover: cover || '', tags: tags || [] };
+    }));
+    got.forEach((g, j) => { covers[i + j] = g.cover; tagss[i + j] = g.tags; });
+  }
+
+  return picked.map((x, i) => {
+    const catParts = [x.category?.title, x.category_sub?.title].map((c) => simp(String(c ?? '').trim())).filter(Boolean);
+    const kind = catParts[0] === catParts[1] ? catParts[0] : catParts.join('/');
+    return {
+      id: String(x.id),
+      title: cleanTitle(simp(String(x.name ?? ''))) || `JM${x.id}`,
+      kind,
+      tags: (tagss[i] ?? []).map((t) => simp(t)).filter(Boolean).slice(0, 5),
+      cover: covers[i] && fs.existsSync(covers[i]) ? covers[i] : '',
+      updateAt: Number(x.update_at) || 0,
+    };
+  });
+}
+
+/** 实时「最近更新」清单：/latest 逐页拉到攒够 maxItems（新→旧，不洗牌）。当天没上新时兜底用。 */
+export async function latestDigestItems({ simplify, maxItems = 80 } = {}) {
+  const simp = (s) => (typeof simplify === 'function' ? simplify(s) : String(s ?? ''));
+  const { settings, coversPath } = readSettingsAndPaths();
+  const client = engine.createClient({
+    fetchImpl: globalThis.fetch.bind(globalThis),
+    timeoutMs: () => (Number(settings.timeoutSeconds) || 30) * 1000,
+    domains: settings.domains || '',
+    warn: () => {},
+    proxy: settings.proxy || '',
+  });
+  const raw = [];
+  for (let page = 1; page <= 2; page++) {
+    let list = [];
+    try {
+      const r = await client.jmApi(`/latest?p=${page}`);
+      list = Array.isArray(r) ? r : (r?.content ?? r?.list ?? []);
+    } catch { break; }
+    if (!list.length) break;
+    for (const x of list) {
+      const id = String(x?.id ?? '').trim();
+      if (id && !raw.some((y) => y.id === id)) raw.push(x);
+    }
+    if (raw.length >= maxItems) break;
+  }
+  if (!raw.length) return { total: 0, items: [] };
+  const items = await assembleDigestItems({ client, coversPath, raw, maxItems, shuffle: false, simplify: simp });
+  return { total: raw.length, items };
+}
+
+export async function searchDigestItems({ keyword, simplify, maxItems = 200, searchType = 'site' } = {}) {
+  const kw = String(keyword ?? '').trim();
+  if (!kw) throw new Error('关键词为空');
+  const simp = (s) => (typeof simplify === 'function' ? simplify(s) : String(s ?? ''));
+  const authorMode = String(searchType).toLowerCase() === 'author';
+  const { settings, coversPath } = readSettingsAndPaths();
+  const client = engine.createClient({
+    fetchImpl: globalThis.fetch.bind(globalThis),
+    timeoutMs: () => (Number(settings.timeoutSeconds) || 30) * 1000,
+    domains: settings.domains || '',
+    warn: () => {},
+    proxy: settings.proxy || '',
+  });
+
+  // 搜索每页条数不固定（少妇 58/页），逐页拉，最多 4 页 ≈ 230 条，够 200 本上限
+  const raw = [];
+  let totalHint = 0;
+  for (let page = 1; page <= 4; page++) {
+    let list = [];
+    let total = 0;
+    try {
+      // search_type=author：JM 专用的作者名搜索（实测生效，echo:"author"）；
+      // 不带该参数时是全站搜索（标题+作者+标签混合），搜作者名会混入大量别家作品。
+      const st = authorMode ? '&search_type=author' : '';
+      const r = await client.jmApi(`/search?search_query=${encodeURIComponent(kw)}&p=${page}${st}`);
+      list = Array.isArray(r) ? r : (r?.content ?? r?.list ?? []);
+      total = Number(r?.total ?? 0) || 0;
+    } catch { break; }
+    if (!list.length) break;
+    for (const x of list) {
+      const id = String(x?.id ?? '').trim();
+      if (id && !raw.some((y) => y.id === id)) raw.push(x);
+    }
+    totalHint = total || totalHint;
+    if (raw.length >= totalHint || raw.length >= maxItems + 30) break;
+  }
+  if (!raw.length) return { keyword: kw, total: 0, items: [] };
+
+  const items = await assembleDigestItems({ client, coversPath, raw, maxItems, shuffle: !authorMode, simplify: simp });
+  return { keyword: kw, total: raw.length, items };
+}
+
+/**
+ * 把任意条目清单渲染成信息图并发送（「JM关键词」主路径，与「更新JM」同一画法）。
+ * @param {object} opts
+ * @param {string} opts.keyword 搜索词
+ * @param {Array<{id,title,kind,tags,cover,updateAt}>} opts.items
+ * @returns {Promise<{payload:object, imagePath:string}>}
+ */
+export async function buildSearchPayload({ keyword, items, mode = 'site' }) {
+  const n = items.length;
+  if (String(mode).toLowerCase() === 'author') {
+    return {
+      title: `👤 JM 作者「${keyword}」作品 ${n} 本`,
+      subtitle: `按作者名精确搜索（站内共 ${n} 部） · 发漫画编号即可下载`,
+      footnote: `共匹配 ${items.length} 部（当前展示 ${Math.min(n, 200)} 部）`,
+      items,
+    };
+  }
+  return {
+    title: `🔎 JM「${keyword}」相关 ${n} 本`,
+    subtitle: `搜索结果随机抽取 · 发漫画编号即可下载 · 再发一次「JM${keyword}」换一批`,
+    footnote: `共匹配 ${items.length} 本（当前展示 ${Math.min(n, 200)} 本）`,
+    items,
+  };
+}
+
+/**
+ * 从状态文件构建当日更新清单（文字版）。
+ * @param {object} opts
+ * @param {Function} [opts.simplify]   繁→简（index.js 的 toSimplified）；不传就原样
+ * @param {Function} [opts.translate]  index.js 的 ensureTranslatedTitles（日语标题）；不传就不翻
+ * @param {number}   [opts.limit]      文字清单最多列几本（默认 40，防消息超长）
+ * @returns {Promise<{text:string, coverPaths:string[], count:number, total:number}>}
+ */
+export async function buildDigestFromState({ simplify, translate, limit = 40 } = {}) {
+  const { date, until, items: all } = await loadDigestItems({ simplify, translate });
+
+  if (!all.length) {
+    return { text: '今天还没有采集到禁漫更新（每 30 分钟自动抓一次，先等等再看）。', coverPaths: [], count: 0, total: 0 };
+  }
+
+  let budget = 3200; // QQ 文本消息长度保险
+  const lines = [];
+  const shown = all.slice(0, limit);
+  for (let i = 0; i < shown.length; i++) {
+    const it = shown[i];
+    const short = it.title.length > 42 ? it.title.slice(0, 42) + '…' : it.title;
+    const bits = [];
+    if (it.kind) bits.push(it.kind);
+    if (it.tags.length) bits.push(it.tags.join('/'));
+    let line = `${i + 1}. JM${it.id}「${short}」`;
+    if (bits.length) line += ` — ${bits.join(' · ')}`;
+    line += `（${hhmmOf(it.updateAt)} 更新）`;
+    if (budget - line.length < 0) { lines.push(`…（还有 ${all.length - i} 本没列全，稍后再发「更新JM」看增量）`); break; }
+    budget -= line.length;
+    lines.push(line);
+  }
+
+  const head = `📥 今日禁漫更新 ${all.length} 本（截至 ${until}）：`;
+  const foot = '\n想下载哪本，直接发编号（如 jm1158362）即可。';
+  const text = head + '\n' + lines.join('\n') + foot;
+
+  const coverPaths = all.map((it) => it.cover).filter(Boolean);
+  return { text, coverPaths, count: all.length, total: all.length };
+}
+
+const hhmmOf = (ts) => {
+  const d = new Date(Number(ts) * 1000 + 8 * 3600000);
+  return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+};
+
+/**
+ * 把清单发到会话：先文字，再一条封面消息（图片顺序 = 清单编号顺序）。
+ * ⚠️ 2026-10-06 起「更新JM」默认走 renderDigestImage（一张信息图），
+ * 本函数保留为兜底：Pillow 渲染失败时降级成 文字清单+封面。
+ * @param {object} opts
+ * @param {object} opts.onebot     钩子/工具上下文里的 onebot（要有 sendSegments）
+ * @param {string} opts.chatKey    'group:123' / 'private:456'
+ * @param {object} opts.digest     buildDigestFromState 的返回
+ * @param {number} [opts.covers]   发几张封面（默认 10；封面多于该数会说明）
+ */
+export async function sendDigest({ onebot, chatKey, digest, covers = 10 }) {
+  if (!onebot?.sendSegments) return false;
+  const [kind, id] = String(chatKey || '').split(':');
+  if (!kind || !id) return false;
+  try {
+    await onebot.sendSegments(kind, id, [{ type: 'text', data: { text: digest.text } }]);
+    if (covers > 0 && digest.coverPaths.length) {
+      const pick = digest.coverPaths.slice(0, covers);
+      const segs = [{ type: 'text', data: { text: `📸 更新封面（顺序对应上面编号${digest.coverPaths.length > pick.length ? '，其余封面略' : ''}）：` } }];
+      for (const p of pick) segs.push({ type: 'image', data: { file: `file://${p}` } });
+      await onebot.sendSegments(kind, id, segs);
+    }
+    return true;
+  } catch (error) {
+    return { error: error?.message ?? String(error) };
+  }
+}
+
+// ───────────────────────── 图片版（默认） ─────────────────────────
+
+const PYTHON_CANDIDATES = ['python3', '/usr/bin/python3'];
+
+/** 起 python3 跑 daily_image.py 的通用壳子（JSON 从 stdin 喂，成功返回目标路径）。 */
+async function spawnPythonRender(extraArgs, payload, target, softLimitBytes = 0) {
+  const py = PYTHON_CANDIDATES[0];
+  const script = path.join(SKILL_DIR, 'daily_image.py');
+  const { spawn } = await import('node:child_process');
+  await fs.promises.mkdir(path.dirname(target), { recursive: true });
+
+  return new Promise((resolve, reject) => {
+    const child = spawn(py, [
+      script,
+      ...extraArgs,
+      target,
+      // 可选第三参：JPEG 软体积上限（字节）。0 = 用 Python 内置默认。
+      ...(softLimitBytes > 0 ? ['--soft-limit', String(Math.round(softLimitBytes))] : []),
+    ], {
+      cwd: SKILL_DIR,
+      stdio: ['pipe', 'ignore', 'pipe'],
+    });
+    let errOut = '';
+    const timer = setTimeout(() => child.kill('SIGKILL'), 60000);
+    child.on('error', (e) => { clearTimeout(timer); reject(e); });
+    child.stderr.on('data', (b) => { errOut += b.toString(); });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0 && fs.existsSync(target) && fs.statSync(target).size > 1024) resolve(target);
+      else reject(new Error(`daily_image.py 退出码 ${code}${errOut ? '：' + errOut.trim().slice(0, 200) : ''}`));
+    });
+    child.stdin.end(JSON.stringify(payload), 'utf8');
+  });
+}
+
+/**
+ * 把处理后的清单渲染成一张信息图（封面网格卡片）。
+ * 调 python3 + daily_image.py（Pillow），条目 JSON 从 stdin 喂进去。
+ * @param {object} opts
+ * @param {{title:string, subtitle:string, footnote:string, items:Array}} opts.payload
+ * @param {string} [opts.outPath]   输出 jpg 路径（默认 dataRoot/daily-digest.jpg）
+ * @returns {Promise<string>} 成功返回图片路径；失败抛错（调用方降级到文字版）
+ */
+export async function renderDigestImage({ payload, outPath, softLimitBytes } = {}) {
+  const { coversPath } = readSettingsAndPaths();
+  const target = outPath || path.join(path.dirname(coversPath), 'daily-digest.jpg');
+  return spawnPythonRender([], payload, target, Number(softLimitBytes) || 0);
+}
+
+/**
+ * 单本「简介」信息卡（下载完成时发）。
+ * @param {{id,title,authors,tags,kind,pdf,desc,cover}} payload
+ * @param {string} [outPath] 默认 dataRoot/album-card.jpg
+ * @returns {Promise<string>} 图片路径；失败抛错
+ */
+export async function renderAlbumImage({ payload, outPath } = {}) {
+  const { coversPath } = readSettingsAndPaths();
+  const target = outPath || path.join(path.dirname(coversPath), 'album-card.jpg');
+  return spawnPythonRender(['--album'], payload, target);
+}
+
+/**
+ * 「更新JM」/「今日JM」主发送路径：图片 +（可选）说明文字。
+ * @param {object} opts
+ * @param {boolean} [opts.withCaption=true] false = 只发图片，不带标题/下载提示；
+ *   「更新JM」默认关闭（群里只看到一张图），「今日JM」保持开启。
+ * @returns {Promise<true|{error:string}>}
+ */
+export async function sendDigestImage({ onebot, chatKey, payload, imagePath, withCaption = true } = {}) {
+  if (!onebot?.sendSegments) return false;
+  const [kind, id] = String(chatKey || '').split(':');
+  if (!kind || !id) return false;
+  try {
+    const segs = [];
+    if (withCaption) {
+      const firstId = payload.items?.[0]?.id ?? '123456';
+      const caption = [payload.title, payload.subtitle].filter(Boolean).join('\n')
+        + `\n想下载哪本，直接发编号（如 jm${firstId}）即可。`;
+      segs.push({ type: 'text', data: { text: caption } });
+    }
+    segs.push({ type: 'image', data: { file: `file://${imagePath}` } });
+    // NapCat 的 NT sendMsg 对大图容易「retcode=200 Timeout」——先等 2.5 秒重试一次再认输，
+    // 瞬时抖动一次重试就能过去，不至于整条降级成文字清单。
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        await onebot.sendSegments(kind, id, segs);
+        return true;
+      } catch (error) {
+        lastErr = error;
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 2500));
+      }
+    }
+    return { error: lastErr?.message ?? String(lastErr) };
+  } catch (error) {
+    return { error: error?.message ?? String(error) };
+  }
+}
+
+// ───────────────────────── 命令行入口 ─────────────────────────
+
+const argv = process.argv.slice(2);
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMain) {
+  const num = (name, dflt) => {
+    const i = argv.indexOf(name);
+    return i >= 0 ? Number(argv[i + 1]) || dflt : dflt;
+  };
+  if (argv.includes('--view')) {
+    buildDigestFromState()
+      .then((d) => {
+        console.log(d.text);
+        console.log(`\n[封面 ${d.coverPaths.length} 张：${d.coverPaths.slice(0, 3).join(', ')}${d.coverPaths.length > 3 ? ' …' : ''}]`);
+      })
+      .catch((e) => { console.error(`排版失败：${e?.message ?? e}`); process.exit(1); });
+  } else if (argv.includes('--image')) {
+    // 渲染信息图预览：node daily_updates.mjs --image [--out /tmp/x.jpg]
+    loadDigestItems()
+      .then(async (base) => {
+        if (!base.items.length) { console.log('今天还没有采集到更新'); return; }
+        const payload = {
+          title: `📥 今日禁漫更新 ${base.items.length} 本`,
+          subtitle: `${base.date} · 截至 ${base.until} · 发漫画编号即可下载`,
+          footnote: `共 ${base.items.length} 本（站点当日新上架/新章节）`,
+          items: base.items,
+        };
+        const out = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : undefined;
+        const p = await renderDigestImage({ payload, outPath: out });
+        const st = fs.statSync(p);
+        console.log(`已渲染 ${p}（${(st.size / 1024).toFixed(0)} KB）`);
+      })
+      .catch((e) => { console.error(`渲染失败：${e?.message ?? e}`); process.exit(1); });
+  } else {
+    collect({ pages: Math.min(8, Math.max(1, num('--pages', 3))), quiet: argv.includes('--quiet') })
+      .then((r) => console.log('done', JSON.stringify(r)))
+      .catch((e) => { console.error(`采集失败：${e?.message ?? e}`); process.exit(1); });
+  }
+}

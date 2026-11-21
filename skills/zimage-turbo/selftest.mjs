@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { internals } from './index.js';
+assert.equal(internals.extractImage({ data: [{ b64_json: 'abc' }] }), 'data:image/png;base64,abc');
+assert.equal(internals.extractImage({ data: [{ url: 'https://example.test/a.png' }] }), 'https://example.test/a.png');
+assert.equal(internals.normalizeProxy('off'), '');
+assert.equal(internals.normalizeProxy('127.0.0.1:7890'), 'http://127.0.0.1:7890');
+assert.deepEqual(internals.resolveEndpoint({ baseUrl: 'https://example.test/v1', apiKey: 'provider-key' }), { baseUrl: 'https://example.test/v1', apiKey: 'provider-key' });
+assert.equal(internals.shouldRetryStatus(429), true);
+for (const status of [400, 401, 403, 500, 502, 503, 504]) assert.equal(internals.shouldRetryStatus(status), false);
+assert.deepEqual(internals.requestBody({ model: 'gpt-image-2', prompt: 'test', size: '1024x1024', quality: 'high' }), { model: 'gpt-image-2', prompt: 'test', n: 1, size: '1024x1024', quality: 'high' });
+assert.deepEqual(internals.requestBody({ model: 'model', prompt: 'test', negativePrompt: 'blur', responseFormat: 'url', extraFields: true }), { model: 'model', prompt: 'test', n: 1, size: '1024x1024', quality: 'auto', negative_prompt: 'blur', response_format: 'url' });
+console.log('zimage OpenAI selftest passed');

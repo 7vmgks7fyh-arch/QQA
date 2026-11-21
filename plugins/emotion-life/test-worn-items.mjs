@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {updateWornItems as update,wornItemsPrompt as prompt} from './worn-items.mjs';
+let list=update([],{action:'wear',name:'手环',position:'左手',status:'开启'},100);
+list=update(JSON.parse(JSON.stringify(list)),{action:'update',name:'手环',status:'关闭'},200);
+assert.equal(list.length,1); assert.equal(list[0].since,100); assert.equal(list[0].position,'左手');
+assert.match(prompt(list),/关闭/); assert.match(prompt(list),/跨日保持/);
+assert.throws(()=>update([],{action:'update',name:'手环'}));
+assert.equal(update(list,{action:'list'}).length,1);
+assert.equal(update(list,{action:'remove',name:'手环'}).length,0);
+const {internals}=await import('./index.js');
+const state=internals.normalizeState({...internals.blankState(),wornItems:list});
+assert.equal(state.wornItems[0].name,'手环');
+console.log('PASS worn state update, off vs removal, serialization and normalization');

@@ -1,0 +1,23 @@
+{
+  "id": "persona-blend",
+  "name": "人设库选择器",
+  "version": "1.4.0",
+  "apiVersion": 1,
+  "category": "message",
+  "author": "QQ Agent + DSH",
+  "description": "读取系统内置与自定义人设，按选择提供本轮人设参考，可与双模型插件联动。",
+  "enabledByDefault": false,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "files": ["skill.json", "plugin.json", "index.js", "persona-manager.html", "README.md"],
+  "settings": { "enabled": false, "privateEnabled": true, "selectedPersonaNames": "", "groupPersonaNames": "{}", "privateDisplayName": "涩涩3", "groupDisplayName": "涩涩3" },
+  "configSchema": {
+    "enabled": { "type": "boolean", "label": "启用人设库选择" },
+    "privateEnabled": { "type": "boolean", "label": "私聊也注入人设参考", "default": true, "description": "关闭后私聊不追加【人设参考】，也不删除原有的【角色设定】（含主人专属人设）；群聊不受影响。" },
+    "privateDisplayName": { "type": "string", "label": "私聊对外名字", "default": "涩涩3", "description": "所有私聊使用的固定名字，可自行修改；留空沿用涩涩3，最多40个字符。只影响称呼，不改变人设选择或正文。" },
+    "groupDisplayName": { "type": "string", "label": "群聊对外名字", "default": "涩涩3", "description": "所有群聊使用的固定名字，与私聊独立设置；留空沿用涩涩3，最多40个字符。各群原有人设选择保持不变。" },
+    "selectedPersonaNames": { "type": "string", "label": "默认选择的人设", "description": "未单独设置群聊时使用。多个名称用逗号或换行分隔。" },
+    "groupPersonaNames": { "type": "string", "label": "群聊人设选择", "description": "按群号保存每个群的选择；在设置页群聊选择器中修改。" }
+  }
+}

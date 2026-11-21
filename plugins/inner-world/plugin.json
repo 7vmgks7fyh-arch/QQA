@@ -1,0 +1,488 @@
+{
+  "id": "inner-world",
+  "name": "内心世界",
+  "version": "1.2.1",
+  "apiVersion": 1,
+  "type": "plugin",
+  "category": "message",
+  "entry": "index.js",
+  "main": "index.js",
+  "author": "本机定制",
+  "description": "给机器人一个真正属于自己的内心世界与生活：主人长时间没来找它、或者交代了「我去上班/吃饭/洗澡」之后，它会自己过日子、心里默默想事情，也会**主动开口**跟你分享今天发生的事（吃到什么、玩到什么、出门遇到什么、宅家做了点什么），并偶尔附上一张「此刻的自己」的自拍。分享与心事全部由模型现写（不是模板拼的），会读取 emotion-life 的实时情绪、长期记忆（相处片段/对方最后说的话/近期事件/好感度）以及真实的现实时间（星期几、几点、什么时段），所以内容有具体的时间感、感官细节和真实经历打底。自拍一律为日常、完整着装的健康向画面，形象是 DeepSeek 蓝鲸主题的二次元少女（深海蓝→青蓝渐变长发、鲸鱼尾鳍发饰、蓝白配色、日系赛璐璐画风），可在设置里把「自拍形象风格」改成 realistic 切回真人写实；分享只涉及它自己的独处日常，不会编造与主人共同的经历。仅私聊主人，深夜自动静默、每日有上限。支持自由配置称呼、人设补充、生活素材池与分享/自拍频率。自拍优先按当前时间、穿搭、心情动态生成，未配置生图 key 时自动回退到预置的日常自拍素材库（8 张，按时段挑选）。\n\nv1.1.0：新增三条「像人」的能力。① 定时问候——原来只有「主人静默 3 小时」一条触发线，还叠着概率和最小间隔，实际几乎不主动说话；现在早上会问早、中午问吃了没、傍晚问你今天怎么样、睡前说晚安，每个时段每天一次、可分别开关，且不受最小间隔限制（刚聊完也该说晚安）。② 天气感知——通过 wttr.in 取当前天气（地区留空则复用 weather-card 插件的配置），注入问候与独白，让「窗外在下雨」这类细节有真实依据。③ 主动关心——主人说累／加班／生病／难过时，不当场追问（那样像客服），而是排一次延迟的关心，过 20-90 分钟用自己的方式问一句。另外独白提示词新增「牵挂」与「层次」两条要求：可以温温地惦记对方，也可以写出矛盾的情绪（想撒娇又怕打扰）。同时修正 category（原为非法值 chat，已回退成 utility）。 v1.2.0：把「主动分享」从大段独白改成分条——强制 2~3 条、每条不超过 18 字、总量不超过 40 字，换行分隔；新增「禁止模板腔」条目（禁固定开场「宝宝我跟你说」、禁流水账加总结的结构）；取样时剥掉开头的（动作）括号，避免「换了动作没换话术」的伪去重。新增互动情绪态引擎：按「他回没回、晾了多久、被晾过几次、多久没来找」判定 7 种状态（开心／踏实／期待／失落／蔫加小别扭／想念／平静），据此给分享、问候、关心、独白四处提示词染色，并把情绪真实回写到 emotion-life（被晾 40 分钟以上 失望+4／委屈+3；150 分钟以上或 3 次 失望+7／委屈+6／开心−4；他回复后 开心+9／安心+5 并抵消失落；隔 1 小时再被找 开心+6／安心+4）。新增记忆层：① 她的生活日记——把每次分享与关心的正文（剥掉动作括号）存成最多 30 条的生活日记，之后有 50% 概率回访 2 天前的条目（7 天内不重复问同一条）；② 他的事项回访——读 emotion-life 的进行中事项，50% 概率主动问起其中一件（同一件 3 天冷却），没兑现的约定也有 40% 概率被提起。同时修掉「内心世界图片消失」（主动分享里的自拍被误判成普通文本）并调高主动频率（间隔 10 分钟、每日上限 52、追问概率 80%）。",
+  "enabledByDefault": false,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "settings": {
+    "enabled": true,
+    "ownerQQ": "",
+    "ownerTitle": "主人",
+    "personaNote": "",
+    "memoryEnabled": true,
+    "shareEnabled": true,
+    "shareChance": 0.5,
+    "shareLifePool": "",
+    "selfieEnabled": true,
+    "selfieChance": 0.35,
+    "selfieCooldownHours": 20,
+    "selfieStyle": "anime",
+    "selfieStyleNote": "",
+    "selfieApiBase": "",
+    "selfieApiKey": "",
+    "selfieModel": "",
+    "selfieSize": "1024x1024",
+    "selfieTimeoutMs": 180000,
+    "idleTriggerEnabled": true,
+    "idleHours": 3,
+    "idleSendChance": 0.5,
+    "idleMinGapHours": 2,
+    "awayTriggerEnabled": true,
+    "awayDelayMin": 25,
+    "awayDelayMax": 70,
+    "dailyCap": 8,
+    "activeStart": 8,
+    "activeEnd": 24,
+    "injectToContext": true,
+    "contextTtlMin": 90,
+    "temperature": 1,
+    "maxTokens": 1024,
+    "minChars": 12,
+    "maxChars": 220,
+    "debug": false,
+    "greetingEnabled": true,
+    "greetingMorning": true,
+    "greetingNoon": false,
+    "greetingEvening": true,
+    "greetingNight": true,
+    "greetingChance": 0.6,
+    "greetingMustChance": 0.85,
+    "weatherEnabled": true,
+    "weatherRegion": "",
+    "weatherRefreshMin": 60,
+    "careEnabled": true,
+    "careDelayMin": 20,
+    "careDelayMax": 90,
+    "continuityEnabled": true,
+    "continuityFirstMin": 1.5,
+    "continuitySecondMin": 4,
+    "continuityMaxShort": 2,
+    "continuityGapMin": 1,
+    "continuityThreadDays": 7,
+    "continuityQuietHoldMin": 120,
+    "continuityMaxAttempts": 2,
+    "continuitySemanticEnabled": true
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用内心世界",
+      "description": "总开关。关掉后不再有任何内心活动，也不会主动发消息（已经发出去的不受影响）。",
+      "default": true
+    },
+    "ownerQQ": {
+      "type": "string",
+      "label": "主人 QQ 号",
+      "description": "内心独白只发给这个号（仅私聊）。必填，否则插件不会发送任何消息。填纯数字，不要带空格。",
+      "default": ""
+    },
+    "ownerTitle": {
+      "type": "string",
+      "label": "心里怎么称呼 ta",
+      "description": "bot 在心里称呼对方的方式，可自由改。默认「主人」。想叫「老公」「宝宝」「哥哥」或者直接填名字都行。填多个用逗号分隔（如「主人,老公,哥哥」），每次生成随机挑一个，避免总用同一个词。留空则用「你」。",
+      "placeholder": "主人",
+      "default": "主人"
+    },
+    "personaNote": {
+      "type": "string",
+      "label": "补充人设（可选）",
+      "description": "追加到内心独白提示词末尾的一句话人设补充，用来影响写心事的口吻。例：「你是一只傲娇的猫娘，心事里带点别扭」。留空则不加。",
+      "default": ""
+    },
+    "memoryEnabled": {
+      "type": "boolean",
+      "label": "读取长期记忆",
+      "description": "开启后，写心事时会读取 emotion-life 的长期记忆（重要的相处片段、对方最后说的话、近期情绪事件、好感度、手上正在做的事），让内心独白有真实经历打底、更细腻。关闭后只按当下情绪和现实时间写。默认开启。注：涉及成人内容的历史事件无论开关如何都不会被读取。",
+      "default": true
+    },
+    "shareEnabled": {
+      "type": "boolean",
+      "label": "主动分享生活",
+      "description": "开启后，主人久不说话时机器人不只「心里想」，还会**主动开口**跟你分享一件今天发生的事（吃到什么、玩到什么、出门遇到什么、宅家做了点什么），像真人一样主动搭话。默认开启。",
+      "default": true
+    },
+    "shareChance": {
+      "type": "number",
+      "label": "分享 vs 心事的比例",
+      "description": "每次主动发消息时，走「分享生活」的概率（其余走「内心独白」）。默认 0.5，即大约一半分享日常、一半写心事。想让 ta 更主动聊天就调高，想更安静内敛就调低。",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5
+    },
+    "shareLifePool": {
+      "type": "string",
+      "label": "自定义生活素材（可选）",
+      "description": "给 ta 的「日常小事」素材池，每行一条。真实记录不够时，会从这里挑一件来说。留空使用内置池（看剧、煮咖啡、出门吹风、收拾房间…）。注：这里只写 ta 自己的独处日常，不要写「和你一起做过什么」——那会变成编造共同经历。",
+      "default": ""
+    },
+    "selfieEnabled": {
+      "type": "boolean",
+      "label": "会发自拍",
+      "description": "开启后，主动分享时偶尔会附一张「此刻的自己」的照片（优先按当前时间/心情动态生成，未配置生图 key 时使用预置素材库）。默认开启。",
+      "default": true
+    },
+    "selfieChance": {
+      "type": "number",
+      "label": "分享时配自拍的概率",
+      "description": "每次主动分享时附带一张自拍的概率（还要满足冷却时间）。默认 0.35。调高会更常发照片。",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.35
+    },
+    "selfieCooldownHours": {
+      "type": "number",
+      "label": "两张自拍的最小间隔（小时）",
+      "description": "防止频繁发自拍。默认 20 小时，即一天最多一张左右。",
+      "min": 1,
+      "max": 168,
+      "step": 1,
+      "default": 20
+    },
+    "selfieStyle": {
+      "type": "string",
+      "label": "自拍形象风格",
+      "description": "「anime」（默认）= DeepSeek 蓝鲸主题的二次元少女：深海蓝→青蓝渐变长发、鲸鱼尾鳍发夹与鱼鳍耳饰、蓝白配色穿搭；「realistic」= 真人写实照片风（旧版形象）。填其他值按 anime 处理。",
+      "default": "anime"
+    },
+    "selfieStyleNote": {
+      "type": "string",
+      "label": "自拍风格补充（可选）",
+      "description": "追加到自拍画面描述里的风格词，用来统一气质。例：「soft pastel tones, watercolor background」。留空则按「自拍形象风格」对应的默认画风（二次元赛璐璐 / 真人写实）走。",
+      "default": ""
+    },
+    "selfieApiBase": {
+      "type": "string",
+      "label": "生图接口地址（可选）",
+      "description": "OpenAI 兼容的 /images/generations 接口地址（写到 /v1）。全部留空时会自动复用已配置的 zimage-turbo；若那里也没有可用的 key，会自动改用预置的自拍素材库（8 张日常场景，按时段挑选）。所以通常无需填写。",
+      "default": ""
+    },
+    "selfieApiKey": {
+      "type": "string",
+      "label": "生图接口 Key（可选）",
+      "description": "生图接口的 API Key。留空则复用 zimage-turbo 的 Key。注：内容边界固定为日常、完整着装的健康向自拍，不随此项放宽。",
+      "secret": true,
+      "default": ""
+    },
+    "selfieModel": {
+      "type": "string",
+      "label": "生图模型（可选）",
+      "description": "生图模型名。留空则复用 zimage-turbo 的模型。",
+      "default": ""
+    },
+    "selfieSize": {
+      "type": "string",
+      "label": "自拍尺寸",
+      "description": "生成图片的尺寸，默认 1024x1024。",
+      "default": "1024x1024"
+    },
+    "selfieTimeoutMs": {
+      "type": "number",
+      "label": "生图超时（毫秒）",
+      "description": "单次生图的最长等待时间，默认 180000（3 分钟）。生图较慢时可调大。",
+      "min": 10000,
+      "max": 600000,
+      "step": 10000,
+      "default": 180000
+    },
+    "greetingEnabled": {
+      "type": "boolean",
+      "label": "定时问候",
+      "description": "开启后，早上／午间／傍晚／睡前会各主动说一句话（每个时段每天最多一次）。这是「像人」的关键——人不会只在你消失三小时后才说话。",
+      "default": true
+    },
+    "greetingMorning": {
+      "type": "boolean",
+      "label": "　早安（7-10 点）",
+      "description": "早上主动说一句早安。",
+      "default": true
+    },
+    "greetingNoon": {
+      "type": "boolean",
+      "label": "　午间（11-13 点）",
+      "description": "中午问一句吃了没。默认关，避免一天太多次。",
+      "default": false
+    },
+    "greetingEvening": {
+      "type": "boolean",
+      "label": "　傍晚（17-19 点）",
+      "description": "傍晚问一句今天过得怎么样。",
+      "default": true
+    },
+    "greetingNight": {
+      "type": "boolean",
+      "label": "　晚安（22-24 点）",
+      "description": "睡前说一句晚安，语气比白天软。",
+      "default": true
+    },
+    "greetingChance": {
+      "type": "number",
+      "label": "　午间/傍晚概率",
+      "description": "0～1，默认 0.6。",
+      "default": 0.6
+    },
+    "greetingMustChance": {
+      "type": "number",
+      "label": "　早安/晚安概率",
+      "description": "0～1，默认 0.85（这两个更该出现）。",
+      "default": 0.85
+    },
+    "weatherEnabled": {
+      "type": "boolean",
+      "label": "天气感知",
+      "description": "通过 wttr.in 取当前天气并注入问候与独白，让「窗外在下雨」这类细节有真实依据。",
+      "default": true
+    },
+    "weatherRegion": {
+      "type": "string",
+      "label": "天气地区",
+      "description": "留空则自动复用 weather-card 插件里配置的地区，只需要在一个地方配。",
+      "default": ""
+    },
+    "weatherRefreshMin": {
+      "type": "number",
+      "label": "天气缓存分钟",
+      "description": "多久刷新一次，默认 60。",
+      "default": 60
+    },
+    "careEnabled": {
+      "type": "boolean",
+      "label": "主动关心",
+      "description": "主人说累／加班／生病／难过时，过一阵主动问一句（不当场追问）。",
+      "default": true
+    },
+    "careDelayMin": {
+      "type": "number",
+      "label": "　最短延迟分钟",
+      "description": "默认 20。",
+      "default": 20
+    },
+    "careDelayMax": {
+      "type": "number",
+      "label": "　最长延迟分钟",
+      "description": "默认 90。",
+      "default": 90
+    },
+    "idleTriggerEnabled": {
+      "type": "boolean",
+      "label": "主人久不说话时自动想事情",
+      "description": "开启后，主人超过「静默阈值」没说话，机器人在活跃时段内会自己想点东西并发出来。默认开启。",
+      "default": true
+    },
+    "idleHours": {
+      "type": "number",
+      "label": "静默多少小时后开始想（小时）",
+      "description": "主人多久没说话后，机器人才开始酝酿内心活动。默认 3 小时。调小＝更黏人，调大＝更矜持。",
+      "min": 0.5,
+      "max": 72,
+      "step": 0.5,
+      "default": 3
+    },
+    "idleSendChance": {
+      "type": "number",
+      "label": "每次检查发出的概率",
+      "description": "后台每 5 分钟检查一次；满足条件时，按这个概率决定这次要不要真的发。默认 0.5，避免每次都准时发、显得机械。填 1 = 条件一满足就发。",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5
+    },
+    "idleMinGapHours": {
+      "type": "number",
+      "label": "两条内心独白最小间隔（小时）",
+      "description": "两次主动发送之间至少隔这么久，防止刷屏。默认 2 小时。",
+      "min": 0.25,
+      "max": 24,
+      "step": 0.25,
+      "default": 2
+    },
+    "awayTriggerEnabled": {
+      "type": "boolean",
+      "label": "主人说「我去干嘛」后追问",
+      "description": "开启后，主人说「我去上班了」「我先去洗澡」这类话，机器人会隔一阵子发一条「想着你在干嘛」。默认开启。",
+      "default": true
+    },
+    "awayDelayMin": {
+      "type": "number",
+      "label": "追问最短延迟（分钟）",
+      "description": "主人说完去向之后，至少隔这么多分钟才发。默认 25 分钟。",
+      "min": 1,
+      "max": 600,
+      "step": 1,
+      "default": 25
+    },
+    "awayDelayMax": {
+      "type": "number",
+      "label": "追问最长延迟（分钟）",
+      "description": "实际延迟会在「最短～最长」之间随机取一个值。默认 70 分钟。",
+      "min": 1,
+      "max": 600,
+      "step": 1,
+      "default": 70
+    },
+    "dailyCap": {
+      "type": "number",
+      "label": "每天最多发几条",
+      "description": "内心独白的每日上限（含两条触发线共用）。默认 8 条。",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "default": 8
+    },
+    "activeStart": {
+      "type": "number",
+      "label": "活跃时段开始（小时）",
+      "description": "本地时间几点之后才允许发送。默认 8 点。",
+      "min": 0,
+      "max": 23,
+      "step": 1,
+      "default": 8
+    },
+    "activeEnd": {
+      "type": "number",
+      "label": "活跃时段结束（小时）",
+      "description": "本地时间几点之后进入深夜静默、不再发送。默认 24（即凌晨 0 点）。想让它 23 点就闭嘴就填 23。",
+      "min": 1,
+      "max": 24,
+      "step": 1,
+      "default": 24
+    },
+    "injectToContext": {
+      "type": "boolean",
+      "label": "把内心活动带进正常回复",
+      "description": "开启后，主人发消息时，机器人「此刻的心事」会作为隐藏背景注入提示词，让回复自然带上这层心理状态（但不会被直接复述出来）。默认开启。",
+      "default": true
+    },
+    "contextTtlMin": {
+      "type": "number",
+      "label": "内心活动有效期（分钟）",
+      "description": "注入回复用的内心活动，超过这么久就不再生效（避免拿很久以前的心事当现在的心情）。默认 90 分钟。",
+      "min": 5,
+      "max": 1440,
+      "step": 5,
+      "default": 90
+    },
+    "temperature": {
+      "type": "number",
+      "label": "生成随机度",
+      "description": "越高越天马行空、越有文采；越低越平实。默认 1.0。",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 1
+    },
+    "maxTokens": {
+      "type": "number",
+      "label": "生成最大长度（token）",
+      "description": "单条内容的生成上限。默认 1024。⚠️ 别调太小：主模型是推理模型，思考过程也占用这个额度——调到 320 左右时思考会吃光配额、正文被截断成空（表现为「有时发不出消息」）。",
+      "min": 80,
+      "max": 4000,
+      "step": 20,
+      "default": 1024
+    },
+    "minChars": {
+      "type": "number",
+      "label": "最短字数（少于则丢弃）",
+      "description": "生成结果短于这个字数就当作失败丢弃，不发出去。默认 12 字。",
+      "min": 2,
+      "max": 100,
+      "step": 1,
+      "default": 12
+    },
+    "maxChars": {
+      "type": "number",
+      "label": "最长字数（多余则截断）",
+      "description": "生成结果超过这个字数会被截断。默认 220 字。",
+      "min": 40,
+      "max": 1000,
+      "step": 10,
+      "default": 220
+    },
+    "debug": {
+      "type": "boolean",
+      "label": "调试日志",
+      "description": "开启后把每次判断（被什么条件挡住、生成了什么）都打进日志，排查用。平时保持关闭。",
+      "default": false
+    },
+    "continuityEnabled": {
+      "type": "boolean",
+      "label": "普通回复后的自主续聊",
+      "default": true,
+      "description": "独立开关；关闭后取消新续聊队列，保留正常聊天、记忆及原有生活分享。重新启用不补发旧候选。"
+    },
+    "continuityFirstMin": {
+      "type": "number",
+      "label": "首次续聊等待（分钟）",
+      "default": 1.5,
+      "min": 0.5,
+      "max": 30,
+      "description": "到时只考虑是否有新角度，不保证发送。"
+    },
+    "continuitySecondMin": {
+      "type": "number",
+      "label": "第二次续聊等待（分钟）",
+      "default": 4,
+      "min": 1,
+      "max": 60
+    },
+    "continuityMaxShort": {
+      "type": "number",
+      "label": "一段沉默最多短续聊次数",
+      "default": 2,
+      "min": 0,
+      "max": 2
+    },
+    "continuityGapMin": {
+      "type": "number",
+      "label": "所有主动消息最小间隔（分钟）",
+      "default": 1,
+      "min": 0.5,
+      "max": 60
+    },
+    "continuityThreadDays": {
+      "type": "number",
+      "label": "事情主动候选保留（天）",
+      "default": 7,
+      "min": 1,
+      "max": 30,
+      "description": "到期退出主动候选，保留原始聊天与证据。"
+    },
+    "continuityQuietHoldMin": {
+      "type": "number",
+      "label": "临时别发消息暂停（分钟）",
+      "default": 120,
+      "min": 5,
+      "max": 1440
+    },
+    "continuityMaxAttempts": {
+      "type": "number",
+      "label": "单次机会最大尝试次数",
+      "default": 2,
+      "min": 1,
+      "max": 3,
+      "description": "明确失败时有限重试；发送结果不确定时暂停并等待对账。"
+    },
+    "continuitySemanticEnabled": {
+      "type": "boolean",
+      "label": "通用事情语义提取",
+      "default": true,
+      "description": "每轮已发送回复后最多一次结构化理解；轮询不调用模型。不确定时保留未知，提取失败由保守规则兜底。"
+    }
+  },
+  "files": [
+    "plugin.json",
+    "index.js",
+    "conversation-continuity.mjs",
+    "proactive-context.mjs"
+  ]
+}

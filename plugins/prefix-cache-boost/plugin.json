@@ -1,0 +1,46 @@
+{
+  "id": "prefix-cache-boost",
+  "name": "缓存稳定优化",
+  "version": "1.1.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "提高 LLM 前缀缓存命中：把易变的表情包清单挪到【记忆】【已读信息】锚点之后，并在短时间内冻结清单字节；把视频/抽帧说明钉在系统提示末尾。不改对话逻辑，0 额外 token。",
+  "author": "local",
+  "enabledByDefault": true,
+  "capabilities": ["status.prefix-cache-boost"],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "moveStickers": true,
+    "freezeStickers": true,
+    "stickerFreezeMin": 60,
+    "stabilizeVideo": true
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用缓存稳定",
+      "description": "总开关。关掉后不再改写任何提示词。"
+    },
+    "moveStickers": {
+      "type": "boolean",
+      "label": "表情包段后置",
+      "description": "把【可用表情包】挪到【已读信息】/【新已读信息】之后、【未读信息】之前。避免表情轮换打断前面的锚点前缀（【记忆】+【已读】）。"
+    },
+    "freezeStickers": {
+      "type": "boolean",
+      "label": "冻结表情包清单",
+      "description": "同一会话在冻结窗口内复用上一次发出的表情包清单字节，减少轮换导致的前缀变化。"
+    },
+    "stickerFreezeMin": {
+      "type": "number",
+      "label": "表情包冻结（分钟）",
+      "description": "冻结窗口长度，默认 60（与表情轮换周期同量级）。0 = 不冻结。"
+    },
+    "stabilizeVideo": {
+      "type": "boolean",
+      "label": "视频说明钉尾",
+      "description": "把系统提示里抖动的视频/抽帧技能段收成固定文案并放到末尾，避免中段字节抖动。"
+    }
+  }
+}

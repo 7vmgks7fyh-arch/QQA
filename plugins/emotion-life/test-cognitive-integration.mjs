@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'qqa-cognitive-hooks-'));
+process.env.QQ_AGENT_DATA_DIR=dir;
+const mod=await import('./index.js');
+const cfg={enabled:true,injectContext:true,cognitionEnabled:true,ownerQQ:'test',adultStateEnabled:false,lewdEnabled:false,proactiveGreetings:false,thresholdAlerts:false};
+mod.setup({config:()=>cfg,registerTool:()=>{},log:()=>{},warn:()=>{},capability:()=>undefined});
+const ctx={chatKey:'private:test',kind:'private',sessionId:'integration-turn',userId:'test',triggerEntries:[{text:'今天好开心，帮我整理学习计划',senderId:'test',messageId:'message-1'}]};
+try {
+ await mod.hooks['before-context'](ctx);
+ const messages=[{role:'system',content:'测试人设'},{role:'user',content:ctx.triggerEntries[0].text}];
+ await mod.hooks['before-llm-messages']({...ctx,messages});
+ assert.match(messages[0].content,/认知工作空间/);
+ await mod.hooks['after-response'](ctx);
+ await mod.hooks['after-tool']({...ctx,toolName:'fixture',callId:'fixture-1',result:{isError:false,content:'ok'}});
+ await mod.hooks['after-reply']({...ctx,status:'done',sent:[{type:'text',text:'先复习，再练习'}]});
+ const stateFile=path.join(dir,'emotion-life','state.json'),journal=path.join(dir,'emotion-life','cognition.json');
+ const before=fs.readFileSync(stateFile,'utf8');
+ await mod.hooks['after-reply']({...ctx,status:'done',sent:[{type:'text',text:'先复习，再练习'}]});
+ assert.equal(fs.readFileSync(stateFile,'utf8'),before,'duplicate whole-turn settlement preserves state');
+ const root=JSON.parse(fs.readFileSync(journal,'utf8')),turn=root.chats[ctx.chatKey].turns[0];
+ assert.equal(turn.status,'done');assert.equal(turn.modelCalls,1);assert.equal(turn.tools.length,1);assert.equal(turn.tools[0].ok,true);
+ assert.equal(Object.keys(turn.nodes).length,21);
+ assert.equal(mod.providers['cognition.workspace']({chatKey:ctx.chatKey}).status,'done');
+ const other={...ctx,chatKey:'group:isolated',sessionId:'other'};
+ await mod.hooks['before-context']({...other,triggerEntries:[{text:'你好',senderId:'someone'}]});
+ await mod.hooks['after-reply']({...other,status:'aborted',sent:[]});
+ assert.equal(mod.providers['cognition.workspace']({chatKey:other.chatKey}).status,'aborted');
+ assert.equal(mod.providers['cognition.workspace']({chatKey:'private:unknown'}),null);
+ console.log('PASS: actual emotion hooks, 21 nodes, tool/model receipts, idempotent settlement, aborted turn, isolated workspace');
+} finally {mod.dispose();fs.rmSync(dir,{recursive:true,force:true});}

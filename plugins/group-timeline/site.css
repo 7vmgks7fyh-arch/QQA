@@ -1,0 +1,54 @@
+/* plugins/group-timeline/site.css
+ * ─────────────────────────────────────────────────────────────────────────────
+ * 「群时间线」站点的自定义样式层（可选）。
+ *
+ * 生成的页面是**自包含**的：index.js 优先读这个文件并内联进 HTML；
+ * 读不到就退回 template.js 里内嵌的默认样式（SITE_CSS），站点照样出得来。
+ * 所以这个文件是“想改配色/圆角/字体时才需要动”的地方，删掉也不会坏。
+ *
+ * 下面这份是「墨蓝 + 青」的变体，与默认样式同级、只覆盖变量与少量细节。
+ * 只写变量覆盖是最省事的做法 —— 默认样式里的所有规则都建立在它们之上。
+ */
+:root{
+  color-scheme:light dark;
+  --bg:#eef1f6;
+  --bg-grad:radial-gradient(1100px 500px at 8% -10%,rgba(37,99,235,.12),transparent 60%),
+            radial-gradient(900px 420px at 100% 0%,rgba(13,148,136,.10),transparent 58%);
+  --panel:#ffffff;
+  --panel-2:#f7f9fc;
+  --ink:#101828;
+  --ink-2:#344054;
+  --muted:#667085;
+  --line:#e2e7f0;
+  --line-2:#eef1f7;
+  --accent:#2563eb;
+  --accent-2:#60a5fa;
+  --accent-ink:#ffffff;
+  --accent-soft:rgba(37,99,235,.10);
+  --accent-line:rgba(37,99,235,.30);
+  --good:#0d9488;
+  --good-soft:rgba(13,148,136,.14);
+  --shadow-1:0 1px 2px rgba(16,24,40,.05);
+  --shadow-2:0 1px 2px rgba(16,24,40,.05),0 12px 30px -14px rgba(16,24,40,.22);
+  --shadow-3:0 2px 6px rgba(16,24,40,.08),0 24px 50px -22px rgba(16,24,40,.34);
+  --r-lg:18px; --r-md:13px; --r-sm:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a0c11;
+    --bg-grad:radial-gradient(1100px 500px at 8% -10%,rgba(96,165,250,.16),transparent 60%),
+              radial-gradient(900px 420px at 100% 0%,rgba(45,212,191,.10),transparent 58%);
+    --panel:#12161f; --panel-2:#161b25;
+    --ink:#eaeef7; --ink-2:#c3cbdb; --muted:#8b97ab;
+    --line:#242b37; --line-2:#1d232e;
+    --accent:#7dadff; --accent-2:#a5c8ff; --accent-ink:#0a0c11;
+    --accent-soft:rgba(125,173,255,.16);
+    --accent-line:rgba(125,173,255,.36);
+    --good:#2dd4bf; --good-soft:rgba(45,212,191,.16);
+  }
+}
+
+/* 一点点风格化：标题更紧、曲线卡更“悬浮” */
+.hero h1{letter-spacing:-.02em}
+.curve-wrap{background:linear-gradient(180deg,var(--panel),color-mix(in srgb,var(--panel) 88%,var(--accent-soft)))}
+.totop .core{box-shadow:var(--shadow-3)}

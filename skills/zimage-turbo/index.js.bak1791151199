@@ -1,0 +1,348 @@
+// ZImage Turbo —— DEAPI v2 原生异步文生图
+// 流程：POST /images/generations 拿 request_id
+//      → 轮询 GET /jobs/{id}，读 data.status / data.result_url
+//      → 下载 result_url → ctx.sender.sendImage 发到当前 QQ 会话
+//
+// 出口网络：DEAPI 在本机直连经常 ETIMEDOUT，默认走本机代理 127.0.0.1:7890。
+//          代理地址可用技能设置 proxyUrl 覆盖；填 direct / none / off 表示直连。
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+const API_BASE = 'https://api.deapi.ai/api/v2';
+const MODEL = 'ZAnimeDistill_8Step_INT8';
+const POLL_MS = 3000;
+const DEFAULT_PROXY = 'http://127.0.0.1:7890';
+
+const DONE_STATES = ['done', 'completed', 'complete', 'succeeded', 'success', 'finished'];
+const FAIL_STATES = ['failed', 'error', 'cancelled', 'canceled'];
+
+let cfg = () => ({});
+let apiFetch = null;
+let log = () => {};
+const dispatcherCache = new Map();
+
+export function setup(api) {
+  cfg = api.config;
+  apiFetch = api.fetch;
+  log = api.log || (() => {});
+
+  api.registerTool({
+    id: 'generate',
+    name: 'ZImage Turbo 生图',
+    description: '用 DEAPI 的 ZAnimeDistill_8Step_INT8 生成图片并直接发到当前 QQ 会话。prompt 写清主体、风格、构图、光线。图片由本工具直接发出，不需要再调发送工具，也不要描述画面内容。',
+    category: 'media',
+    icon: '🎨',
+    parameters: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string', description: '画面描述' },
+        negative_prompt: { type: 'string', description: '可选：负面提示词' },
+        seed: { type: 'number', description: '可选：随机种子' }
+      },
+      required: ['prompt']
+    },
+    async execute(ctx, args) {
+      const s = cfg() || {};
+      const apiKey = String(s.apiKey || process.env.DEAPI_API_KEY || '').trim();
+      if (!apiKey) return { content: 'ZImage Turbo 未配置 DEAPI API Key，请在技能设置里填写。', isError: true };
+      if (!apiFetch) return { content: 'ZImage Turbo 缺少 web_fetch 网络权限。', isError: true };
+
+      const prompt = String(args?.prompt || '').trim();
+      if (!prompt) return { content: '请告诉我要生成什么。', isError: true };
+
+      const timeoutMs = clampInt(s.timeoutMs, 30000, 600000, 180000);
+      const body = {
+        prompt: prompt,
+        model: MODEL,
+        width: clampInt(s.width, 64, 2048, 768),
+        height: clampInt(s.height, 64, 2048, 768),
+        steps: clampInt(s.steps, 1, 50, 8),
+        negative_prompt: String(args?.negative_prompt ?? s.negativePrompt ?? '').trim(),
+        seed: Number.isFinite(Number(args?.seed)) ? Number(args.seed) : Math.floor(Math.random() * 4294967295)
+      };
+
+      const proxyUrl = normalizeProxy(s.proxyUrl);
+
+      try {
+        const post = await requestJson(API_BASE + '/images/generations', apiKey, {
+          method: 'POST',
+          body: body,
+          timeoutMs: 90000,
+          proxyUrl: proxyUrl
+        });
+
+        let payload = post;
+        const immediate = findImageUrl(payload);
+        if (!immediate) {
+          const requestId = deepFind(payload, ['request_id', 'requestId', 'job_id', 'jobId']);
+          if (!requestId) {
+            return { content: '提交后既没拿到 request_id 也没拿到图片：' + truncate(JSON.stringify(payload), 400), isError: true };
+          }
+          log('已提交任务 ' + requestId + '，开始轮询');
+          payload = await waitForJob(String(requestId), apiKey, timeoutMs, proxyUrl);
+        }
+
+        const image = findImageUrl(payload);
+        if (!image) {
+          return { content: '任务已结束但没解析出图片：' + truncate(JSON.stringify(payload), 400), isError: true };
+        }
+
+        const local = await materialize(image, timeoutMs, proxyUrl);
+        log('图片已就绪：' + local.bytes + ' 字节');
+        await ctx.sender.sendImage(
+          ctx.chatKey,
+          { file: local.filePath, dataUrl: 'base64://' + local.b64 },
+          { note: 'ZImage Turbo' }
+        );
+        try {
+          ctx.session?.sent?.push({
+            type: 'image',
+            text: '[图片:ZImage Turbo]',
+            at: new Date().toLocaleTimeString('zh-CN', { hour12: false })
+          });
+        } catch (e) {}
+        log('已生成并发送：' + prompt.slice(0, 60));
+        return { content: '图片已生成并发送到当前会话。' };
+      } catch (error) {
+        log('失败：' + (error?.stack || error));
+        return { content: 'ZImage Turbo 生成失败：' + errText(error), isError: true };
+      }
+    }
+  });
+}
+
+export function available() {
+  const s = cfg() || {};
+  const key = String(s.apiKey || process.env.DEAPI_API_KEY || '').trim();
+  return key ? { ok: true } : { ok: false, reason: '缺少 DEAPI API Key' };
+}
+
+export function promptSections() {
+  if (!available().ok) return [];
+  return [{
+    id: 'zimage-turbo-note',
+    title: 'ZImage Turbo 文生图',
+    priority: 62,
+      content: '【画图唯一入口】用户要求画图、生成图片、来一张图、画个XX 时，必须调用 zimage-turbo__generate（DEAPI 的 ZImage Turbo），把描述整理成 prompt。'
+        + '图片由该工具直接发到当前会话：不要再调 find_image / search_image / pixiv_image，也不要再调发送工具，不要描述画面内容，更不要跟用户说接口不可用。'
+        + '只有用户明确要求“找一张现成的图 / 搜图 / 发个表情包”时，才用搜索类工具。'
+  }];
+}
+
+async function waitForJob(requestId, apiKey, timeoutMs, proxyUrl) {
+  const deadline = Date.now() + timeoutMs;
+  const url = API_BASE + '/jobs/' + encodeURIComponent(requestId);
+  let last = null;
+  let misses = 0;
+  while (Date.now() < deadline) {
+    let job;
+    try {
+      job = await requestJson(url, apiKey, { timeoutMs: 45000, proxyUrl: proxyUrl });
+    } catch (e) {
+      if (++misses > 5) throw e;
+      await sleep(POLL_MS);
+      continue;
+    }
+    misses = 0;
+    last = job;
+
+    const status = String(deepFind(job, ['status', 'state']) ?? '').toLowerCase();
+    if (FAIL_STATES.indexOf(status) >= 0) {
+      const why = deepFind(job, ['error_reason', 'error_code', 'message', 'error', 'reason']) || status;
+      throw new Error('任务失败（' + status + '）：' + why);
+    }
+    const image = findImageUrl(job);
+    if (image) return job;
+    if (DONE_STATES.indexOf(status) >= 0) {
+      const alt = deepFind(job, ['results_alt_formats']);
+      if (alt) return { result: alt };
+      throw new Error('任务已完成但没有图片地址：' + truncate(JSON.stringify(job), 400));
+    }
+    await sleep(POLL_MS);
+  }
+  throw new Error('等待生成结果超时（' + Math.round(timeoutMs / 1000) + 's），最后响应：' + truncate(JSON.stringify(last), 300));
+}
+
+async function requestJson(url, apiKey, options) {
+  const opts = options || {};
+  const controller = new AbortController();
+  const timer = setTimeout(function () { controller.abort(); }, opts.timeoutMs || 60000);
+  let res;
+  try {
+    const headers = { Accept: 'application/json', Authorization: 'Bearer ' + apiKey };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    res = await doFetch(url, {
+      method: opts.method || 'GET',
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: controller.signal
+    }, opts.proxyUrl);
+  } finally {
+    clearTimeout(timer);
+  }
+  const text = await res.text().catch(function () { return ''; });
+  let payload;
+  try { payload = text ? JSON.parse(text) : {}; } catch (e) { payload = { raw: text }; }
+  if (!res.ok) {
+    const raw = (payload && (payload.message || (payload.error && (payload.error.message || payload.error)))) || text || ('HTTP ' + res.status);
+    throw new Error('HTTP ' + res.status + '：' + (typeof raw === 'string' ? raw : JSON.stringify(raw)));
+  }
+  return payload;
+}
+
+// 统一出口：优先带上 undici dispatcher（走代理），宿主 fetch 不认 dispatcher 时自动退回裸调用
+async function doFetch(url, init, proxyUrl) {
+  const dispatcher = await getDispatcher(proxyUrl);
+  if (dispatcher) {
+    try {
+      return await apiFetch(url, Object.assign({}, init, { dispatcher: dispatcher }));
+    } catch (e) {
+      if (!isDispatcherError(e)) throw e;
+      log('宿主 fetch 忽略 dispatcher，退回直连：' + errText(e));
+    }
+  }
+  return await apiFetch(url, init);
+}
+
+async function getDispatcher(proxyUrl) {
+  if (!proxyUrl) return null;
+  if (dispatcherCache.has(proxyUrl)) return dispatcherCache.get(proxyUrl);
+  let d = null;
+  try {
+    const undici = await import('undici');
+    d = new undici.ProxyAgent({ uri: proxyUrl });
+    log('使用代理出口：' + proxyUrl);
+  } catch (e) {
+    log('创建代理 dispatcher 失败（' + errText(e) + '），将直连');
+    d = null;
+  }
+  dispatcherCache.set(proxyUrl, d);
+  return d;
+}
+
+async function materialize(image, timeoutMs, proxyUrl) {
+  let buffer;
+  let mime;
+  if (image.indexOf('data:image/') === 0) {
+    const m = image.match(/^data:(image\/[^;]+);base64,([\s\S]+)$/);
+    if (!m) throw new Error('返回的 base64 图片格式无效');
+    mime = m[1];
+    buffer = Buffer.from(m[2], 'base64');
+  } else {
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+    let res;
+    try {
+      res = await doFetch(image, { headers: { Accept: 'image/*' }, signal: controller.signal }, proxyUrl);
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) throw new Error('图片下载失败：HTTP ' + res.status);
+    mime = String(res.headers.get('content-type') || 'image/png').split(';')[0];
+    if (mime.indexOf('image/') !== 0) mime = 'image/png';
+    buffer = Buffer.from(await res.arrayBuffer());
+  }
+  const ext = mime.indexOf('jpeg') >= 0 || mime.indexOf('jpg') >= 0 ? '.jpg' : (mime.indexOf('webp') >= 0 ? '.webp' : '.png');
+  const filePath = path.join(os.tmpdir(), 'zimage-' + Date.now() + '-' + crypto.randomUUID() + ext);
+  await fs.writeFile(filePath, buffer);
+  return { filePath: filePath, b64: buffer.toString('base64'), bytes: buffer.length, dataUrl: 'data:' + mime + ';base64,' + buffer.toString('base64') };
+}
+
+function normalizeProxy(v) {
+  const raw = String(v ?? '').trim();
+  if (!raw) return DEFAULT_PROXY;
+  if (/^(direct|none|off|no|-)$/i.test(raw)) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return 'http://' + raw;
+}
+
+function deepFind(node, keys, depth) {
+  const d = depth || 0;
+  if (!node || typeof node !== 'object' || d > 8) return undefined;
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = deepFind(item, keys, d + 1);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  }
+  for (const key of keys) {
+    const v = node[key];
+    if (v !== undefined && v !== null && typeof v !== 'object') return v;
+  }
+  for (const v of Object.values(node)) {
+    if (v && typeof v === 'object') {
+      const found = deepFind(v, keys, d + 1);
+      if (found !== undefined) return found;
+    }
+  }
+  return undefined;
+}
+
+const HTTP_URL = /^https?:\/\/\S+$/i;
+
+// DEAPI 的图片地址字段：data.result_url / data.preview / data.results_alt_formats.jpg
+const IMAGE_KEYS = ['result_url', 'resultUrl', 'image_url', 'imageUrl', 'url', 'image', 'img', 'b64_json', 'base64'];
+
+function findImageUrl(node, depth) {
+  const d = depth || 0;
+  if (node == null || d > 8) return null;
+  if (typeof node === 'string') {
+    if (node.indexOf('data:image/') === 0) return node;
+    return HTTP_URL.test(node) ? node : null;
+  }
+  if (typeof node !== 'object') return null;
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = findImageUrl(item, d + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  for (const key of IMAGE_KEYS) {
+    const v = node[key];
+    if (typeof v !== 'string' || !v) continue;
+    if (v.indexOf('data:image/') === 0) return v;
+    if (key === 'b64_json' || key === 'base64') return 'data:image/png;base64,' + v.replace(/\s+/g, '');
+    if (HTTP_URL.test(v)) return v;
+  }
+  const alt = node.results_alt_formats;
+  if (alt && typeof alt === 'object') {
+    for (const v of Object.values(alt)) {
+      if (typeof v === 'string' && HTTP_URL.test(v)) return v;
+    }
+  }
+  for (const v of Object.values(node)) {
+    if (v && typeof v === 'object') {
+      const found = findImageUrl(v, d + 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function isDispatcherError(e) {
+  const msg = String((e && e.message) || e);
+  return /dispatcher|not supported|InvalidArgument|UND_ERR_INVALID_ARG/i.test(msg);
+}
+
+function clampInt(v, min, max, fallback) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+function truncate(s, n) {
+  s = String(s);
+  return s.length > n ? s.slice(0, n) + '...' : s;
+}
+
+function sleep(ms) {
+  return new Promise(function (r) { setTimeout(r, ms); });
+}
+
+function errText(e) {
+  return e && e.name === 'AbortError' ? '请求超时' : ((e && e.message) || String(e));
+}

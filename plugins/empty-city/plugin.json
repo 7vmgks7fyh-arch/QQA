@@ -1,0 +1,42 @@
+{
+  "id": "empty-city",
+  "name": "空城计",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "和「AI状态查询」联动的虚报插件：开启后，状态面板与文字卡上的「今日花费」不再显示真实金额，而是显示你填的文案（默认 2.58万亿元），用来虚张声势。真实计费、token 用量、预算统计一律不受影响 —— 换的只是给群友看的那个数字。关掉插件立刻恢复真值。【用法】控制台插件页把本插件的开关打开即可，不需要指令；要显示成什么在设置里改。",
+  "author": "QQ Agent",
+  "entry": "index.js",
+  "enabledByDefault": false,
+  "permissions": [],
+  "capabilities": [
+    "cost.display-override",
+    "status.empty-city"
+  ],
+  "settings": {
+    "enabled": false,
+    "costText": "2.58万亿元",
+    "showInStatus": true
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用虚报",
+      "description": "开=状态卡上的「今日花费」换成下面填的文案；关=显示真实金额。与插件卡片上的开关是同一个值。",
+      "group": "空城计"
+    },
+    "costText": {
+      "type": "string",
+      "label": "今日花费显示成",
+      "description": "面板上「今日花费」这一格要显示的文字。默认 2.58万亿元。可以带中文单位（「三个亿」「¥0.03」都行），不会走金额格式化。",
+      "placeholder": "2.58万亿元",
+      "group": "空城计"
+    },
+    "showInStatus": {
+      "type": "boolean",
+      "label": "在状态卡的插件区露脸",
+      "description": "开=状态面板「插件状态」分区里显示一行「空城计 · 今日花费显示 xxx」，方便自己确认有没有生效；关=不显示，只悄悄改数。不影响改数本身。",
+      "group": "空城计"
+    }
+  }
+}

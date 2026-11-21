@@ -1,0 +1,192 @@
+{
+  "id": "group-timeline",
+  "name": "群时间线",
+  "version": "1.0.4",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "description": "把群聊记录按周期做成总结，产出可视化时间线网站（首页曲线 + 每个群一个子页，曲线上一话题一个节点，含话题分段、搜索、回到顶部、导出 PDF）。填了相册名就会在生成时间线时自动出长图并传进群相册；开启公网分享后，群里发一句指令就能把本群时间线网址发出来。默认关闭、装上不会自己动。",
+  "author": "QQ Agent 用户",
+  "enabledByDefault": false,
+  "capabilities": ["timeline.export", "timeline.longshot", "timeline.share"],
+  "requires": [],
+  "settings": {
+    "intervalMinutes": 1440,
+    "windowHours": 24,
+    "chats": "",
+    "summaryLength": "中",
+    "postToGroup": false,
+    "longshotAlbum": "",
+    "cmdKeyword": "时间线",
+    "openSite": "",
+    "siteTitle": "群聊时间线",
+    "topicSplit": true,
+    "usageNote": "",
+    "useProviders": "",
+    "preferModels": "",
+    "modelNote": "",
+    "checkModels": false,
+    "sharePublic": false,
+    "shareIncludePreview": false,
+    "shareNotifyChat": "",
+    "shareTunnelProvider": "auto",
+    "shareAllowDownload": true,
+    "refreshShare": false,
+    "rotateShare": false,
+    "notifyNow": false,
+    "siteLocation": "data/group-timeline/site/home.html"
+  },
+  "configSchema": {
+    "manualRun": {
+      "type": "action",
+      "label": "立即生成一次",
+      "action": "生成一期",
+      "description": "点一下马上跑一期：读取最近的聊天记录 → 让模型写总结（含话题分段）→ 更新网站（填了相册名就同时出长图并传相册）。跑完按钮旁边会显示结果，不用先保存设置。"
+    },
+    "openSite": {
+      "type": "link",
+      "label": "打开时间线网站",
+      "action": "在浏览器里打开",
+      "description": "开启公网分享后点它打开的是**公网网址**（能直接发给群友的那种）；没开公网分享时打开的是本机页面。"
+    },
+
+    "intervalMinutes": {
+      "type": "number",
+      "label": "多久生成一期（分钟）",
+      "description": "默认 1440（每天一次）。60=每小时，720=每 12 小时。"
+    },
+    "windowHours": {
+      "type": "number",
+      "label": "每期回看多久（小时）",
+      "description": "每一期往前看多长时间的聊天记录，默认 24 小时。"
+    },
+    "chats": {
+      "type": "string",
+      "label": "处理哪些群",
+      "description": "群号用逗号分隔，例如 123456,789012；私聊写 private:10001。留空 = 所有有聊天存档、且在发送白名单里的群。"
+    },
+    "summaryLength": {
+      "type": "enum",
+      "values": ["短", "中", "长"],
+      "label": "总结篇幅",
+      "description": "短=三五句话；中=要点列表；长=分段详细复盘。越长越费 token。"
+    },
+    "postToGroup": {
+      "type": "boolean",
+      "label": "生成后把总结发到群里",
+      "description": "默认关闭：生成只写文件，绝不往群里发消息。打开后每期总结会自动发到对应会话。"
+    },
+    "longshotAlbum": {
+      "type": "string",
+      "label": "长图相册名（留空就不出长图）",
+      "description": "填上群里已有的相册名（例如「群时间线」），生成时间线时会**自动出长图并传进这个相册**；留空则完全不生成长图。相册需要先在 QQ 群里建好。"
+    },
+    "cmdKeyword": {
+      "type": "string",
+      "label": "群指令关键词（留空就不响应）",
+      "description": "群友在群里发这个词（可以带期数，例如「时间线 3」），机器人就把**本群的时间线网址**发出来。留空 = 不响应任何指令。指令只认这个词本身，闲聊不会触发。"
+    },
+
+    "siteTitle": {
+      "advanced": true,
+      "type": "string",
+      "label": "网站标题",
+      "description": "时间线网站页面顶部显示的标题，默认「群聊时间线」。"
+    },
+    "topicSplit": {
+      "advanced": true,
+      "type": "boolean",
+      "label": "按话题切分（推荐开）",
+      "description": "默认开启：总结时顺便把这一期切成若干话题（每段带标题、时间范围、要点，并标出每句话属于哪段）。关掉退回整体总结 + 平铺记录。"
+    },
+
+    "usageNote": {
+      "advanced": true,
+      "type": "note",
+      "label": "token 消耗",
+      "description": "生成一期要调用一次模型（输入＝近 24 小时的聊天记录，通常几千到几万 token；输出＝总结与话题，通常几百到两千 token）。下面的数字是这个插件从装上到现在累计消耗，按宿主设置里的单价估算。"
+    },
+    "useProviders": {
+      "advanced": true,
+      "type": "string",
+      "label": "只用这些提供商（可空）",
+      "description": "留空 = 所有已接入的提供商按「模型管理」里的顺序依次接力。填了就只用列出的那些，顺序按你写的来。多个用逗号分隔，填提供商的名字或 id。"
+    },
+    "preferModels": {
+      "advanced": true,
+      "type": "string",
+      "label": "优先模型（可空）",
+      "description": "想让某个模型排在前面就填它的名字（可写片段），多个用逗号分隔、按顺序生效，例如：deepseek-v4-flash-free, mimo。留空 = 每个提供商自动挑一个模型。"
+    },
+    "modelNote": {
+      "advanced": true,
+      "type": "note",
+      "label": "总结用哪个模型",
+      "description": "默认什么都不用填：总结会按「模型管理」里的顺序，在已接入的模型之间依次接力 —— 某个模型限流或报错就自动换下一个。这一段是运行期状态，打开设置时由插件现算。"
+    },
+    "checkModels": {
+      "advanced": true,
+      "type": "action",
+      "label": "检查总结用的模型",
+      "action": "挨个测一遍",
+      "description": "列出这次会依次接力的候选模型，并挨个发一个极短的请求测连通性（很便宜）。哪个可用、哪个限流一眼可见 —— 生成时如果降级成统计摘要，先点它看原因。"
+    },
+
+    "sharePublic": {
+      "advanced": true,
+      "type": "boolean",
+      "label": "对外分享（公网）",
+      "description": "⚠️ 打开后本机起一个只读服务并通过隧道映射到公网，每个群一条独立随机密钥链接（谁拿到链接谁能看）。默认只发总结/统计/曲线，不含原始聊天记录。关闭会立即断开隧道。"
+    },
+    "shareIncludePreview": {
+      "advanced": true,
+      "type": "boolean",
+      "label": "公网页也显示聊天原话",
+      "description": "默认关闭。打开后每期的原话摘录也会出现在公网上 —— 请确认群友都知情。"
+    },
+    "refreshShare": {
+      "advanced": true,
+      "type": "action",
+      "label": "刷新公网链接",
+      "action": "立即刷新",
+      "description": "隧道断了、或想要一个新的临时域名时点它。注意：免费隧道域名是临时的，刷新后旧网址失效，新网址会显示在插件卡片和网站上。"
+    },
+    "rotateShare": {
+      "advanced": true,
+      "type": "action",
+      "label": "换新密钥（收回旧链接）",
+      "action": "换掉",
+      "description": "链接被外传到不想给的人手里时点它：所有群的旧链接立即失效，并生成新链接。"
+    },
+    "notifyNow": {
+      "advanced": true,
+      "type": "action",
+      "label": "发一条通知试试",
+      "action": "发送",
+      "description": "往下面填的会话发一条简短通知（不含密钥和链接），用来确认这条链路通不通。"
+    },
+    "shareNotifyChat": {
+      "advanced": true,
+      "type": "string",
+      "label": "发布后通知哪个会话",
+      "description": "填 group:群号 或 private:QQ号，例如 group:123456。留空 = 发布后不通知任何人（通知里不含密钥和链接，只告诉你「已发布」并让你到插件卡片上看地址）。"
+    },
+    "shareTunnelProvider": {
+      "advanced": true,
+      "type": "enum",
+      "values": ["auto", "cloudflared", "ssh"],
+      "label": "隧道方式",
+      "description": "auto=优先 Cloudflare，被限流或失败自动退回 SSH；cloudflared=只用 Cloudflare（地址 *.trycloudflare.com）；ssh=只用系统自带 ssh（零安装，地址 *.lhr.life）。"
+    },
+    "shareAllowDownload": {
+      "advanced": true,
+      "type": "boolean",
+      "label": "允许自动下载 cloudflared",
+      "description": "默认允许（约 53MB，只下一次，存在数据目录里）。关掉后必须自己准备好 cloudflared，否则只能走 SSH 隧道。"
+    },
+    "siteLocation": {
+      "type": "internal",
+      "label": "网站文件在哪（不点链接时手动打开）",
+      "description": "数据目录下的 group-timeline/site/home.html（Windows 安装版是 <安装目录>\\data\\group-timeline\\site\\home.html）。长图在同级 longshots/<群号>/*.png。"
+    }
+  }
+}

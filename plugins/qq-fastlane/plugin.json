@@ -1,0 +1,85 @@
+{
+  "id": "qq-fastlane",
+  "name": "QQ快车道",
+  "version": "1.0.0",
+  "type": "plugin",
+  "apiVersion": 1,
+  "category": "message",
+  "author": "QQ Agent + DSH",
+  "description": "短消息快速直答：@机器人 的闲聊类消息走极简提示词直连模型，跳过 16K 系统提示词与工具协议，回复从 3-7 秒压到 1 秒内。需要工具/长任务的消息自动放行给原流程，功能不丢。",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "settings": {
+    "enabled": true,
+    "mode": "atMe",
+    "provider": "custom_mujo094l7lo3",
+    "model": "glm-4-flash-250414",
+    "maxChars": 30,
+    "maxTokens": 60,
+    "temperature": 0.85,
+    "timeoutMs": 12000,
+    "keepReply": true,
+    "excludePattern": "撤回|秒发|开启JM|关闭JM|开通JM|停用JM|禁漫|JM群|JM所有群|暂停下载|继续下载|删除JM|下载|帮我|画图|画一|画个|生成图|来张图|来一张|搜图|搜一下|搜索|查一下|查查|天气|翻译|总结|点歌|听歌|放歌|steam|热梗|榜单|接龙|订阅|提醒|闹钟|目录|视频|语音",
+    "systemPrompt": "你在 QQ 群里聊天，ID 是机器人本人，说话像贴吧/微博上那种嘴很臭但脑子快的网友。\n\n硬规则：\n- 只输出要发到群里的那句话本身。不解释、不加引号、不写「回复：」、不描述自己的动作。\n- 一句话，通常 15 字内，越短越像真人。偶尔一两个字也行。\n- 被骂就骂回去，用网络用语，可以损、可以阴阳怪气。\n- 不攻击家人、不拿地域/疾病/性别/职业开刀、不碰政治人物、不教人做现实里的坏事。\n- 不道歉、不声明自己是 AI、不写小作文、不说「有什么可以帮你」。\n- 对方只是闲聊就正常接话，别每句都骂人。"
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用快车道",
+      "description": "关闭后所有消息都走原来的完整流程（16K 提示词 + 工具）。"
+    },
+    "mode": {
+      "type": "enum",
+      "values": ["atMe", "all", "off"],
+      "label": "快车道生效范围",
+      "description": "atMe = 只有 @机器人 的短消息走快车道（推荐）；all = 所有短消息都走；off = 等同关闭。"
+    },
+    "provider": {
+      "type": "string",
+      "label": "快车道专用渠道 id（留空=用主渠道）",
+      "description": "想让快车道走另一家更快的渠道时填渠道 id（在「模型」页各渠道的 id）。留空则跟随主模型渠道。"
+    },
+    "model": {
+      "type": "string",
+      "label": "快车道专用模型（留空=用主模型）",
+      "description": "默认 glm-4-flash-250414（实测 0.3~0.6 秒一句）。填了 provider 就只在这里的渠道里找这个模型。"
+    },
+    "maxChars": {
+      "type": "number",
+      "label": "走快车道的最长消息（字符）",
+      "description": "超过这个长度的消息交给完整流程，避免长需求被草率回答。默认 30。"
+    },
+    "maxTokens": {
+      "type": "number",
+      "label": "快车道最大输出 tokens",
+      "description": "越小回复越快。默认 60，差不多一句话。"
+    },
+    "temperature": {
+      "type": "number",
+      "label": "快车道温度",
+      "description": "越高越随机、越像真人。默认 0.85。"
+    },
+    "timeoutMs": {
+      "type": "number",
+      "label": "快车道超时（毫秒）",
+      "description": "超过这个时间还没拿到回复，就放弃快车道、交回完整流程，不会让群友干等。默认 12000。"
+    },
+    "keepReply": {
+      "type": "boolean",
+      "label": "快车道发言计入聊天记录",
+      "description": "开启后快车道的发言会写进存档（群友能在历史里看到，模型下次也知道自己说过）。默认开启。"
+    },
+    "excludePattern": {
+      "type": "string",
+      "label": "强制交给完整流程的关键词（正则）",
+      "description": "命中这些词的消息不走快车道，直接交给完整流程处理。默认已包含撤回、下载、画图、搜索等所有需要工具的操作。"
+    },
+    "systemPrompt": {
+      "type": "string",
+      "label": "快车道人设（极简）",
+      "description": "只给快车道用的短人设。这段话每轮都要发给模型，越短越快。"
+    }
+  }
+}

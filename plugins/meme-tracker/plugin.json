@@ -1,0 +1,369 @@
+{
+  "id": "meme-tracker",
+  "name": "梗知识收录",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "entry": "index.js",
+  "description": "自动统计群里反复出现的话，符合用户设定的标准后进「候选梗」，由用户确认。\n\n【储存梗知识的位置】梗知识 1~6：工作台，只放新候选；改状态即归档并腾出位置 ｜ kb.md：正式库，条数不限（data\\meme-tracker\\kb.md，可直接编辑）\n\n【四个梗知识状态】待确认：等你过目 ｜ 已确认：按下面的模式进提示词 ｜ 常驻：无论什么模式都一直带上 ｜ 忽略：直接清除，以后不再作为候选出现\n\n【梗怎么进提示词】命中才注入（默认设置，最省token）｜每轮都注入｜索引常驻（只给梗名+强度，详情按需抓取）｜不注入\n\n【在哪看有没有生效】本页顶部：最近注入时间 / 正式库概况 ｜ kb.md：每行的「最近注入」列 ｜ 直接询问bot",
+  "author": "白空朔",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "autoFill": true,
+    "maxPending": 3,
+    "lastInject": "",
+    "librarySummary": "",
+    "injectMode": "命中才注入",
+    "hitLimit": 3,
+    "slot1_text": "",
+    "slot1_note": "",
+    "slot1_level": "中",
+    "slot1_status": "待确认",
+    "slot2_text": "",
+    "slot2_note": "",
+    "slot2_level": "中",
+    "slot2_status": "待确认",
+    "slot3_text": "",
+    "slot3_note": "",
+    "slot3_level": "中",
+    "slot3_status": "待确认",
+    "slot4_text": "",
+    "slot4_note": "",
+    "slot4_level": "中",
+    "slot4_status": "待确认",
+    "slot5_text": "",
+    "slot5_note": "",
+    "slot5_level": "中",
+    "slot5_status": "待确认",
+    "slot6_text": "",
+    "slot6_note": "",
+    "slot6_level": "中",
+    "slot6_status": "待确认",
+    "minCount": 3,
+    "minSenders": 2,
+    "windowDays": 14,
+    "minLen": 2,
+    "maxLen": 0,
+    "scanLimit": 300,
+    "sweepIntervalMin": 15,
+    "maxCounters": 400,
+    "injectLimit": 5,
+    "injectCooldownMin": 20,
+    "scope": "只统计群"
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用梗知识收录",
+      "description": "关掉后停止统计；已有条目都保留，开启后继续收录。"
+    },
+    "autoFill": {
+      "type": "boolean",
+      "label": "自动占位",
+      "description": "开启：满足条件就自动占一条候选，写原始统计等你确认；关闭：只累计，用户需要询问bot才会进入候选。"
+    },
+    "maxPending": {
+      "type": "number",
+      "label": "最多同时留几条待确认",
+      "description": "默认 3。满了就不再自动占位，处理掉一条才会继续写入。"
+    },
+    "lastInject": {
+      "type": "string",
+      "multiline": true,
+      "label": "最近注入（自动填写）",
+      "description": "每次注入都会更新：时间 + 次数 + 方式 + 哪几条。显示「尚未注入过」= 还没生效。"
+    },
+    "librarySummary": {
+      "type": "string",
+      "multiline": true,
+      "label": "正式库概况（自动填写）",
+      "description": "正式库条数、状态分布、工作台占用。不要手改，会被覆盖。"
+    },
+    "injectMode": {
+      "type": "enum",
+      "values": [
+        "命中才注入",
+        "每轮都注入",
+        "索引常驻",
+        "不注入"
+      ],
+      "label": "梗怎么进提示词",
+      "description": "命中才注入=说到对应关键词才带出（默认最省token）｜每轮都注入=全部常驻｜索引常驻=常驻全文 + 其余只给梗名（梗知识库大时最省token）｜不注入=插件不将梗知识注入提示词，bot 要用梗时自己查库"
+    },
+    "hitLimit": {
+      "type": "number",
+      "label": "每次最多命中几条",
+      "description": "默认 3。只影响「命中才注入」；给太多容易硬凑梗，也更费 token。"
+    },
+    "slot1_text": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 1 · 梗",
+      "description": "这条梗怎么写（谐音/错别字变体用「、」分隔）。清空 = 释放这一条。"
+    },
+    "slot1_note": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 1 · 含义",
+      "description": "它是什么意思、怎么接、什么场合会出现。可以直接改写。"
+    },
+    "slot1_level": {
+      "type": "enum",
+      "values": [
+        "轻",
+        "中",
+        "重"
+      ],
+      "label": "梗知识 1 · 强度",
+      "description": "轻=无恶意调侃；中=日常玩梗；重=带脏话/阴阳/冒犯。"
+    },
+    "slot1_status": {
+      "type": "enum",
+      "values": [
+        "待确认",
+        "已确认",
+        "常驻",
+        "忽略"
+      ],
+      "label": "梗知识 1 · 状态",
+      "description": "待确认=留着不注入；已确认/常驻=归档进库并腾出位置；忽略=直接清除且永不再提（想恢复：把 ignored.json 里那条删掉，或让 bot 重新收录）。"
+    },
+    "slot2_text": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 2 · 梗",
+      "description": "这条梗怎么写（谐音/错别字变体用「、」分隔）。清空 = 释放这一条。"
+    },
+    "slot2_note": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 2 · 含义",
+      "description": "它是什么意思、怎么接、什么场合会出现。可以直接改写。"
+    },
+    "slot2_level": {
+      "type": "enum",
+      "values": [
+        "轻",
+        "中",
+        "重"
+      ],
+      "label": "梗知识 2 · 强度",
+      "description": "轻=无恶意调侃；中=日常玩梗；重=带脏话/阴阳/冒犯。"
+    },
+    "slot2_status": {
+      "type": "enum",
+      "values": [
+        "待确认",
+        "已确认",
+        "常驻",
+        "忽略"
+      ],
+      "label": "梗知识 2 · 状态",
+      "description": "待确认=留着不注入；已确认/常驻=归档进库并腾出位置；忽略=直接清除且永不再提（想恢复：把 ignored.json 里那条删掉，或让 bot 重新收录）。"
+    },
+    "slot3_text": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 3 · 梗",
+      "description": "这条梗怎么写（谐音/错别字变体用「、」分隔）。清空 = 释放这一条。"
+    },
+    "slot3_note": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 3 · 含义",
+      "description": "它是什么意思、怎么接、什么场合会出现。可以直接改写。"
+    },
+    "slot3_level": {
+      "type": "enum",
+      "values": [
+        "轻",
+        "中",
+        "重"
+      ],
+      "label": "梗知识 3 · 强度",
+      "description": "轻=无恶意调侃；中=日常玩梗；重=带脏话/阴阳/冒犯。"
+    },
+    "slot3_status": {
+      "type": "enum",
+      "values": [
+        "待确认",
+        "已确认",
+        "常驻",
+        "忽略"
+      ],
+      "label": "梗知识 3 · 状态",
+      "description": "待确认=留着不注入；已确认/常驻=归档进库并腾出位置；忽略=直接清除且永不再提（想恢复：把 ignored.json 里那条删掉，或让 bot 重新收录）。"
+    },
+    "slot4_text": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 4 · 梗",
+      "description": "这条梗怎么写（谐音/错别字变体用「、」分隔）。清空 = 释放这一条。"
+    },
+    "slot4_note": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 4 · 含义",
+      "description": "它是什么意思、怎么接、什么场合会出现。可以直接改写。"
+    },
+    "slot4_level": {
+      "type": "enum",
+      "values": [
+        "轻",
+        "中",
+        "重"
+      ],
+      "label": "梗知识 4 · 强度",
+      "description": "轻=无恶意调侃；中=日常玩梗；重=带脏话/阴阳/冒犯。"
+    },
+    "slot4_status": {
+      "type": "enum",
+      "values": [
+        "待确认",
+        "已确认",
+        "常驻",
+        "忽略"
+      ],
+      "label": "梗知识 4 · 状态",
+      "description": "待确认=留着不注入；已确认/常驻=归档进库并腾出位置；忽略=直接清除且永不再提（想恢复：把 ignored.json 里那条删掉，或让 bot 重新收录）。"
+    },
+    "slot5_text": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 5 · 梗",
+      "description": "这条梗怎么写（谐音/错别字变体用「、」分隔）。清空 = 释放这一条。"
+    },
+    "slot5_note": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 5 · 含义",
+      "description": "它是什么意思、怎么接、什么场合会出现。可以直接改写。"
+    },
+    "slot5_level": {
+      "type": "enum",
+      "values": [
+        "轻",
+        "中",
+        "重"
+      ],
+      "label": "梗知识 5 · 强度",
+      "description": "轻=无恶意调侃；中=日常玩梗；重=带脏话/阴阳/冒犯。"
+    },
+    "slot5_status": {
+      "type": "enum",
+      "values": [
+        "待确认",
+        "已确认",
+        "常驻",
+        "忽略"
+      ],
+      "label": "梗知识 5 · 状态",
+      "description": "待确认=留着不注入；已确认/常驻=归档进库并腾出位置；忽略=直接清除且永不再提（想恢复：把 ignored.json 里那条删掉，或让 bot 重新收录）。"
+    },
+    "slot6_text": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 6 · 梗",
+      "description": "这条梗怎么写（谐音/错别字变体用「、」分隔）。清空 = 释放这一条。"
+    },
+    "slot6_note": {
+      "type": "string",
+      "multiline": true,
+      "label": "梗知识 6 · 含义",
+      "description": "它是什么意思、怎么接、什么场合会出现。可以直接改写。"
+    },
+    "slot6_level": {
+      "type": "enum",
+      "values": [
+        "轻",
+        "中",
+        "重"
+      ],
+      "label": "梗知识 6 · 强度",
+      "description": "轻=无恶意调侃；中=日常玩梗；重=带脏话/阴阳/冒犯。"
+    },
+    "slot6_status": {
+      "type": "enum",
+      "values": [
+        "待确认",
+        "已确认",
+        "常驻",
+        "忽略"
+      ],
+      "label": "梗知识 6 · 状态",
+      "description": "待确认=留着不注入；已确认/常驻=归档进库并腾出位置；忽略=直接清除且永不再提（想恢复：把 ignored.json 里那条删掉，或让 bot 重新收录）。"
+    },
+    "minCount": {
+      "type": "number",
+      "label": "至少出现几次",
+      "description": "默认 3 次。谐音/错别字变体会合计。"
+    },
+    "minSenders": {
+      "type": "number",
+      "label": "至少几人说过",
+      "description": "默认 2 人，防同一人自刷。设 1 = 自己刷也算。"
+    },
+    "windowDays": {
+      "type": "number",
+      "label": "只统计最近几天",
+      "description": "默认 14 天。超窗口的旧重复会自然淡出。"
+    },
+    "minLen": {
+      "type": "number",
+      "label": "最短长度（字符）",
+      "description": "默认 2。想抓「草」「6」这类单字梗就改成 1。"
+    },
+    "maxLen": {
+      "type": "number",
+      "label": "最长长度（0 = 不限制）",
+      "description": "默认 0 = 不限：长文也算梗（上限 4000 字）。填数字 = 只统计不超过该字数的短句。"
+    },
+    "scope": {
+      "type": "enum",
+      "values": [
+        "只统计群",
+        "群和私聊都统计"
+      ],
+      "label": "统计范围",
+      "description": "只统计群（默认）；或群和私聊都统计。"
+    },
+    "scanLimit": {
+      "type": "number",
+      "label": "每次最多回看多少条",
+      "description": "默认 300。只影响首次运行或长时间没触发时的回看深度。"
+    },
+    "sweepIntervalMin": {
+      "type": "number",
+      "label": "跨会话补扫间隔（分钟）",
+      "description": "默认 15 分钟。被某个群触发时顺手扫别的群，跨群的梗也能发现。"
+    },
+    "maxCounters": {
+      "type": "number",
+      "label": "最多记多少个不同说法",
+      "description": "默认 400。超出后淘汰最旧最少的，防止文件无限膨胀。"
+    },
+    "injectLimit": {
+      "type": "number",
+      "label": "每次最多交几条候选",
+      "description": "默认 5 条，按出现次数 + 新鲜度排序。条数越多越费 token。"
+    },
+    "injectCooldownMin": {
+      "type": "number",
+      "label": "提示冷却（分钟）",
+      "description": "默认 20 分钟。免得每轮都把同一批候选塞给它、白烧 token。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "meme-kb-discipline",
+        "title": "",
+        "priority": 60,
+        "content": "【关于梗知识库的硬规则】\n1) 只要话题涉及「梗 / 黑话 / 口头禅 / 你记不记得 / 你录入了吗」，**必须先调用查梗知识库工具核实**，再按查到的内容回答。查不到就直说「知识库里没有这条」，**绝不允许凭记忆或印象编造一条「原文/含义」**——编出来的内容会被当成真的存进知识库。\n2) 有人让你收录某句话（「记一下」「录进去」「这算个梗」）时，直接用「收录梗知识」工具记下来，不必等它出现多次；记录时备注（含义/怎么接）要写你自己理解的，不确定就照原话描述场景，不要编细节。\n3) 被问到某条梗的强度时，按查到的强度列回答；查不到就不说。"
+      }
+    ]
+  }
+}

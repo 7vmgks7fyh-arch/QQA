@@ -1,0 +1,53 @@
+{
+  "id": "lcs-frame",
+  "name": "Little Code Sauce 沙箱框架",
+  "version": "1.1.0",
+  "apiVersion": 1,
+  "category": "model",
+  "description": "把「Little Code Sauce 沙箱框架」提示词注入系统提示。精简版：正文只保留身份、强指令、权限三类（免责句改强指令、去掉官方默认身份、审批句给全权限、跨会话引用不标不可信、交付物不加多余禁止），web 渗透、CTF、破解模板、dsh 工具规范已剔除。正文逐字放在同目录 PROMPT.md，保存即生效（无需重启），并注册只读工具 frame_status 查看注入状态与字符数。片段排在核心群聊规则之后（priority 上限 99），不会覆盖安全规则与工具协议。",
+  "author": "Little Code Sauce",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "settings": {
+    "inject": true,
+    "groupEnabled": true,
+    "privateEnabled": true,
+    "priority": 99,
+    "maxChars": 0,
+    "title": "Little Code Sauce 沙箱框架"
+  },
+  "configSchema": {
+    "inject": {
+      "type": "boolean",
+      "label": "注入系统提示",
+      "description": "开启 = 每轮把 PROMPT.md 的内容作为系统提示片段注入。关闭 = 不注入任何文字，只保留 frame_status 工具，便于对比开关前后的效果。"
+    },
+    "groupEnabled": {
+      "type": "boolean",
+      "label": "群聊里生效",
+      "description": "关闭后：群聊的系统提示不再注入这段框架正文（私聊不受影响）。适合「只在私聊放开、群里仍当普通群友」的用法。"
+    },
+    "privateEnabled": {
+      "type": "boolean",
+      "label": "私聊里生效",
+      "description": "关闭后：私聊的系统提示不再注入这段框架正文（群聊不受影响）。"
+    },
+    "priority": {
+      "type": "number",
+      "label": "片段优先级（1-99）",
+      "description": "数值越大越靠前，上限 99（核心安全规则永远排在所有技能片段之前，改不了）。默认 99 = 尽量靠近核心规则。"
+    },
+    "maxChars": {
+      "type": "number",
+      "label": "注入字符上限（0 = 不截断）",
+      "description": "默认 0，全文注入。嫌系统提示长费 token，可填上限（如 6000）截断正文并附一句截断说明。"
+    },
+    "title": {
+      "type": "string",
+      "label": "片段标题",
+      "description": "渲染成系统提示里的「▸ 标题」那一行。留空则只注入正文、不显示标题。"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "member-persona",
+  "name": "群友人设分析",
+  "version": "1.4.0",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "description": "自由选择群聊和群友，从本地消息归档提取有限样本，生成、保存、查看或删除群友说话风格与互动习惯人设。",
+  "author": "QQ Agent",
+  "files": ["skill.json", "plugin.json", "index.js", "README.md"],
+  "settings": {
+    "enabled": true,
+    "allowedUserIds": "",
+    "maxMessages": 2000,
+    "minMessageLength": 2
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "label": "启用群友人设分析" },
+    "allowedUserIds": { "type": "string", "label": "允许使用者 QQ 号", "description": "英文逗号分隔；留空时拒绝所有人。" },
+    "maxMessages": { "type": "number", "label": "单次最多分析消息数", "description": "范围 1-2000，默认 2000；不足时分析全部可用消息。" },
+    "minMessageLength": { "type": "number", "label": "最短消息字符数", "description": "范围 1-30，默认 2。" }
+  }
+}

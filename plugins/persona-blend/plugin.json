@@ -1,0 +1,17 @@
+{
+  "id": "persona-blend",
+  "name": "人设库选择器",
+  "version": "1.4.0",
+  "type": "plugin",
+  "apiVersion": 1,
+  "entry": "index.js",
+  "main": "index.js",
+  "category": "message",
+  "author": "QQ Agent + DSH",
+  "description": "读取系统内置与自定义人设，按选择提供本轮人设参考，可与双模型插件联动。",
+  "enabledByDefault": false,
+  "capabilities": [],
+  "requires": [],
+  "permissions": [],
+  "files": ["skill.json", "plugin.json", "index.js", "persona-manager.html", "README.md"]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "emotion-life-tools",
+  "name": "情绪回复辅助",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "为模型提供当前会话的情绪状态、今日记录、变化历史和自然回复建议；自动注入仍由 emotion-life 插件负责。",
+  "entry": "index.js",
+  "author": "QQ Agent + DSH",
+  "enabledByDefault": true,
+  "permissions": [],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "allowUpdates": true
+  },
+  "configSchema": {
+    "enabled": { "type": "boolean", "label": "启用情绪回复辅助" },
+    "allowUpdates": { "type": "boolean", "label": "允许模型按用户指令更新状态", "description": "关闭后仍可查询和生成回复建议，但不会执行 update。" }
+  }
+}
