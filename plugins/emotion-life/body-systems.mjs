@@ -606,7 +606,7 @@ function distinctTop(list, n) {
 export function ailmentSummary(body, now = Date.now()) {
   return body.ailments.map((a) => {
     const k = AILMENT_BY_ID[a.id]; const st = ailmentStage(a);
-    return { id: a.id, name: k.name, slot: k.slot, stage: st.id, stageName: st.name, day: Math.floor((now - a.startedAt) / (24 * HOUR)) + 1, intensity: Math.round(ailmentIntensity(a) * 100) / 100, cause: a.cause || k.cause, doctor: !!a.doctor, fever: !!a.fever, remainingH: Math.max(0, Math.round(a.durationH - a.progressH)) };
+    return { id: a.id, name: k.name, slot: k.slot, stage: st.id, stageName: st.name, day: Math.floor((now - a.startedAt) / (24 * HOUR)) + 1, intensity: Math.round(ailmentIntensity(a) * 100) / 100, cause: a.cause || k.cause, doctor: !!a.doctor, fever: !!a.fever, remainingH: Math.max(0, Math.round(a.durationH - a.progressH)), progress: Math.round(ailmentProgress(a) * 100) / 100 };
   });
 }
 

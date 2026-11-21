@@ -732,6 +732,25 @@ export function createRemoteRoutes(deps) {
       }
     },
 
+    /* ── 身体系统（插件把看板用的快照写在 state.json 根上的 bodyView）── */
+    {
+      method: 'GET',
+      pattern: '/api/remote/body',
+      handler: async ({ res, json }) => {
+        try {
+          const e = (getConfig().skills || {})['emotion-life'] || {};
+          const enabled = e.bodySystemsEnabled !== false;
+          const view = readState()?.bodyView || null;
+          return jc(res, 200, {
+            enabled,
+            connected: Boolean(orchestrator?.onebot?.selfId),
+            view: view && typeof view === 'object' ? view : null,
+            notice: view ? '' : (enabled ? '身体还没有快照：和她聊一句，或等下一次自然变化（约一分钟）。' : '身体系统已关闭，可在「身体系统」分组里打开。')
+          }, json);
+        } catch (err) { return jc(res, 500, { error: String(err?.message || err) }, json); }
+      }
+    },
+
     /* ── 情绪状态 ── */
     {
       method: 'GET',
