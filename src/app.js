@@ -3,6 +3,7 @@
 import http from 'node:http';
 import { uiFramePolicy } from './ui-frame-policy.js';
 import net from 'node:net';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -1236,6 +1237,7 @@ export function createApp({ log = console.log } = {}) {
     scene: '夜色中的 QQ Agent 控制室',
     character: '小鲸鱼'
   };
+  const VN_HISTORY_MAX = 60;
   const VN_DEFAULT_LINES = [
     { speaker: '小鲸鱼', text: '欢迎来到今晚的控制室。这里的消息和星光，都在等你点亮。' },
     { speaker: '小鲸鱼', text: '先告诉我吧，你想让我们今晚从什么故事开始？' }
@@ -1279,9 +1281,12 @@ export function createApp({ log = console.log } = {}) {
     const chunks = [];
     let size = 0;
     let tooLarge = false;
+    // 硬上限至少是 maxBytes 的两倍：以前固定 16MB，比上传接口自己放的 24MB 还小，
+    // 结果约 12MB 以上的文件（base64 后 >16MB）直接被断链，手机只看到"连接断开"。
+    const hardLimit = Math.max(HARD_BODY_LIMIT, maxBytes * 2);
     for await (const chunk of req) {
       size += chunk.length;
-      if (size > HARD_BODY_LIMIT) {
+      if (size > hardLimit) {
         req.destroy();
         throw httpError(413, '请求体过大');
       }
@@ -1312,16 +1317,21 @@ export function createApp({ log = console.log } = {}) {
       || /^\[::1\](:\d+)?$/.test(host);
   }
 
+  /**
+   * TCP 对端是不是本机。
+   * ⚠️ Host 头是客户端自己填的：服务默认监听 0.0.0.0（手机要连），局域网里的人
+   *    直接发 `Host: 127.0.0.1:3210` 就能冒充本机 —— Host 校验只挡得住浏览器
+   *    DNS rebinding，挡不住直连。所以"本机请求"必须同时看 socket 的真实来源地址。
+   */
+  function isLoopbackSocket(req) {
+    const addr = String(req.socket?.remoteAddress ?? '');
+    return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1' || /^127\./.test(addr) || /^::ffff:127\./.test(addr);
+  }
+
   function originAllowed(req) {
     const host = String(req.headers.host ?? '');
-    // ── 手机遥控接口豁免同源校验 ──────────────────────────────────
-    // /api/remote/* 天生由局域网设备访问（Host 是电脑的局域网 IP，不是 loopback），
-    // 用 loopback 规则会把手机全挡在外面。这里只给这一段前缀开口子：
-    // 令牌校验（authorize）仍在前面执行，所以设了 server.token 就依然要口令；
-    // 其余所有 /api/* 的严格同源限制保持原样，不受影响。
-    let _pn = '';
-    try { _pn = new URL(String(req.url || '/'), 'http://localhost').pathname; } catch { _pn = ''; }
-    if (_pn.startsWith('/api/remote/')) return true;
+    // /api/remote/* 不再在这里开口子：它单独走 remoteAllowed()（本机同源 或 令牌）。
+    if (!isLoopbackSocket(req)) return false;
     if (!isLoopbackHostHeader(host)) return false;
     const origin = String(req.headers.origin ?? '');
     if (origin) {
@@ -1416,14 +1426,57 @@ export function createApp({ log = console.log } = {}) {
    * ⚠️ 历史实现里有一句 `if (req.headers['x-console-token']) return true`：
    *    只看"有没有这个头"、不看值，等于任何人加个头就能读明文密钥。
    *    已删除 —— 来源校验交由 originAllowed() 统一负责。
+   *
+   * ⚠️ 2026-11-21：originAllowed() 对"没有 Origin/Referer"的请求放行，而服务端
+   *    自己发出的 fetch（扩展抓网页时被 302 到 http://127.0.0.1:3210/api/api-key）
+   *    恰好就是这种请求 —— 群友发个跳转链接就能让机器人把明文 Key 读出来。
+   *    明文密钥接口额外要求"确实是浏览器里的同源页面"：Chromium/Electron 对每个
+   *    fetch 都带 Sec-Fetch-Site，Node 的 fetch 不带；跨源请求会带 Origin。
    */
+  function isBrowserSameOrigin(req) {
+    const site = String(req.headers['sec-fetch-site'] ?? '').toLowerCase();
+    if (site === 'same-origin' || site === 'none') return true;   // none = 地址栏直达（用户自己的操作）
+    const origin = String(req.headers.origin ?? '');
+    if (origin) {
+      try { return new URL(origin).host === String(req.headers.host ?? ''); } catch { return false; }
+    }
+    return false;
+  }
+
   function keyEndpointAllowed(req) {
     const token = String(getConfig().server?.token ?? '');
     if (token) {
       const url = new URL(req.url, 'http://127.0.0.1');
       if (req.headers['x-console-token'] === token || url.searchParams.get('token') === token) return true;
     }
-    return originAllowed(req);
+    return originAllowed(req) && isBrowserSameOrigin(req);
+  }
+
+  /** 定长比较两个令牌（长度不同直接 false）。 */
+  function tokenEquals(given, expected) {
+    const a = Buffer.from(String(given ?? ''));
+    const b = Buffer.from(String(expected ?? ''));
+    if (!a.length || a.length !== b.length) return false;
+    try { return crypto.timingSafeEqual(a, b); } catch { return false; }
+  }
+
+  /**
+   * /api/remote/*（PC 看板 / 手机遥控）的准入：
+   *   · 本机控制台同源请求（originAllowed：本机 socket + 回环 Host + 同源）；或
+   *   · 带令牌：x-remote-token（看板的「访问口令」）= server.token 或 手机配对令牌；
+   *     也认手机端的 x-mobile-token / ?mt=。
+   * 以前这一段完全不校验、CORS 还是 *：同一 Wi-Fi 的人或任意网页都能冒充主人发消息。
+   */
+  function remoteAllowed(req, url) {
+    const given = String(req.headers['x-remote-token'] || url.searchParams.get('rt') || '');
+    if (given) {
+      const serverToken = String(getConfig().server?.token ?? '');
+      if (serverToken && tokenEquals(given, serverToken)) return true;
+      const mt = mobileToken();
+      if (mt && tokenEquals(given, mt)) return true;
+    }
+    if (mobileAuth(req, url)) return true;
+    return authorize(req) && originAllowed(req);
   }
 
   /**
@@ -1487,6 +1540,14 @@ export function createApp({ log = console.log } = {}) {
 
   // 手机端接口的跨域头：手机页面与接口同源时用不上，但用户可能把手机页
   // 存成书签再换地址（局域网 ↔ 公网）打开，此时源不同，缺头就是 "Failed to fetch"。
+  // 遥控接口的跨域头：看板可能从别的地址打开（局域网 IP / 公网），令牌放在 x-remote-token 里
+  const REMOTE_CORS = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'content-type, x-remote-token, x-mobile-token',
+    'access-control-allow-methods': 'GET, POST, OPTIONS',
+    'access-control-max-age': '86400'
+  };
+
   const MOBILE_CORS = {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': 'content-type, x-mobile-token',
@@ -1745,7 +1806,13 @@ export function createApp({ log = console.log } = {}) {
       // 上传：图片 / 视频 / 语音。手机端把文件读成 dataURL 发上来，
       // 落盘后返回一个走网关的地址 —— 存档里只存这个相对地址，换设备也能看。
       if (sub === 'upload' && req.method === 'POST') {
-        const body = await readBody(req, { maxBytes: 24 * 1024 * 1024 }).catch(() => null);
+        let body = null;
+        try {
+          body = await readBody(req, { maxBytes: 24 * 1024 * 1024 });
+        } catch (error) {
+          if (error?.status === 413) return json(res, 413, { ok: false, error: '文件太大（上限 18MB）' });
+          return json(res, 400, { ok: false, error: '上传内容读不出来，请重试' });
+        }
         const dataUrl = String(body?.data || '');
         const m = /^data:([a-z0-9.+/-]+);base64,(.+)$/i.exec(dataUrl);
         if (!m) return json(res, 400, { ok: false, error: '文件格式不对' });
@@ -1878,12 +1945,24 @@ export function createApp({ log = console.log } = {}) {
       return attachSse(req, res);
     }
 
+    // ── 遥控接口（PC 看板 / 手机遥控）：本机同源 或 令牌，见 remoteAllowed() ──
+    let remoteBypass = false;
+    if (pathname.startsWith('/api/remote/') && !mobileBypass) {
+      for (const [k, v] of Object.entries(REMOTE_CORS)) { try { res.setHeader(k, v); } catch { /* ignore */ } }
+      // 预检不带自定义头（令牌在自定义头里），必须先放过，否则跨源看板永远连不上
+      if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+      if (!remoteAllowed(req, url)) {
+        return json(res, 401, { error: '遥控接口需要访问口令：在看板里填电脑端设置的 server.token，或用手机配对后的令牌' });
+      }
+      remoteBypass = true;
+    }
+
     if (pathname.startsWith('/api/')) {
-      if (!authorize(req)) return json(res, 401, { error: '未授权' });
-      // 来源校验：挡住"恶意网页借浏览器打 127.0.0.1"（CSRF / DNS rebinding）。
-      // 必须在 authorize 之后、路由分发之前。
-      // /api/m/* 已在上面用令牌验过身份，不再套回环规则（手机本来就不是回环）。
-      if (!mobileBypass && !originAllowed(req)) {
+      if (!remoteBypass && !authorize(req)) return json(res, 401, { error: '未授权' });
+      // 来源校验：挡住"恶意网页借浏览器打 127.0.0.1"（CSRF / DNS rebinding）以及
+      // 局域网直连冒充回环 Host。必须在 authorize 之后、路由分发之前。
+      // /api/m/* 已在上面用令牌验过身份，/api/remote/* 已由 remoteAllowed() 验过。
+      if (!mobileBypass && !remoteBypass && !originAllowed(req)) {
         return json(res, 403, { error: '请求来源不被信任（仅接受本机控制台的同源请求）' });
       }
       const method = req.method;
@@ -1896,6 +1975,8 @@ export function createApp({ log = console.log } = {}) {
         const result = await handleVnChat(body);
         if (result.ok && body?.input) VN_MEMORY.history.push({ role: 'user', text: String(body.input).trim() });
         if (result.ok && result.line) VN_MEMORY.history.push({ role: 'assistant', text: result.line.text });
+        // 只增不减会一直占内存：提示词只用最近 8 条、界面只显示 30 条，留 60 条足够
+        if (VN_MEMORY.history.length > VN_HISTORY_MAX) VN_MEMORY.history.splice(0, VN_MEMORY.history.length - VN_HISTORY_MAX);
         return json(res, result.ok ? 200 : 400, result);
       }
 
@@ -1923,6 +2004,12 @@ export function createApp({ log = console.log } = {}) {
       return json(res, 404, { error: `未知 API：${method} ${pathname}` });
     }
 
+    // ── PC 看板（/pc）：路由在 remote-api.js 里，但它不在 /api/ 前缀下，
+    // 以前从没被分发到（落进静态目录 404）。页面本身不含数据，数据接口仍走 remoteAllowed()。
+    if (req.method === 'GET' && /^\/pc(?:\/(?:app\.js|style\.css))?$/.test(pathname)) {
+      const route = apiRoutes.find((r) => r.method === 'GET' && r.pattern instanceof RegExp && r.pattern.test(pathname));
+      if (route) return route.handler({ req, res, url, pathname, method: 'GET', match: route.pattern.exec(pathname), json });
+    }
 
     // ── 手机版界面 ────────────────────────────────────────────────────
     // /m/* 一律走 ui-mobile/；手机 UA 打开根路径时自动导过去（少打一串 /m/）。
@@ -2037,6 +2124,8 @@ export function createApp({ log = console.log } = {}) {
       server.once('error', reject);
       // 监听地址可配置：默认 0.0.0.0 让同局域网的手机能访问（手机遥控 App 需要）；
       // 只想本机访问就把 config.server.bindHost 改回 '127.0.0.1'。
+      // 局域网能碰到的只有：静态页面、/api/m/*（配对令牌）、/api/remote/*（令牌）；
+      // 其余 /api/* 由 originAllowed() 按 socket 真实地址限定为本机。
       const bindHost = String(getConfig().server?.bindHost || '0.0.0.0');
       server.listen(port, bindHost, () => {
         server.off('error', reject);

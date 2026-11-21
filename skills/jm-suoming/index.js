@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DATA_DIR, getConfig } from '../../src/config.js';
 
 import * as engine from './engine.js';
 import * as pdfBridge from './pdf.js';
@@ -94,7 +95,8 @@ function controlKey(ctx) { return callerKey(ctx); }
 //   · 批量翻（一次请求多本），翻译失败不影响主流程，退回原文。
 //   · 翻完写回 metadata.json，下次主流程直接读译文，不用再调模型。
 const KANA_RE = /[\u3040-\u309f\u30a0-\u30ff]/;
-const JP_CACHE_FILE = () => path.join(APP_ROOT, 'data', 'jm-comic', 'jp-cache.json');
+// 数据目录跟随核心（QQ_AGENT_DATA_DIR / 多实例 data-N）；以前写死 <程序目录>/data，安装版的真实数据目录在 exe 旁边
+const JP_CACHE_FILE = () => path.join(DATA_DIR, 'jm-comic', 'jp-cache.json');
 let jpCache = null;
 let jpCacheLoaded = false;
 
@@ -121,8 +123,8 @@ const hasKana = (s) => KANA_RE.test(String(s || ''));
 /** 读 agent 的全局模型配置（技能自己的 cfg() 里没有 API key）。 */
 function agentModelConfig() {
   try {
-    const raw = fs.readFileSync(path.join(APP_ROOT, 'data', 'config.json'), 'utf8');
-    const c = JSON.parse(raw);
+    // 直接用核心内存里的配置：以前读 <程序目录>/data/config.json，安装版/多实例下读到的是别的（或不存在的）配置
+    const c = getConfig();
     const p = c?.api || {};
     const pid = p.provider;
     const key = (c?.dshProviderKeys || {})[pid] || p.apiKey || '';
@@ -400,7 +402,7 @@ function cfg() {
 
 /** 下载根目录：优先配置，其次 resources/app/data/jm-comic。 */
 function downloadRoot() {
-  return cfg().downloadDir || path.join(APP_ROOT, 'data', 'jm-comic');
+  return cfg().downloadDir || path.join(DATA_DIR, 'jm-comic');
 }
 
 /** 在 keepHours 内复用已有 PDF；命中后每次请求都会重新发送。 */

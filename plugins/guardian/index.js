@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { DATA_DIR as CORE_DATA_DIR } from '../../src/config.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP_START = Date.now();
@@ -66,6 +67,11 @@ function resolveDataDir(injected) {
   const cands = [];
   const fromInject = injected && (injected.dataDir || (injected.paths && injected.paths.data));
   if (fromInject) cands.push(String(fromInject));
+  // 2026-11-21：以前只靠下面"往上推 4 层"，不认 QQ_AGENT_DATA_DIR / QQ_AGENT_PROFILE ——
+  // 多实例（data-1/2/3）全挤在同一个 data 里共用一个看门狗 pid，后三个实例实际没有崩溃保护；
+  // 开发模式（bat 直起）还会推到项目外的目录，看门狗找不到锁文件就以为"正常关闭"自己退出。
+  if (process.env.QQ_AGENT_DATA_DIR) cands.push(process.env.QQ_AGENT_DATA_DIR);
+  if (CORE_DATA_DIR) cands.push(CORE_DATA_DIR);
   cands.push(path.join(HERE, '..', '..', '..', '..', 'data'));
   cands.push(path.join(HERE, 'data'));
   cands.push(HERE);

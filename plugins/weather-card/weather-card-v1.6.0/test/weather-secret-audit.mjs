@@ -12,7 +12,7 @@
  */
 import http from 'node:http';
 import assert from 'node:assert';
-import * as SRC from '../plugins/weather-card/sources.js';
+import * as SRC from '../../sources.js';
 
 let pass = 0; let fail = 0;
 const check = (name, fn) => {
@@ -86,7 +86,7 @@ check('归一化结果里没有密钥', () => assert.ok(!JSON.stringify(row).inc
 check('归一化结果里没有请求 URL', () => assert.ok(!JSON.stringify(row).includes('apikey=')));
 
 console.log('\n【4】缺省字段不得渲染成 "null"（自建接口只填 temp 是合法用法）');
-const mod = await import('../plugins/weather-card/index.js');
+const mod = await import('../../index.js');
 const sparse = { ...row, temp: 21.5, feels: null, humidity: null, wind: null };
 const html = mod.internals.buildWeatherHtml([sparse], { theme: 'dark' });
 const text = mod.internals.textCard([sparse]);

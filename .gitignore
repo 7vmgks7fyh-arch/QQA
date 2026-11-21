@@ -66,3 +66,11 @@ _ui-backups*/
 *.before-*
 ui/assets/voice/
 ui/assets/combat-poses/
+
+# ===== 运行时生成的界面数据（含当天日程 / 群聊记忆摘要，别进仓库）=====
+# her-world / life-world 每次启动都会重写日程；识海由 tools/refresh_shihai.py 和 src/cast-life.js 生成
+ui/schedule-data.js
+ui/cast-data/
+ui/shihai-data.js
+# 体验测试截图等产物
+generated-art/

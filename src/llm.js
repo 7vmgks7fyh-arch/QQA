@@ -182,6 +182,8 @@ export function isRetryableError(error) {
 
   // 主动中止（用户/系统取消）：重试没有意义
   if (/aborted|中止|已取消|cancel/i.test(msg)) return false;
+  // 没配置模型：重试 / 换备选都没用
+  if (error?.code === 'LLM_NOT_CONFIGURED' || /模型未配置/.test(msg)) return false;
 
   // 明确的客户端错误：重试也不会变好，只会白烧额度
   if (/HTTP\s*(401|400|403|404|405|409|413|422)/i.test(msg)) return false;
@@ -324,6 +326,18 @@ export async function chatCompletion({ messages, tools = null, toolChoice = 'aut
     }
     const forced = specializedModelFor(messages, getConfig());
     if (forced && forced !== api.model) api = { ...api, model: forced };
+  }
+  // 没配置接口地址：直接报"未配置"，别再拼一个 Invalid URL 去请求、再退避重试几轮
+  // （新装时 her-world 等扩展启动就会调模型，日志里一串 Invalid URL 重试）。
+  const badBase = (() => {
+    const raw = String(api?.baseUrl || '').trim();
+    if (!raw) return true;
+    try { const u = new URL(raw); return u.protocol !== 'http:' && u.protocol !== 'https:'; } catch { return true; }
+  })();
+  if (badBase) {
+    const e = new Error('模型未配置：请先在设置里填写接口地址（Base URL）');
+    e.code = 'LLM_NOT_CONFIGURED';
+    throw e;
   }
   const ctx = skillContext || { api, model: api.model, messages };
 

@@ -1,3 +1,4 @@
+import '../../test-support/isolated-data-dir.mjs';   // 必须第一条：隔离数据目录，防止覆盖真实状态
 // inner-world v1.3.2 优化测试
 
 import { internals } from './index.js';

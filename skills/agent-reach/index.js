@@ -13,6 +13,7 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { safeFetchPage } from '../../src/safe-fetch.js';
 
 const AGENT_REACH_EXE = 'D:\\qqagent\\ai-skills\\venv\\Scripts\\agent-reach.exe';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -76,23 +77,18 @@ function htmlToText(html) {
     .trim();
 }
 
-async function fetchText(url, { timeoutMs = 25000 } = {}) {
-  const res = await fetch(url, {
-    redirect: 'follow',
-    headers: {
-      'user-agent': UA,
-      accept: 'text/html,application/xhtml+xml,application/xml,text/plain;q=0.9,*/*;q=0.8',
-      'accept-language': 'zh-CN,zh;q=0.9,en;q=0.6'
-    },
-    signal: AbortSignal.timeout(timeoutMs)
-  });
-  const buf = Buffer.from(await res.arrayBuffer());
-  const ct = String(res.headers.get('content-type') || '');
+// ⚠️ 2026-11-21：以前这里是裸 fetch + redirect:'follow'，只按主机名字符串判断内网。
+//    群友发一个会 302 到 http://127.0.0.1:3210/api/api-key 的链接，机器人就能把明文
+//    API Key 读出来。现在走核心的 safeFetchPage：DNS 校验 + 固定 IP + 逐跳校验重定向。
+async function fetchText(url) {
+  const r = await safeFetchPage(url, { maxBytes: 3 * 1024 * 1024 });
+  const buf = r.buffer;
+  const ct = String(r.contentType || '');
   let text = buf.toString('utf8');
   if (/charset=(gbk|gb2312|gb18030)/i.test(ct)) {
     try { text = new TextDecoder('gbk').decode(buf); } catch { /* 保底用 utf8 */ }
   }
-  return { status: res.status, ok: res.ok, contentType: ct, text };
+  return { status: r.statusCode, ok: r.statusCode >= 200 && r.statusCode < 300, contentType: ct, text };
 }
 
 function pickTitle(html) {
@@ -231,7 +227,7 @@ export function register(api) {
       if (isPrivateHost(u)) return { content: `错误：${u.hostname} 指向本机/内网，不允许抓取`, isError: true };
       const n = Math.max(1, Math.min(30, Number(args?.count) || 8));
       try {
-        const r = await fetchText(u.href, { timeoutMs: 25000 });
+        const r = await fetchText(u.href);
         if (!r.ok) return { content: `读取失败：HTTP ${r.status}`, isError: true };
         const items = parseFeed(r.text, n);
         if (!items.length) return { content: '这个地址里没解析出任何条目（不是 RSS/Atom，或者内容在 JS 里）', isError: true };

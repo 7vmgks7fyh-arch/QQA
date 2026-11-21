@@ -404,7 +404,10 @@ export const DEFAULT_CONFIG = {
     // 端口：QQ_AGENT_PORT 显式覆盖 > 默认 3210 + PROFILE 偏移
     // （第二实例整体 +100，避免和主实例撞端口）
     port: Number(process.env.QQ_AGENT_PORT) || (3210 + portOffset()),
-    token: '',                // 留空 = 只监听 127.0.0.1
+    token: '',                // 控制台 / 遥控看板的访问口令（看板里填进「访问口令」）。
+                              // 注意：留空并不会只监听 127.0.0.1 —— 监听地址由 bindHost 决定（默认 0.0.0.0，手机要连）。
+                              // 局域网来的请求只能用 /api/m/*（手机配对令牌）和 /api/remote/*（本口令或配对令牌）。
+    // bindHost: '127.0.0.1',  // 只想本机访问时打开这一行
     autoStart: false,         // 开机自启（仅 Electron 桌面端生效）
     closeToTray: true         // 点关闭 = 最小化到托盘
   },
