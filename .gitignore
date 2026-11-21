@@ -64,3 +64,5 @@ desktop.ini
 *.bak*
 _ui-backups*/
 *.before-*
+ui/assets/voice/
+ui/assets/combat-poses/

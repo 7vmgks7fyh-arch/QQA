@@ -1,0 +1,47 @@
+[
+  {
+    "file": "blue_hanfu.png",
+    "frames": 8,
+    "source": [
+      2048,
+      1024
+    ],
+    "removed": 1656589
+  },
+  {
+    "file": "blue_maid.png",
+    "frames": 8,
+    "source": [
+      2048,
+      1024
+    ],
+    "removed": 1676519
+  },
+  {
+    "file": "gothic_lolita.png",
+    "frames": 8,
+    "source": [
+      2048,
+      1024
+    ],
+    "removed": 1681348
+  },
+  {
+    "file": "orange_victorian.png",
+    "frames": 8,
+    "source": [
+      2048,
+      819
+    ],
+    "removed": 1279915
+  },
+  {
+    "file": "white_dragon.png",
+    "frames": 8,
+    "source": [
+      2048,
+      1024
+    ],
+    "removed": 1696669
+  }
+]
