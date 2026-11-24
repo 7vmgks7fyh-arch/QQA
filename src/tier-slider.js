@@ -55,3 +55,37 @@ export function tierToSlider(tier, randomPercent = 0) {
   if (t === 3) return Math.round(b.tier2End + (pct / 100) * (b.tier3End - b.tier2End));
   return Math.round((b.tier3End + 100) / 2);
 }
+
+/**
+ * 群里"自己开口"（冷场开话题、挂着的话题回头接）是否被当前档位允许。
+ *
+ * 档位原来只管"别人说话时要不要接"，她自己在群里开口完全不看档位 ——
+ * 用户把档位调到 3 档 50% 后，群里没人说话她照样每隔一阵自己发（2026-11-24 反馈）。
+ * 现在自己开口也按同一个档位走：
+ *   1 档（仅艾特）、2 档（+关键词）→ 不自己开口（没人叫她）
+ *   3 档（+随机 y%）              → 按 y% 再抽一次
+ *   4 档（全响应）                → 照旧
+ *
+ * @param {{contextTier?:number, randomPercent?:number}} storeCfg  storeConfigForChat(chatKey) 的结果
+ * @param {number} roll  0~100 的骰子（测试可固定）
+ * @returns {{ok:boolean, reason:string}}
+ */
+export function proactiveAllowedByTier(storeCfg, roll = Math.random() * 100) {
+  const raw = Number(storeCfg?.contextTier);
+  const tier = Number.isFinite(raw) ? Math.min(4, Math.max(1, Math.round(raw))) : 4;
+  if (tier >= 4) return { ok: true, reason: '4 档' };
+  if (tier <= 2) return { ok: false, reason: `${tier} 档不自己开口` };
+  const pct = Math.max(0, Math.min(100, Number(storeCfg?.randomPercent) || 0));
+  return Number(roll) < pct
+    ? { ok: true, reason: `3 档随机命中(${Number(roll).toFixed(0)}% < ${pct}%)` }
+    : { ok: false, reason: `3 档随机未中(${Number(roll).toFixed(0)}% ≥ ${pct}%)` };
+}
+
+/**
+ * 活跃期时长（毫秒）。ttlMinutes 是分钟；原来写成 Math.max(60000, 分钟) * 60000，
+ * 把 30 分钟算成了 60000 分钟（约 41 天）。最短 1 分钟，没填按 30 分钟。
+ */
+export function activeTtlMs(ttlMinutes) {
+  const m = Number(ttlMinutes);
+  return (Number.isFinite(m) && m > 0 ? Math.max(1, m) : 30) * 60000;
+}
