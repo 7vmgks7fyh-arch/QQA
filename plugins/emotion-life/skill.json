@@ -112,6 +112,7 @@
     "customVoiceToken": "",
     "customVoiceModel": "",
     "adultContinuousMode": true,
+    "stateSyncEnabled": true,
     "sceneEnabled": true,
     "sceneIdleMinutes": 90,
     "hypnosisEnabled": true,
@@ -794,6 +795,12 @@
       "type": "boolean",
       "label": "连续模式与私聊续写",
       "description": "在已开始的成年角色主人私聊情节中按最新上下文续写。用户的新消息优先，明确结束或切换话题后停止。关闭后停用自动续写，并恢复原有的关键词语境判定。",
+      "default": true
+    },
+    "stateSyncEnabled": {
+      "type": "boolean",
+      "label": "回复后补记身体状态",
+      "description": "每轮主人私聊回复后，再用一次小调用按原话补记拥抱亲吻、接触、佩戴、亲密反应、动画和续写状态，不依赖主模型自己调用工具。会多一次模型调用；关闭后只靠主模型自己记录。",
       "default": true
     },
     "sceneEnabled": {

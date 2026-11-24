@@ -82,6 +82,9 @@ export function createSceneNarration({ now = Date.now, clock = setTimeout, cance
     turn.settled = true;
     const existing = get(turn.key);
     if (!turn.action && existing?.status === 'running' && existing.stamp === turn.stamp) return;
+    // 新消息只是把续写挂起（pending）。本轮没有人选 pause/stop/finish、而回复后的
+    // 状态补记已经看过这一轮（syncChecked）时，按原场景继续，不再整段清零。
+    if (!turn.action && turn.syncChecked && existing?.status === 'pending') turn.action = 'continue';
     if (!sceneEnabled || !reply || !['start', 'continue'].includes(turn.action)) {
       if (existing && existing.status !== 'paused') resetScene();
       return;
