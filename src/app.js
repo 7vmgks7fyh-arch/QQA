@@ -659,6 +659,9 @@ export function createApp({ log = console.log } = {}) {
     httpToken: cfg.snowluma?.httpAccessToken ?? cfg.snowluma?.accessToken,
     onEvent: (event) => handleOneBotEvent(event).catch((error) => log('[ingest] 处理事件出错:', error?.message ?? error))
   });
+  // 插件 activate 时宿主不传 OneBot 客户端（技能和 SnowLuma 并行启动，那时可能还没建好），
+  // 需要直接调 OneBot 扩展接口的插件（qzone-publisher 的 send_qzone_msg）在用的时候来这里取。
+  globalThis.__qqAgentOnebot = onebot;
   // ── 本机模式的路由 ──
   // 编排器 / 提示词 / 记忆 / 工具全都不动，只把"最后一步发出去"换成落在本地存档。
   // 用 Proxy 而不是启动时替换实例：配置一改就立刻生效，不用重启。

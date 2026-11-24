@@ -1858,7 +1858,13 @@ function naturalTick(options = {}) {
   // 群一多每天就能发好几倍。
   if (greetingOwner) void maybeAutoPostQzone(`private:${greetingOwner}`);
 }
-async function maybeAutoPostQzone(chatKey = activeChatKey) {
+// 自动发布失败后的冷却（只管自动发布，手动发布不受影响）：以前失败了下一分钟接着试，
+// 一晚上刷了一百多条失败日志；"结果未确认"可能其实发出去了，等更久再试，免得重复发。
+const QZONE_AUTO_RETRY_MS = 60 * 60000;
+const QZONE_AUTO_UNSURE_RETRY_MS = 6 * 3600000;
+const qzoneAutoBackoff = new Map();
+async function maybeAutoPostQzone(chatKey = activeChatKey, now = Date.now()) {
+  if (now < (qzoneAutoBackoff.get(chatKey) || 0)) return;
   try {
     const cfg = settings();
     const owner = String(cfg.ownerQQ || '').trim();
@@ -1893,7 +1899,10 @@ async function maybeAutoPostQzone(chatKey = activeChatKey) {
     if (result.success) {
       apiRef?.log?.(`[qzone自动发布@${chatKey}] 发布成功: ${result.post?.id || result.postId || result.id}`);
     } else {
-      apiRef?.warn?.(`[qzone自动发布@${chatKey}] 发布失败: ${result.reason || '未知原因'}`);
+      const unsure = /未确认|回执/.test(String(result.reason || ''));
+      const wait = unsure ? QZONE_AUTO_UNSURE_RETRY_MS : QZONE_AUTO_RETRY_MS;
+      qzoneAutoBackoff.set(chatKey, now + wait);
+      apiRef?.warn?.(`[qzone自动发布@${chatKey}] 发布失败: ${result.reason || '未知原因'}（${Math.round(wait / 3600000)} 小时内不再自动重试）`);
     }
   } catch (error) {
     apiRef?.error?.(`[qzone自动发布] 异常: ${error?.message || error}`);
