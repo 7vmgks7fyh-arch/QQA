@@ -12,5 +12,9 @@ export function proactiveAvailable(key,{revision,now=Date.now(),settleMs=15000,m
  if(revision!==undefined&&revision!==s.revision)return {ok:false,why:'new-message'};if(s.at&&now-s.at<settleMs)return {ok:false,why:'message-batch'};if(s.lastSentAt&&now-s.lastSentAt<minGapMs)return {ok:false,why:'shared-min-gap'};
  let r;try{r=runtime?.(key);}catch{return {ok:false,why:'runtime-unavailable'};}if(r&&(r.paused||r.aborted||r.running||r.pending||r.unread))return {ok:false,why:'normal-reply-pending'};return {ok:true};
 }
+// 连接都没建立起来（OneBot 没启动、地址解析失败、连接超时）时请求根本没到 QQ，一定没发出去；
+// 这种算明确失败，不记成"送达不确定"去挡后面的主动消息。连上之后才断的仍按不确定处理。
+const NOT_CONNECTED=new Set(['ECONNREFUSED','ENOTFOUND','EAI_AGAIN','EHOSTUNREACH','ENETUNREACH','UND_ERR_CONNECT_TIMEOUT']);
+export function isDefiniteSendFailure(error){for(let e=error,i=0;e&&i<5;e=e.cause,i++){if(e.definiteFailure===true||NOT_CONNECTED.has(e.code))return true;if(Array.isArray(e.errors)&&e.errors.some(x=>NOT_CONNECTED.has(x?.code)))return true;}return false;}
 export function resolveProactiveDelivery(key){slot(key).uncertain=false;}
-export async function coordinatedSend(key,options,send){const gate=proactiveAvailable(key,options);if(!gate.ok)return {...gate,sent:false};const s=slot(key);s.lock=true;try{const result=await send();s.lastSentAt=Date.now();return {ok:true,sent:true,result};}catch(error){const uncertain=error?.definiteFailure!==true;if(uncertain){s.uncertain=true;s.uncertainAt=Date.now();}return {ok:false,sent:false,uncertain,error:String(error?.message||error)};}finally{s.lock=false;}}
+export async function coordinatedSend(key,options,send){const gate=proactiveAvailable(key,options);if(!gate.ok)return {...gate,sent:false};const s=slot(key);s.lock=true;try{const result=await send();s.lastSentAt=Date.now();return {ok:true,sent:true,result};}catch(error){const uncertain=!isDefiniteSendFailure(error);if(uncertain){s.uncertain=true;s.uncertainAt=Date.now();}return {ok:false,sent:false,uncertain,error:String(error?.message||error)};}finally{s.lock=false;}}
