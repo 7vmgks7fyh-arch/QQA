@@ -24,6 +24,9 @@ export const STATE_SYNC_TOOL_IDS = [
 
 export const STATE_SYNC_MAX_CALLS = 6;
 
+// 可以去掉后只记主干的可选细节字段。
+const OPTIONAL_DETAILS = ['place', 'cue', 'side'];
+
 const SYSTEM_PROMPT = [
   '你是后台状态记录员，不和任何人对话，也不写回复。',
   '任务：读主人本轮原话、角色刚发出的回复和最近上下文，判断本轮里已经实际发生或明确调整的身体、动作、佩戴和续写状态，用提供的工具记下来。',
@@ -137,9 +140,19 @@ export async function runStateSync({ tools, guard, complete, execute, stillCurre
     const def = tools.get(call.id);
     let args = call.args;
     if (call.id === 'worn_items') { const { quote, ...rest } = args; args = rest; }
+    // 续写已在进行或被打断挂起时，start 会把前面写过的段落清空；按 continue 处理。
+    if (call.id === 'scene_narration' && args.action === 'start' && ['running', 'pending'].includes(narration)) args = { ...args, action: 'continue' };
     try {
-      const r = await execute(def, args);
-      applied.push({ id: call.id, args: call.args, ok: !r?.isError && r?.ok !== false, note: clip(r?.content, 120) });
+      let r = await execute(def, args);
+      // 主干对、某个可选细节填错（例如把"搂腰"的拥抱填成 place=waist，而拥抱只有前/后/侧）时，
+      // 去掉这些细节再记一次主干。主模型能看到报错自己改，补记没有第二轮，只能在这里退一步。
+      const optional = OPTIONAL_DETAILS.filter(k => args[k] !== undefined && !(def?.parameters?.required || []).includes(k));
+      if (r?.isError && optional.length) {
+        const slim = Object.fromEntries(Object.entries(args).filter(([k]) => !optional.includes(k)));
+        const retry = await execute(def, slim);
+        if (!retry?.isError && retry?.ok !== false) { r = retry; args = slim; }
+      }
+      applied.push({ id: call.id, args, ok: !r?.isError && r?.ok !== false, note: clip(r?.content, 120) });
     } catch (error) {
       applied.push({ id: call.id, args: call.args, ok: false, note: clip(error?.message ?? error, 120) });
     }

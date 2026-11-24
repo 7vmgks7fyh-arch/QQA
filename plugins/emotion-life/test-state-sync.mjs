@@ -54,6 +54,13 @@ try {
   assert.ok(!seenTools.includes('body_gesture_update'));
   assert.equal(r.applied.length, 0);
 
+  // 3b. 主干对、可选细节填错（拥抱只有前/后/侧，模型填了 waist）→ 去掉细节后记下主干
+  reply = { message: { tool_calls: [call('body_touch_update', { zone: 'waist', action: 'hold', quote: '（一把搂过宝宝的腰抱在身边）' }),
+    call('body_gesture_update', { kind: 'hug', action: 'hold', role: 'receive', place: 'waist', quote: '（一把搂过宝宝的腰抱在身边）' })] } };
+  r = await finishTurn(turn('（一把搂过宝宝的腰抱在身边）'));
+  const hug = r.applied.find(a => a.id === 'body_gesture_update');
+  assert.ok(hug?.ok, hug?.note); assert.equal(hug.args.place, undefined);
+
   // 4. 群聊、他人私聊、未完成的回复都不跑
   const before = calls;
   await i.afterReplyStateSync({ ...turn('抱抱'), chatKey: 'group:1', kind: 'group', status: 'done' });
@@ -71,6 +78,13 @@ try {
   interrupt(); assert.equal(i.sceneNarrationStatus(owner), 'pending');
   reply = { message: {} };
   await finishTurn(turn('嗯，继续'));
+  assert.equal(i.sceneNarrationStatus(owner), 'running');
+
+  // 6b. 续写进行中，补记又选了 start → 按 continue 处理，不清空前面的段落
+  interrupt(); assert.equal(i.sceneNarrationStatus(owner), 'pending');
+  reply = { message: { tool_calls: [call('scene_narration', { action: 'start', quote: '别停' })] } };
+  r = await finishTurn(turn('别停'));
+  assert.equal(r.applied[0].args.action, 'continue');
   assert.equal(i.sceneNarrationStatus(owner), 'running');
 
   // 7. 明确喊停 → 结束
