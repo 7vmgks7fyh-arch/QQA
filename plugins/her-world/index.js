@@ -406,7 +406,7 @@ export const hooks = {
       const quiet = hour >= 1 && hour < 7 ? '（深夜了，轻一点）' : '';
       // lifeLines 最后一句是「别预测、别安排」（引擎确实是随机的）。但"已经出门了""几点要出去吃饭"
       // 是已经发生/已定下的事实，不是预测 —— 不补这一句，她连报备都不敢说（social-life 依赖它）。
-      const canSay = '\n- 已经定下或正在发生的事可以说：此刻在哪、在做什么、几点出去吃饭、大概多久回来；更远的安排别编。';
+      const canSay = '\n- 这是角色的独立日程背景。对话正在进行另一件事时，先接住双方已经确认的上文；不能拿日程替换当前情境。已有真实的日程切换才自然说明“刚才做完／刚换到”，待办和计划不算已经发生，也别凭日程猜测没记下的进度。';
       appendTail(ctx.messages, `【她的一天】${monthDay()} ${weekday()} ${nowHM()}${quiet}\n` + lines.join('\n') + canSay + worldLines(w) + whereLines(w, { group: isGroup }) + (isCast(id) ? '\n' + emotionLine(id) : ''));
     } catch { /* 注入失败不影响对话 */ }
   },

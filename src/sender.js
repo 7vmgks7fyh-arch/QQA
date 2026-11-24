@@ -131,7 +131,7 @@ export class SendQueue {
 
   /**
    * 发送一批文本消息（一条或多条）。
-   * options: { replyToMessageId, atUserId }
+   * options: { replyToMessageId, atUserId, shouldSend? }
    * 返回 { sent: [{text, messageId}], failed: [{text, error}] }；全部失败时抛错。
    */
   async sendTextBatch(chatKey, messages, options = {}) {
@@ -172,14 +172,20 @@ export class SendQueue {
       const text = parts[i];
       const gap = this.#gap(text, i);
       promises.push(chain(async () => {
+        const cancelled = () => ({ text, messageId: null, at: formatClockTime(Date.now()), skipped: true });
+        if (options.shouldSend && !options.shouldSend()) return cancelled();
         // 发送去重：窗口期内 identical 文本跳过（防模型重复调用/超时重试造成的重复发言）
         if (this.#isDuplicate(chatKey, text)) {
           console.warn(`[sender] 跳过重复消息（${this.#dedupeWindow()}ms 内已发过相同内容）：${String(text).slice(0, 30)}`);
           return { text, messageId: null, at: formatClockTime(Date.now()), deduped: true };
         }
         // 只有准备实际发送的消息才占用额度；重复消息在去重后直接返回。
-        this.#checkRate(chatKey);
+        if (!options.shouldSend) this.#checkRate(chatKey);
         if (gap > 0) await sleep(gap);
+        if (options.shouldSend) {
+          if (!options.shouldSend()) return cancelled();
+          this.#checkRate(chatKey);
+        }
         const data = await this.onebot.sendText(kind, id, text, {
           replyToMessageId: i === 0 ? options.replyToMessageId : null, // 引用挂在第一条上：回的就是那条
           atUserId: i === 0 ? options.atUserId : null

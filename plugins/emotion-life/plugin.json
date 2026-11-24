@@ -118,6 +118,7 @@
     "customVoiceToken": "",
     "customVoiceModel": "",
     "adultContinuousMode": true,
+    "stateSyncEnabled": true,
     "sceneEnabled": true,
     "sceneIdleMinutes": 90,
     "hypnosisEnabled": true,
@@ -904,6 +905,9 @@
   "files": [
     "plugin.json",
     "index.js",
+    "scene-narration.mjs",
+    "chat-continuity.mjs",
+    "state-sync.mjs",
     "hint-ledger.mjs",
     "daily-reply-records.mjs",
     "test-daily-reply-records.mjs",

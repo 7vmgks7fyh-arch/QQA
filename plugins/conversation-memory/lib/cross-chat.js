@@ -40,7 +40,8 @@ export function buildCrossChatAwareness(messagesDir, currentChatKey, {
   minutes = 12,
   maxChats = 2,
   maxChars = 180,
-  excludeSelf = true
+  excludeSelf = true,
+  groupsOnly = false
 } = {}) {
   const cutoff = Date.now() - Math.max(1, Number(minutes) || 12) * 60000;
   let files = [];
@@ -55,6 +56,7 @@ export function buildCrossChatAwareness(messagesDir, currentChatKey, {
   for (const f of files) {
     const m = /^(group|private)_(\d+)\.json$/.exec(f);
     if (!m) continue;
+    if (groupsOnly && m[1] !== 'group') continue;
     const chatKey = `${m[1]}:${m[2]}`;
     if (chatKey === currentChatKey) continue;
     const recent = loadMessages(messagesDir, chatKey).filter((x) => Number(x.ts || 0) >= cutoff);
@@ -62,7 +64,7 @@ export function buildCrossChatAwareness(messagesDir, currentChatKey, {
 
     const usable = recent.filter((x) => {
       const t = String(x.text || '').trim();
-      if (!t) return false;
+      if (!t || x.recalled) return false;
       if (/^\[(图片|表情|贴图|语音|视频)\]$/.test(t)) return false;
       if (excludeSelf && x.self) return false;
       return t.length >= 4 && t.length < 200;
@@ -102,5 +104,5 @@ export function buildCrossChatAwareness(messagesDir, currentChatKey, {
     used += line.length;
   }
   if (!parts.length) return '';
-  return `【旁听·${minutes}分钟其它会话】\n${parts.join('\n')}\n（环境感知；别插话除非被点名。别人问起别的情况时可用 memory_search 跨库查。）`;
+  return `【旁听·${minutes}分钟其它会话】\n${parts.join('\n')}\n（其他会话的背景，不能当成本会话已经发生的事，也不能当成当前用户的经历。）`;
 }
