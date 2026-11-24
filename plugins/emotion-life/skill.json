@@ -113,7 +113,7 @@
     "customVoiceModel": "",
     "adultContinuousMode": true,
     "stateSyncEnabled": true,
-    "qzoneAutoPost": false,
+    "qzoneAutoPost": true,
     "sceneEnabled": true,
     "sceneIdleMinutes": 90,
     "hypnosisEnabled": true,
@@ -807,8 +807,8 @@
     "qzoneAutoPost": {
       "type": "boolean",
       "label": "自动发 QQ 空间说说",
-      "description": "按心情和当天的事自己发 QQ 空间说说（每天有上限，间隔至少 3 小时）。别人能看到，默认关闭。需要已接入 QQ 空间发布插件。",
-      "default": false
+      "description": "按心情和当天的事自己发 QQ 空间说说（每天有上限，间隔至少 3 小时）。别人能看到，不想要可以关掉。需要已接入 QQ 空间发布插件。",
+      "default": true
     },
     "sceneEnabled": {
       "type": "boolean",
