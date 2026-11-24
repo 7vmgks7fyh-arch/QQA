@@ -48,13 +48,14 @@ i.ensureState(ownerKey).proactiveUncertain = { at: now };
 i.ensureState('group:old');
 assert.equal(await i.maybeProactiveGreeting(ownerKey), false, '投递状态未确认时不重复问候');
 assert.equal(i.ensureState(), group, '投递状态检查提前返回也应保留原聊天上下文');
-delete s.proactiveUncertain;
+s.proactiveUncertain = { at: now - 7 * 3600000 }; // 超过 6 小时没确认：按未知放行，不能永远卡住
 const first = i.maybeProactiveGreeting(ownerKey);
 assert.equal(count, 1);
 assert.equal(i.ensureState(), group, '发送准备不应切换全局聊天');
 assert.equal(await i.maybeProactiveGreeting(ownerKey), false, '发送未完成前并发重入被锁住');
 release();
 assert.equal(await first, true);
+assert.equal(s.proactiveUncertain, undefined, '过期的送达不确定记录被清掉');
 assert.equal(await i.maybeProactiveGreeting(ownerKey), false, '发送成功进入统一冷却');
 assert.equal(s.proactiveHistory.length, 1);
 assert.ok(s.conversation.recentReplies.includes(s.proactiveHistory[0].text));

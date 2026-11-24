@@ -8,7 +8,7 @@ import { chatCompletionWithRetry } from '../../src/llm.js';
 import { isContentFiltered, looksLikeToolMarkup } from '../../src/tool-markup.js';
 import { createHintLedger } from './hint-ledger.mjs';
 import { createCognitiveRuntime } from './cognitive-runtime.mjs';
-import {proactiveStamp,proactiveAvailable,coordinatedSend} from '../../src/proactive-coordinator.mjs';
+import {proactiveStamp,proactiveAvailable,coordinatedSend,PROACTIVE_UNCERTAIN_TTL_MS} from '../../src/proactive-coordinator.mjs';
 import {advancePersonalLife,personalLifeSnapshot,settleSimulatedNeeds,receiveLifeInput} from './personal-life.mjs';
 import {attentionDecision,settleAttention,attentionSnapshot} from './life-attention.mjs';
 import {enqueueLifeShares,nextLifeShare,settleLifeShare,sharingSnapshot,recoverLifeShares} from './life-sharing.mjs';
@@ -1963,7 +1963,7 @@ function libidoIntimateDelta(current, cfg = {}) {
 async function notifyOwner(text,revision) {
  const owner=String(settings().ownerQQ||'').trim(),sender=cachedSender||apiRef?.sender,key='private:'+owner;
  if(!owner||!sender?.sendTextBatch||!settings().enabled)return false;
- try{const iw=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'inner-world','state.json'),'utf8')),c=iw.continuity;if(c&&(c.quietUntil>Date.now()||c.preferences?.filter(p=>p.kind==='global').at(-1)?.mode==='off'||c.opportunities?.some(o=>o.status==='uncertain'||o.status==='sending')))return false;}catch{}
+ try{const iw=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'inner-world','state.json'),'utf8')),c=iw.continuity;if(c&&(c.quietUntil>Date.now()||c.preferences?.filter(p=>p.kind==='global').at(-1)?.mode==='off'||c.opportunities?.some(o=>(o.status==='uncertain'||o.status==='sending')&&Date.now()-Math.max(Number(o.updatedAt)||0,Number(o.createdAt)||0)<PROACTIVE_UNCERTAIN_TTL_MS)))return false;}catch{}
  const result=await coordinatedSend(key,{revision:revision??proactiveStamp(key)},async()=>{const out=await sender.sendTextBatch(key,[text]);if(out?.ok===false){const e=new Error('sender reported failure');e.definiteFailure=true;throw e;}return out;});
  if(result.uncertain){const st=ensureState(key);st.proactiveUncertain={at:Date.now(),text,error:result.error};persist();}
  return result.sent;
@@ -2108,7 +2108,13 @@ async function maybeProactiveGreeting(chatKey = activeChatKey) {
   try {
     const root = ensureRoot();
     s = ensureState(ownerKey);
-    if (s.proactiveUncertain) return false;
+    // 上次问候"发没发出去不确定"：先别再发，免得重复；超过 6 小时仍没确认就按未知放行，不能一直卡住。
+    if (s.proactiveUncertain) {
+      if (Date.now() - Number(s.proactiveUncertain.at || 0) < PROACTIVE_UNCERTAIN_TTL_MS) return false;
+      apiRef?.warn?.(`主动问候：上次那条超过 ${PROACTIVE_UNCERTAIN_TTL_MS / 3600000} 小时没确认是否送达，已按"未知"放行（不重发）`);
+      delete s.proactiveUncertain;
+      persist();
+    }
     const now = Date.now();
     // 迁移旧版各聊天独立的冷却时间，避免更新/重启后立刻补发一轮。
     if (!s.proactiveLedgerReady) {
