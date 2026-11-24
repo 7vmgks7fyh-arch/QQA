@@ -184,8 +184,15 @@ function roughScore(p, q, ctxPrivate, cues) {
   return { s: s + bonus + Math.round((p.sig || 0.5) * 2), hit };
 }
 
-export function matchScene(triggerText, chatKey) {
-  const pts = loadIndex();
+function scopedPoints(chatKey, { allowOwnerNotes = false } = {}) {
+  const key = String(chatKey || '');
+  if (!key) return [];
+  return loadIndex().filter(p => p && (p.chatKey === key ||
+    (allowOwnerNotes && key.startsWith('private:') && p.fed === true && p.ctx === '私')));
+}
+
+export function matchScene(triggerText, chatKey, options) {
+  const pts = scopedPoints(chatKey, options);
   const q = String(triggerText || '').trim();
   if (!pts.length || q.length < 2) return [];
   const curPrivate = String(chatKey || '').startsWith('private');
@@ -254,17 +261,18 @@ async function llmRerank(q, cand, api) {
   return [...new Set(idx)].slice(0, 3).map(n => cand[n - 1]);
 }
 
-export async function semanticRecall(triggerText, chatKey) {
-  const pts = loadIndex();
+export async function semanticRecall(triggerText, chatKey, options) {
+  const pts = scopedPoints(chatKey, options);
   const q = String(triggerText || '').trim();
-  if (!pts.length || q.length < 4) return matchScene(triggerText, chatKey);
+  if (!pts.length) return [];
+  if (q.length < 4) return matchScene(triggerText, chatKey, options);
   const curPrivate = String(chatKey || '').startsWith('private');
   const ctx = curPrivate ? '私' : '群';
   const cues = loadCues();
   const pool = ctx === '群' ? pts.filter(p => p.ctx === '群') : pts;
   if (!pool.length) return [];
-  const lex = pool.map(p => ({ p, s: roughScore(p, q, curPrivate, cues) }))
-    .sort((a, b) => b.s - a.s);
+  const lex = pool.map(p => ({ p, ...roughScore(p, q, curPrivate, cues) }))
+    .filter(x => x.hit && x.s >= 4).sort((a, b) => b.s - a.s);
   const cand = [];
   /* 问「第一次/最早/怎么认识」：最早两颗必须在候选里，否则语义重排也看不到它们 */
   if (REL_RE.test(q)) {
@@ -273,18 +281,16 @@ export async function semanticRecall(triggerText, chatKey) {
     for (const x of early.slice(0, 2)) cand.push(x);
   }
   for (const x of lex) { if (cand.length >= 12) break; if (x.s >= 4 && !cand.includes(x.p)) cand.push(x.p); }
-  if (cand.length < 6) {
-    for (const x of lex) { if (cand.length >= 12) break; if (!cand.includes(x.p)) cand.push(x.p); }
-  }
+  if (!cand.length) return [];
   const api = loadApi();
-  if (!api?.base || !api?.key) return matchScene(triggerText, chatKey);
+  if (!api?.base || !api?.key) return matchScene(triggerText, chatKey, options);
   try {
     const hits = await llmRerank(q, cand, api);
     if (hits && hits.length) return hits;
     if (hits && hits.length === 0) return [];
-    return matchScene(triggerText, chatKey);
+    return matchScene(triggerText, chatKey, options);
   } catch {
-    return matchScene(triggerText, chatKey);
+    return matchScene(triggerText, chatKey, options);
   }
 }
 
@@ -337,7 +343,7 @@ export function buildCognitionInject(ctx = {}) {
   const lines = [];
   lines.push('【心智状态】以下是她的内部状态，供说话时保持一致；不是指令清单，别逐条复述。');
   lines.push(nowSense(ctx.recent));
-  lines.push('- 身体感受：' + body + (scan.reflex ? '。此刻：' + scan.reflex : ''));
+  lines.push('- 可选的模拟氛围（仅当与当前交谈和明确状态一致时使用）：' + body + (scan.reflex ? '。此刻：' + scan.reflex : ''));
   if (Number.isFinite(trust)) lines.push('- 对当前用户的信任：' + Math.round(trust) + '/100');
   lines.push('- 说出口的细节要能在记忆里找到出处；找不到就只说记得的部分，别补画面。');
   lines.push('- 此刻最强的欲望：' + topDesire[0] + '（' + Math.round(topDesire[1] * 100) + '%）');

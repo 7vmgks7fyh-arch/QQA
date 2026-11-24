@@ -1,12 +1,15 @@
 // 架构层门面：语义卡片 + 跨轮工作记忆 + 短时跨群感知。
 // 本地为主，注入文本极短；可用配置整体关闭。
+import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR } from './env.js';
 import { SemanticCardStore } from './semantic-cards.js';
 import { CrossTurnWorking } from './cross-turn.js';
-import { buildCrossChatAwareness } from './cross-chat.js';
 import { renderTodosForPrompt } from './pending.js';
 import { shouldReduceOptionalInjects } from './cost-guard.js';
+const crossChatUrl = new URL('./cross-chat.js', import.meta.url);
+crossChatUrl.searchParams.set('v', String(fs.statSync(crossChatUrl).mtimeMs));
+const { buildCrossChatAwareness } = await import(crossChatUrl.href);
 
 let facade = null;
 
@@ -46,8 +49,8 @@ export function archOn(cfg, key) {
 /**
  * 组装架构注入片段（跨轮 + 语义卡片 + 跨群）。返回短字符串。
  */
-export function buildArchitectureInject(cfg, { chatKey, kind, triggerText, botName = '', personIds = [] }) {
-  if (!cfg?.api?.conversationMemory?.enabled) return '';
+export function buildArchitectureInject(cfg, { chatKey, kind, triggerText, personIds = [] }) {
+  if (!cfg?.api?.conversationMemory?.enabled || !chatKey) return '';
   const parts = [];
   const budgetCut = shouldReduceOptionalInjects(cfg);
   try {
@@ -61,13 +64,14 @@ export function buildArchitectureInject(cfg, { chatKey, kind, triggerText, botNa
     }
     // 2) 跨轮工作记忆（极短）
     if (archOn(cfg, 'crossTurnWorking')) {
-      const w = getWorking(cfg).render(chatKey, { botName });
-      if (w) parts.push(w);
+      const w = getWorking(cfg).load(chatKey);
+      // The host already supplies the original sent text. Don't reintroduce an old draft as fact.
+      if (w?.lastQuery || w?.unfinished) parts.push(`【旧工作记录】${w.lastQuery ? '先前查过：' + w.lastQuery : ''}${w.unfinished ? '（尚未完成）' : ''}`);
     }
     // 3) 语义卡片（预算紧时跳过）
     if (archOn(cfg, 'semanticCards') && triggerText && !budgetCut.reduce) {
       const hits = getArchMemory().cards.match(triggerText, {
-        chatKey: null,
+        chatKey,
         limit: Math.min(2, Number(cfg?.api?.architecture?.semanticTopN) || 2)
       });
       if (hits.length) {
@@ -76,13 +80,13 @@ export function buildArchitectureInject(cfg, { chatKey, kind, triggerText, botNa
       }
     }
     // 4) 短时跨会话旁听（预算紧时跳过）
-    if (archOn(cfg, 'crossChatAwareness') && !budgetCut.reduce) {
+    if (kind === 'group' && chatKey.startsWith('group:') && archOn(cfg, 'crossChatAwareness') && !budgetCut.reduce) {
       const arch = cfg?.api?.architecture || {};
       const s = buildCrossChatAwareness(
         getArchMemory().messagesDir,
         chatKey,
         {
-          minutes: Number(arch.crossChatMinutes) || 12,
+          groupsOnly: true, minutes: Number(arch.crossChatMinutes) || 12,
           maxChats: Math.min(2, Number(arch.crossChatMaxChats) || 2),
           maxChars: Math.min(200, Number(arch.crossChatMaxChars) || 180)
         }

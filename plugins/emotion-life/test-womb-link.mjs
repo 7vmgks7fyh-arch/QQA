@@ -36,7 +36,7 @@ const period = { enabled: true, phase: 'period', label: '经期', dayInPeriod: 2
   const calm = wombPrompt({ adult, desire: 20, cycle: normal, now: t0 + 10 * 60000 });
   assert.match(calm, /满得发烫/); assert.match(calm, /不主动提起/); assert.doesNotMatch(calm, /\d+\s*\/\s*200/);
   const hot = wombPrompt({ adult, desire: 90, cycle: period, afterglow: 60, intimate: true, now: t0 + 10 * 60000 });
-  assert.match(hot, /intimacy_report/); assert.match(hot, /经期第 2 天/); assert.match(hot, /发紧/);
+  assert.match(hot, /intimacy_report/); assert.match(hot, /经期第 2 天/); assert.match(hot, /不从档案值推出有液体流出、喷出或达到高潮/);
 }
 
 // 控制台记录形状 + 旧档案迁入只发生一次
@@ -53,13 +53,7 @@ console.log('test-womb-link: all passed');
 
 // 口令解析 + 指令状态 + 抵扣
 {
-  const { parseWombCommands, wombCommand, consumeCredit, liveState } = await import('./womb-link.mjs');
-  assert.deepEqual(parseWombCommands('插进去，快点'), [{ action: 'insert' }, { action: 'speed', speed: 1.5 }]);
-  assert.deepEqual(parseWombCommands('别射'), []);
-  assert.deepEqual(parseWombCommands('不要插进去'), []);
-  assert.deepEqual(parseWombCommands('用手指插进去'), [{ action: 'insert', mode: 'hand' }]);
-  assert.deepEqual(parseWombCommands('射了'), [{ action: 'cum' }]);
-  assert.deepEqual(parseWombCommands('拔出来'), [{ action: 'stop' }]);
+  const { wombCommand, consumeCredit, liveState } = await import('./womb-link.mjs');
   const adult = {};
   assert.equal(wombCommand(adult, { action: 'speed', speed: 2.2 }, { cycle: normal, now: t0 }).ok, false); // 没插入时变速无效
   assert.equal(wombCommand(adult, { action: 'insert' }, { cycle: normal, now: t0 }).ok, true);

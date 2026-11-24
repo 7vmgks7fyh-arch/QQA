@@ -209,7 +209,7 @@ function createToolDemos(svg, ramp, advanceReaction) {
     residue.shaft *= fade;
   }
 
-  function depositResidue(residue, span, at, release = false) {
+  function depositResidue(residue, span, at, release = false, countRound = true) {
     decayResidue(residue, at);
     // Each event coats part of the remaining surface, so it can build up
     // over short intervals without blowing out the highlights.
@@ -222,7 +222,7 @@ function createToolDemos(svg, ramp, advanceReaction) {
       residue.uterusFillLag += added;
       residue.releaseAge = 0;
       residue.releases++;
-      residue.completed++;
+      if (countRound) residue.completed++;
       const runoffDeposit = (1 - residue.legRelease) * .56;
       residue.legRelease += runoffDeposit;
       residue.legReleaseLag += runoffDeposit;
@@ -547,7 +547,11 @@ function createToolDemos(svg, ramp, advanceReaction) {
         const span = Math.min(remaining, elapsed);
         if (state.reactionAge !== null) state.reactionAge += span;
         const untilReleaseEnds = releaseEnd - state.cue;
-        if (untilReleaseEnds > 0 && untilReleaseEnds <= span) depositResidue(residue, span, untilReleaseEnds, true);
+        if (untilReleaseEnds > 0 && untilReleaseEnds <= span) {
+          // A server command has already logged the deposit. Play it without reporting a second archive round.
+          const recorded = state === live && remote?.phase === 'finish' && remote.alreadyRecorded;
+          depositResidue(residue, span, untilReleaseEnds, true, !recorded);
+        }
         else decayResidue(residue, span);
         if (elapsed < remaining) {
           state.cue += elapsed;
@@ -755,9 +759,13 @@ function createToolDemos(svg, ramp, advanceReaction) {
         crazyMode = command.mode === 'crazy';
         modeToggle.setAttribute('aria-pressed', String(crazyMode));
       } else if (command.action === 'cum') {
+        const alreadyRecorded = Number.isSafeInteger(command.seq) && command.seq > 0;
         if (!remote || remote.phase === 'idle') {   // 没插就射：直接从插入开始、尽快到射
-          demo = 'original'; remote = {phase: 'finish'}; restart();
-        } else remote.phase = 'finish';
+          demo = 'original'; remote = {phase: 'finish', alreadyRecorded}; restart();
+        } else {
+          remote.phase = 'finish';
+          remote.alreadyRecorded = alreadyRecorded;
+        }
         if (demo !== 'original') toolState.time = Math.max(toolState.time, 0);
       } else if (command.action === 'stop') {
         remote = {phase: 'idle'};

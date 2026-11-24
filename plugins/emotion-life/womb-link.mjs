@@ -71,8 +71,6 @@ export function wombRecord(adult, desire, cycle, now = Date.now()) {
 // 每种来源的写入量。集中放在这里，调手感只改一处。
 export const WOMB_GAIN = {
   sexActInside: 22,     // 每次涉及小穴的亲密上报
-  orgasmInside: 6,      // 其中每次高潮
-  poseInside: 18,       // 目标为小穴的姿势结束时
   archiveRound: 8,      // 档案动画完成一轮
 };
 
@@ -95,9 +93,6 @@ export function wombPrompt({ adult, desire, cycle, afterglow = 0, intimate = fal
   const storage = wombNow(w, now, cycle);
   const zone = wombZone(storage);
   const feel = [ZONE_FEEL[zone]];
-  const d = Number(desire) || 0;
-  if (d >= 80) feel.push('深处一阵阵发紧、发热，很难忽略');
-  else if (d >= 50) feel.push('偶尔会有一下轻轻的收紧');
   if (Number(afterglow) >= 40) feel.push('事后的酥软还没完全退');
   if (cycle?.enabled) {
     if (cycle.phase === 'period') feel.push(`经期第 ${cycle.dayInPeriod} 天，小腹坠痛、里面在往外排，什么都留不住`);
@@ -111,14 +106,14 @@ export function wombPrompt({ adult, desire, cycle, afterglow = 0, intimate = fal
   const head = `【子宫体感——仅主人私聊】${feel.join('；')}${recentLine}。${liveLine}`;
   if (liveLine) intimate = true;   // 正在进行中，就按亲密语境给细描写指引
   if (!intimate) {
-    return head + '这是你身体里持续存在的感觉：平常只在语气、坐姿、小动作里隐约带出来（比如下意识按一下小腹），不主动提起，不说数值或「档案」「系统」。';
+    return head + '这些模拟状态平常不主动提起或暗示，不说数值或「档案」「系统」。';
   }
   const zoneRule = {
-    渴求: '亲密中你会更渴望被深入、被留在里面，结束时可以表现出想要他留下的依恋。',
-    满足: '亲密中描写里面已经暖着、湿着的状态，被再次进入时更顺、更敏感。',
-    满溢: '亲密中描写满胀感：再被进入会溢出来、会发抖，可以撒娇说装不下了，但只是体感，不是拒绝的理由——愿不愿意只看当下的意愿。',
+    渴求: '只在相关时用档案所指的空落感；欲望和意愿另看此刻的状态。',
+    满足: '只在相关时参考档案余温，不据此判断是否润湿或在继续动作。',
+    满溢: '可以参考较明显的胀感；不从档案值推出有液体流出、喷出或达到高潮。',
   }[zone];
-  return head + zoneRule + '本轮如果真的发生了进入并留在里面，回复前调用 intimacy_report 并在 zones 里包含「小穴」，档案会自动记账（主人口令里说过「射了」的那一次已经记过，不会重复）；只是聊到或假设时不要调用。不要报数值。';
+  return head + zoneRule + '只有明确对方留在前侧内部才记录储存。intimate_partner_contact 的 front 到达、明确的 intimacy_report inside=true 和前侧动画的同一条消息共用一次入账。她自己的高潮、润湿或喷液不计入；只是讨论不调用。不要报数值。';
 }
 
 // 从旧 localStorage 档案迁入（仅当服务端档案从未写过时）
@@ -138,54 +133,8 @@ export function importLegacy(adult, legacy, now = Date.now()) {
   return true;
 }
 
-// ── 主人口令控制动画（2026-11-20）──
-// 主人私聊里说「插进去 / 快点 / 慢点 / 射了 / 拔出来」→ 记成指令队列，控制台动画按顺序执行；
-// 同时更新 live 状态，让她本轮回复就能感觉到「正在被抽插 / 刚被射进来」。
+// 控制台与私聊模型工具使用同一个动画队列。
 export const SPEEDS = { 0.6: '慢', 1: '中', 1.5: '快', 2.2: '极快' };
-const TOOL_WORDS = [[/手指|指头/, 'hand'], [/假阳具|假鸡巴|仿真/, 'dildo'], [/跳蛋|震动弹/, 'bullet'], [/按摩棒|自慰棒|电动棒/, 'wand'], [/滚轮/, 'roller']];
-const NEG = /(不|别|没|莫|勿|不要|不准|不许|先别|还没|不能)$/;
-const RULES = [
-  { action: 'stop', re: /拔出来|拔出去|拔掉|抽出来|退出来|停下来|停一下|先停|停停/ },
-  { action: 'cum', re: /射了|射进去|射进来|射在里面|射里面|内射|射给你|射出来|要射了|射满|灌满|中出/ },
-  { action: 'insert', re: /插进去|插进来|插入|插你|进去了|进来了|顶进去|塞进去|放进去|捅进去|操进去|干进去/ },
-];
-const SPEED_RULES = [
-  { speed: 2.2, re: /最快|更快|再快|狠狠|使劲|拼命|快到|疯狂/ },
-  { speed: 0.6, re: /慢点|慢一点|慢慢|轻点|轻一点|轻轻|温柔点/ },
-  { speed: 1.5, re: /快点|快一点|加快|用力|快些/ },
-  { speed: 1, re: /正常速度|中速|匀速|正常点/ },
-];
-
-function hit(text, re) {
-  const g = new RegExp(re.source, 'g');
-  let m;
-  while ((m = g.exec(text))) if (!NEG.test(text.slice(Math.max(0, m.index - 3), m.index))) return m.index;
-  return -1;
-}
-
-// 一句话可能同时有多条（「插进去，快点」），按出现顺序返回。
-export function parseWombCommands(text) {
-  const t = String(text || '').replace(/\s+/g, '');
-  if (!t || t.length > 200) return [];
-  const out = [];
-  for (const r of RULES) {
-    const at = hit(t, r.re);
-    if (at < 0) continue;
-    const cmd = { action: r.action, at };
-    if (r.action === 'insert') {
-      const tool = TOOL_WORDS.find(([re]) => re.test(t));
-      if (tool) cmd.mode = tool[1];
-      else if (/整根|全部插|大力|猛插|一插到底|到底/.test(t)) cmd.mode = 'crazy';
-    }
-    out.push(cmd);
-  }
-  for (const r of SPEED_RULES) {
-    const at = hit(t, r.re);
-    if (at >= 0) { out.push({ action: 'speed', speed: r.speed, at }); break; }
-  }
-  if (!out.some(c => c.action === 'insert') && /整根|一插到底|大幅/.test(t)) out.push({ action: 'mode', mode: 'crazy', at: hit(t, /整根|一插到底|大幅/) });
-  return out.sort((a, b) => a.at - b.at).map(({ at, ...c }) => c);
-}
 
 const LIVE_TTL = 20 * 60000;
 export function liveState(w, now = Date.now()) {
@@ -194,12 +143,26 @@ export function liveState(w, now = Date.now()) {
   return l;
 }
 
+export function wombPartnerDeposit(adult, { cycle, now = Date.now(), eventId = '', source = 'report' } = {}) {
+  const w = ensureWomb(adult, now);
+  const receipts = Array.isArray(w.depositReceipts) ? w.depositReceipts : [];
+  if (eventId && receipts.includes(eventId)) return { duplicate: true, delta: 0 };
+  const gain = source === 'animation' || eventId ? WOMB_GAIN.sexActInside : consumeCredit(adult, WOMB_GAIN.sexActInside, now);
+  const result = gain > 0
+    ? wombApply(adult, { delta: gain, cycle, now, text: '已确认对方留在前侧内部', pulse: '前侧内部留下的温热' })
+    : { delta: 0 };
+  if (eventId) w.depositReceipts = [...receipts, eventId].slice(-64);
+  return result;
+}
+
 // 应用一条指令。cycle 经期时插入/射入按硬规则拒绝（与 periodSexGate 一致）。
-export function wombCommand(adult, cmd, { cycle, now = Date.now(), source = 'chat' } = {}) {
+export function wombCommand(adult, cmd, { cycle, now = Date.now(), source = 'chat', eventId = '' } = {}) {
   const w = ensureWomb(adult, now);
   if (!Array.isArray(w.commands)) w.commands = [];
   w.cmdSeq = Number(w.cmdSeq) || 0;
   const live = { ...liveState(w, now) };
+  const previousSpeed = live.speed;
+  const previousState = live.state;
   const blocked = cycle?.enabled && cycle.phase === 'period' && ['insert', 'cum'].includes(cmd.action);
   if (blocked) {
     w.refusedAt = now;
@@ -217,13 +180,21 @@ export function wombCommand(adult, cmd, { cycle, now = Date.now(), source = 'cha
     if (live.state === 'idle') return { ok: false };
   } else if (cmd.action === 'cum') {
     live.state = 'release';
-    const r = wombApply(adult, { delta: WOMB_GAIN.sexActInside, text: `射入（${source === 'console' ? '控制台' : '主人说'}）`, pulse: '被射进来、一股股灌进深处', cycle, now });
-    // 记一笔抵扣：她随后 intimacy_report 同一次射入时不重复记账
-    w.credit = { amount: r.delta, at: now };
+    const r = wombPartnerDeposit(adult, { cycle, now, eventId, source: 'animation' });
+    // 控制台没有聊天消息 ID，保留旧的短时抵扣；带 ID 的聊天联动按同一消息去重。
+    if (!eventId && r.delta > 0) w.credit = { amount: r.delta, at: now };
   } else if (cmd.action === 'stop') {
     live.state = 'idle';
     wombApply(adult, { text: '拔出', pulse: '被拔出来后的空落', cycle, now });
   } else return { ok: false };
+  const change = cmd.action === 'insert' ? 'start'
+    : cmd.action === 'speed' && live.speed !== previousSpeed ? (live.speed > previousSpeed ? 'faster' : 'slower')
+    : cmd.action === 'stop' && previousState !== 'idle' ? 'stop'
+    : cmd.action === 'cum' ? 'settle' : '';
+  if (change) {
+    live.change = change;
+    live.changedAt = now;
+  }
   live.at = now;
   w.live = live;
   w.cmdSeq += 1;
@@ -245,10 +216,21 @@ export function livePromptLine(w, now = Date.now()) {
   const l = liveState(w, now);
   if (w.refusedAt && now - w.refusedAt < 10 * 60000 && l.state === 'idle')
     return '主人刚才想插进来，但你在经期，这一步必须温柔而明确地拒绝，可以提别的亲近方式。';
+  const guidance = {
+    start: '刚开始：用一个先紧后松的动作交代变化，例如肩膀绷紧后随呼气放下。',
+    faster: '刚加快：写原来的节奏怎么被打断，例如话说到一半，先停下来换气。',
+    slower: '刚放慢：写她重新找到节奏后的一个变化，例如终于说完刚才那句话。',
+    stop: '刚停下：写动作停止和身体放松之间的那一拍，例如过了一会儿才发现手指还攥着。',
+    settle: '刚进入收尾：写呼吸或肌肉怎么逐渐平复，选一个细节，不要重复前一轮。',
+  };
+  const age = now - l.changedAt;
+  const detail = age >= 0 && age < 45_000 && guidance[l.change]
+    ? `【刚发生的变化】${guidance[l.change]}例子只作参考，不照抄；每轮挑一个变化，不编造未发生的动作。`
+    : '';
   if (l.state === 'motion') {
     const tool = { hand: '手指', dildo: '假阳具', bullet: '震动弹', wand: '按摩棒', roller: '按摩滚轮' }[l.mode];
-    return `此刻正在被${tool ? tool : '他'}${l.mode === 'crazy' ? '整根大幅地' : ''}抽插，节奏${SPEEDS[l.speed] || '中'}——身体描写要跟这个节奏走（慢＝能说完整句子、喘息绵长；快＝句子被顶断；极快＝几乎说不出完整的话）。`;
+    return `此刻正在被${tool ? tool : '他'}${l.mode === 'crazy' ? '整根大幅地' : ''}抽插，节奏${SPEEDS[l.speed] || '中'}。${detail || '节奏没变时，不重复描述刚开始的反应；可用一句话或一个小动作回应当前对话。'}`;
   }
-  if (l.state === 'release') return '他刚刚射在了里面，深处正被一股股灌满、发烫，你还在余韵里发抖。';
-  return '';
+  if (l.state === 'release') return detail || '已经进入收尾，按当前对话回应，不重演上一刻。';
+  return detail;
 }

@@ -904,6 +904,8 @@
   "files": [
     "plugin.json",
     "index.js",
+    "scene-narration.mjs",
+    "chat-continuity.mjs",
     "hint-ledger.mjs",
     "daily-reply-records.mjs",
     "test-daily-reply-records.mjs",

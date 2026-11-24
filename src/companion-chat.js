@@ -121,7 +121,7 @@ export function companionSender(sender, { chatKey, triggerEntries, store, sessio
   return new Proxy(sender, { get(target, prop) {
     if (prop !== 'sendTextBatch') { const value = Reflect.get(target, prop, target); return typeof value === 'function' ? value.bind(target) : value; }
     return async (key, messages, options) => {
-      if (key !== chatKey) return target.sendTextBatch(key, messages, options);
+      if (key !== chatKey || options?.allowLocalFallback === false) return target.sendTextBatch(key, messages, options);
       let result;
       try { result = await target.sendTextBatch(key, messages, options); }
       catch (error) {

@@ -45,7 +45,7 @@
   let emotionLink, animationTimeout;
   // 后台联动：linked = 当前与情绪插件同步的角色 id（主人私聊的值班角色）；其它角色仍用本地档案
   let linked = '', lastSync = 0, syncSeq = 0;
-  // 口令控制：liveSeq = 已执行到的口令序号；pendingCommands 等动画载入后再下发
+  // liveSeq = 已读取的动画指令序号；pendingCommands 等动画载入后再下发
   let liveSeq = null, livePoll = 0, livePolling = false, pendingCommands = [];
   const cmdLabels = { insert: '插入', speed: '变速', mode: '换幅度', cum: '射入', stop: '拔出' };
   const speedLabels = { 0.6: '慢', 1: '中', 1.5: '快', 2.2: '极快' };
@@ -80,8 +80,8 @@
         '<div class="ba-actions" data-cover-actions><button type="button" data-cover-toggle>查看实时透视</button></div>' +
         '<p class="ba-preview-note" data-cover-note>静态主图，右侧数值为实际档案。</p>' +
       '</section><div class="ba-controls">' +
-        '<section class="ba-card ba-sensing" data-sensing hidden><h2>口令控制</h2>' +
-          '<p class="ba-preview-note" data-remote-status>在 QQ 私聊里说「插进去」「快点 / 慢点」「射了」「拔出来」，动画会跟着动；也可以直接点下面。</p>' +
+        '<section class="ba-card ba-sensing" data-sensing hidden><h2>动画联动</h2>' +
+          '<p class="ba-preview-note" data-remote-status>在 QQ 私聊里按平时的说法讲清想怎么调整，她会结合上下文判断；也可以直接点下面的按钮。</p>' +
           '<div class="ba-actions ba-remote">' +
             '<button type="button" data-cmd="insert">插入</button>' +
             '<button type="button" data-cmd="speed" data-speed="0.6">慢</button>' +
@@ -205,7 +205,7 @@
       frame = 0;
       animation = document.createElement('iframe');
       animation.title = '互动腔体动画';
-      animation.src = '/bio-archive/animation.html?embed=1&v=3';
+      animation.src = '/bio-archive/animation.html?embed=1&v=4';
       preview.append(animation);
       animationTimeout = setTimeout(() => {
         if (sensed || !demo) return;
@@ -271,7 +271,7 @@
     if (!list.length) return;
     if (!demo) setDemo(true);   // 收到口令时自动切到互动动画
     pendingCommands.push(...list);
-    remoteNote('最近口令：' + describe(list[list.length - 1]));
+    remoteNote('最近操作：' + describe(list[list.length - 1]));
     flushCommands();
   }
   async function pollLive() {

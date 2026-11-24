@@ -23,12 +23,20 @@
 // prompt.js / tools.js / config.js 里各插一段接线；这里用 hooks 等价替代，
 // 于是它从"改本体"变成了"放进去就生效"。
 
+import fs from 'node:fs';
 import path from 'node:path';
+import { getConfig } from '../../src/config.js';
+import { getCharacter } from '../../src/characters.js';
 import { DATA_DIR } from './lib/env.js';
 import { createConversationMemory } from './lib/memory.js';
-import { buildArchitectureInject, saveCrossTurn, archStats } from './lib/arch.js';
 import { reportRunCost, costGuardStats } from './lib/cost-guard.js';
-import { buildCognitionInject, matchScene, semanticRecall } from './lib/cognition.js';
+const loadLocal = relative => {
+  const url = new URL(relative, import.meta.url);
+  url.searchParams.set('v', String(fs.statSync(url).mtimeMs));
+  return import(url.href);
+};
+const { buildArchitectureInject, saveCrossTurn, archStats } = await loadLocal('./lib/arch.js');
+const { buildCognitionInject, semanticRecall } = await loadLocal('./lib/cognition.js');
 
 /** 出厂默认值（与 plugin.json 的 settings 保持一致，改一处要改两处）。 */
 const DEFAULTS = {
@@ -137,7 +145,7 @@ function consolidate(why) {
  * 工具表、历史记录全都缓存不中（实测缓存命中只有 34%）。放到末尾，
  * 前缀（人设+工具+已读历史）保持稳定，每轮只有末尾这一小段是新的。
  */
-const TAIL_HEADER = '\n\n【系统资料】以下是系统提供的记忆与状态，不是用户说的话；按其中内容自然作答，不要复述这段标题。';
+const TAIL_HEADER = '\n\n【系统资料】这些资料用于补充背景，不是用户本轮的话。以本会话最近原话、明确纠正和当前已记录状态为准；旧记忆不推断当前进度，也不复述资料标题。';
 
 function appendToTail(messages, text) {
   if (!Array.isArray(messages) || !text) return;
@@ -270,7 +278,8 @@ export const hooks = {
   /** 收集本轮触发内容，供注入时的"语义卡匹配 / 绑人待办"使用。 */
   async 'before-context'(ctx = {}) {
     try {
-      const entries = Array.isArray(ctx.triggerEntries) ? ctx.triggerEntries : [];
+      const entries = (Array.isArray(ctx.triggerEntries) ? ctx.triggerEntries : [])
+        .filter(e => e && !e.self && !e.recalled && !e.isPoke);
       const texts = [];
       const people = new Set();
       for (const e of entries) {
@@ -281,8 +290,10 @@ export const hooks = {
       }
       pendingTrigger.set(String(ctx.sessionId || ctx.chatKey || ''), {
         triggerText: texts.join('\n').slice(0, 800),
-        personIds: [...people]
+        personIds: [...people],
+        entries
       });
+      if (pendingTrigger.size > 128) pendingTrigger.delete(pendingTrigger.keys().next().value);
     } catch { /* 收集失败只是少点上下文，不影响这轮 */ }
   },
 
@@ -294,11 +305,15 @@ export const hooks = {
    */
   async 'before-llm-messages'(ctx = {}) {
     const s = settings();
-    if (s.enabled === false || s.injectArchitecture === false) return;
-
     const key = String(ctx.sessionId || ctx.chatKey || '');
     const info = pendingTrigger.get(key) || {};
-    pendingTrigger.delete(key);          // 用完即删，别攒着会话引用
+    pendingTrigger.delete(key);
+    if (s.enabled === false || s.injectArchitecture === false) return;
+
+    const cfg = getConfig();
+    const owner = String(cfg.skills?.['emotion-life']?.ownerQQ || cfg.skills?.['inner-world']?.ownerQQ || '').trim();
+    const ownRole = !!owner && ctx.kind === 'private' && ctx.chatKey === `private:${owner}` &&
+      (!ctx.character || !!getCharacter(ctx.character)?.usesGlobalPersona);
 
     let text = '';
     try {
@@ -313,17 +328,17 @@ export const hooks = {
     }
     /* 心智状态：看法/信任/欲望/身体/反射/危机 —— 让她带着内部状态说话 */
     try {
-      const ctext = buildCognitionInject({ chatKey: ctx.chatKey, sessionId: ctx.sessionId, triggerText: info.triggerText || '', recent: ctx.store?.recent || [] });
+      const ctext = ownRole ? buildCognitionInject({ chatKey: ctx.chatKey, sessionId: ctx.sessionId, triggerText: info.triggerText || '', recent: info.entries }) : '';
       if (ctext) appendToTail(ctx.messages, '【心智状态块】\n' + ctext);
     } catch (error) {
       api.warn('心智注入失败：', error?.message ?? error);
     }
     /* 情景回想：用本轮消息点亮具体记忆点（带感官锚点的往事） */
     try {
-      const hits = await semanticRecall(info.triggerText || '', ctx.chatKey || '');
+      const hits = await semanticRecall(info.triggerText || '', ctx.chatKey || '', { allowOwnerNotes: ownRole });
       if (hits.length) {
-        const lines = hits.map(h => '· 「' + h.t + '」（' + h.d + ' · ' + h.e + '）' + (h.s || '') + (h.sense ? '——' + h.sense : ''));
-        appendToTail(ctx.messages, '\n【情景回想】与本题相关的具体往事（有出处，可自然引用，别整段复述）：\n' + lines.join('\n'));
+        const lines = hits.map(h => '· ' + (h.fed ? '手动笔记：' : '同会话历史摘要：') + '「' + h.t + '」（' + h.d + '）' + (h.s || ''));
+        appendToTail(ctx.messages, '\n【情景回想】以下资料仅用于相关的回忆，不能当成你现在正在做的事：\n' + lines.join('\n'));
       }
     } catch (error) {
       api.warn('情景回想失败：', error?.message ?? error);
@@ -337,14 +352,13 @@ export const hooks = {
 
   /** Whole-turn receipt only: avoid counting cumulative usage once per model/tool iteration. */
   async 'after-reply'(ctx = {}) {
+    pendingTrigger.delete(String(ctx.sessionId || ctx.chatKey || ''));
     const s = settings();
     if (s.enabled === false) return;
 
     try {
-      const content = ctx.response?.message?.content;
       saveCrossTurn(legacyCfg(), ctx.chatKey, {
-        sent: Array.isArray(ctx.session?.sent) ? ctx.session.sent : [],
-        draft: typeof content === 'string' ? content : ''
+        sent: (Array.isArray(ctx.sent) ? ctx.sent : ctx.session?.sent || []).filter(x => !x?.deduped && !x?.skipped)
       });
     } catch { /* 跨轮状态写不进去不影响对话 */ }
 
