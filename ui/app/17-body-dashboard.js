@@ -6,59 +6,51 @@
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const ui = { selected: 'heart', system: '', layers: { organs: true, nerves: true, blood: true }, sig: '', view: null };
+  const ui = { selected: 'heart', system: '', layers: { organs: true, nerves: false, blood: false }, sig: '', view: null };
   const LEVEL_NAME = ['有点不适', '明显不适', '很难受'];
-  const mirror = d => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${240 - Number(x)} ${y}`);
-
-  // 主要器官画成形状（和身体卡一致），其余器官画成点，身体部位画成圈
-  const SHAPES = {
-    brain: [['e', 120, 36, 20, 18]],
-    lungs: [['e', 97, 170, 15, 30], ['e', 143, 170, 15, 30]],
-    heart: [['heart', 131, 171]],
-    liver: [['e', 104, 215, 20, 13]],
-    stomach: [['e', 142, 216, 14, 14]],
-    smallint: [['e', 120, 262, 20, 16]],
-    largeint: [['ring', 120, 263, 28, 25]],
-    kidneys: [['e', 99, 251, 7, 11], ['e', 141, 251, 7, 11]],
-    bladder: [['e', 120, 301, 10, 9]],
-    uterus: [['e', 120, 288, 8, 8]],
-  };
-  const NERVES = [
-    'M120 54 L120 300',
-    'M120 122 Q148 122 166 128 L176 205 L186 275 L194 306', 'M120 122 Q92 122 74 128 L64 205 L54 275 L46 306',
-    'M120 300 Q138 304 140 314 L142 420 L144 530', 'M120 300 Q102 304 100 314 L98 420 L96 530',
-    'M120 150 Q100 152 86 160', 'M120 150 Q140 152 154 160', 'M120 200 Q100 202 88 208', 'M120 200 Q140 202 152 208', 'M120 250 Q102 252 92 258', 'M120 250 Q138 252 148 258',
+  
+  // 人物和器官画面在 17-body-art.js（日系二次元风格）
+  const ART = () => window.BodyArt;
+  const shift = (d, dx) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${+(Number(x) + dx).toFixed(2)} ${y}`);
+  // 右半边的神经和血管，左半边镜像
+  const NERVE_R = [
+    'M120 124 C140 122 154 124 162 132 C170 160 176 200 181 236 C184 258 187 276 190 300',
+    'M120 300 C130 306 138 316 140 334 C141 370 140 400 139 420 C138 450 138 490 138 524',
+    'M120 150 C128 151 134 154 140 158', 'M120 176 C128 177 136 180 142 184', 'M120 250 C128 251 134 254 138 258',
   ];
-  const ARTERIES = ['M131 171 C128 140 124 110 122 64', 'M131 171 Q152 134 166 132 L177 205 L187 278 L194 308', 'M131 171 Q96 128 74 132 L63 205 L53 278 L46 308', 'M131 171 L124 260 L124 300 Q140 306 141 320 L143 420 L145 528', 'M124 300 Q100 306 99 320 L97 420 L95 528'];
-  const VEINS = ['M126 171 C122 140 118 110 118 64', 'M126 171 Q148 138 162 138 L172 205 L182 278 L188 308', 'M126 171 Q100 132 78 138 L68 205 L58 278 L52 308', 'M126 171 L116 260 L116 300 Q132 310 135 320 L137 420 L139 528', 'M116 300 Q108 310 105 320 L103 420 L101 528'];
+  const ART_R = [
+    'M134 160 C146 136 156 128 164 134 C172 164 177 200 182 236 C185 258 188 278 191 300',
+    'M128 186 C125 230 123 264 124 296 C132 306 139 316 141 334 C142 370 141 400 140 420 C139 452 139 490 139 524',
+  ];
+  const nervePaths = () => ['M120 46 L120 300', ...NERVE_R, ...NERVE_R.map(d => ART().mirror(d))];
+  const arteryPaths = () => ['M129 162 C127 140 123 116 122 96 L122 64', ...ART_R, ...ART_R.map(d => ART().mirror(d))];
+  const veinPaths = () => ['M126 162 C124 140 119 116 118 96 L118 64', ...ART_R.map(d => shift(d, -3.5)), ...ART_R.map(d => ART().mirror(shift(d, -3.5)))];
 
-  function silhouette() {
-    const arm = s => `M${120 + s * 46} 128 L${120 + s * 56} 205 L${120 + s * 66} 275 L${120 + s * 72} 300`;
-    const leg = s => `M${120 + s * 20} 312 L${120 + s * 22} 420 L${120 + s * 22} 520`;
-    const shape = cls => `<g class="${cls}"><ellipse cx="120" cy="50" rx="32" ry="42"/><rect x="108" y="84" width="24" height="34"/><path d="M72 120 L168 120 L160 200 L150 270 L154 316 L86 316 L90 270 L80 200 Z"/><circle cx="76" cy="129" r="16"/><circle cx="164" cy="129" r="16"/><rect x="92" y="298" width="56" height="32"/>${[-1, 1].map(s => `<path class="bd-limb arm" d="${arm(s)}"/><ellipse cx="${120 + s * 74}" cy="315" rx="12" ry="19"/><path class="bd-limb leg" d="${leg(s)}"/><ellipse cx="${120 + s * 24}" cy="542" rx="16" ry="16"/>`).join('')}</g>`;
-    return shape('bd-skin-edge') + shape('bd-skin');
-  }
-  function heartPath(x, y) {
-    return `M${x} ${y + 11} C${x - 14} ${y + 2} ${x - 13} ${y - 11} ${x - 5} ${y - 11} C${x - 2} ${y - 11} ${x} ${y - 8} ${x} ${y - 6} C${x} ${y - 8} ${x + 2} ${y - 11} ${x + 5} ${y - 11} C${x + 13} ${y - 11} ${x + 14} ${y + 2} ${x} ${y + 11} Z`;
-  }
   function organSvg(o, system) {
+    const { ORGANS, NOT_ON_FIGURE } = ART();
+    if (NOT_ON_FIGURE.has(o.id)) return '';
     const isPart = system === 'parts';
-    const shapes = !isPart && SHAPES[o.id];
+    const art = !isPart && ORGANS[o.id];
     let glow = '', body = '', hit = '';
-    if (shapes) {
-      for (const [k, x, y, rx, ry] of shapes) {
-        if (k === 'heart') { glow += `<circle class="bd-glow" cx="${x}" cy="${y}" r="20"/>`; body += `<path class="bd-shape bd-heart" d="${heartPath(x, y)}"/>`; continue; }
-        glow += `<ellipse class="bd-glow" cx="${x}" cy="${y}" rx="${rx + 8}" ry="${ry + 8}"/>`;
-        body += k === 'ring' ? `<ellipse class="bd-shape bd-ring-organ" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>` : `<ellipse class="bd-shape" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`;
+    if (art) {
+      const w = art.width || 2.6;
+      for (const d of art.paths) {
+        glow += art.stroke ? `<path class="bd-glow" d="${d}" fill="none" stroke-width="${w + 9}"/>` : `<path class="bd-glow" d="${d}"/>`;
+        body += art.stroke ? `<path class="bd-shape stroke-organ" d="${d}" style="stroke-width:${w}"/>` : `<path class="bd-shape" d="${d}"/>`;
       }
+      for (const d of art.lines || []) body += `<path class="bd-line" d="${d}"/>`;
+      if (art.stroke) for (const d of art.paths) hit += `<path class="bd-hit" d="${d}" fill="none" stroke-width="10"/>`;
     } else {
       for (const [x, y] of o.xy || []) {
-        glow += `<circle class="bd-glow" cx="${x}" cy="${y}" r="${isPart ? 15 : 11}"/>`;
-        body += isPart ? `<circle class="bd-shape bd-part" cx="${x}" cy="${y}" r="7"/>` : `<circle class="bd-shape bd-dot" cx="${x}" cy="${y}" r="3.2"/>`;
+        glow += `<circle class="bd-glow" cx="${x}" cy="${y}" r="${isPart ? 15 : 9}"/>`;
+        if (!isPart) body += `<circle class="bd-shape bd-dot" cx="${x}" cy="${y}" r="2.6"/>`;
         hit += `<circle class="bd-hit" cx="${x}" cy="${y}" r="${isPart ? 9 : 6}"/>`;
       }
     }
-    return `<g class="bd-organ ${levelClass(o)}${o.hidden ? ' hidden-organ' : ''}${isPart ? ' is-part' : ''}" data-organ="${esc(o.id)}" data-system="${esc(system)}" role="button" tabindex="0" aria-label="${esc(organLabel(o))}"><g class="bd-glows">${glow}</g>${body}${hit}<title>${esc(organLabel(o))}</title></g>`;
+    const kind = art ? 'major' : isPart ? 'is-part' : 'minor';
+    // 脸上的小器官不打点：脸红、皱眉、冒汗这些表情已经在表达了
+    const faceZone = !art && (o.xy || []).length && (o.xy || []).every(([x, y]) => x > 90 && x < 150 && y > 26 && y < 96);
+    return `<g class="bd-organ ${kind} ${levelClass(o)}${o.hidden ? ' hidden-organ' : ''}${faceZone ? ' face-zone' : ''}" data-organ="${esc(o.id)}" data-system="${esc(system)}" role="button" tabindex="0" aria-label="${esc(organLabel(o))}"${art ? ` style="--oc:${art.color}"` : ''}><g class="bd-glows">${glow}</g>${body}${hit}<title>${esc(organLabel(o))}</title></g>`;
   }
   const levelClass = o => 'l' + clamp(num(o.level, -1), -1, 2);
   const organLabel = o => `${o.name}：${o.status || '正常'}${o.word ? '，' + o.word : ''}${o.cause ? '（' + o.cause + '）' : ''}`;
@@ -81,26 +73,30 @@
     stage.style.setProperty('--fever', r.fever.toFixed(2));
     stage.style.setProperty('--nerve', r.nerveSpeed.toFixed(2) + 's');
     stage.classList.toggle('has-fever', r.fever > 0.05);
+    const v = view.vitals || {};
+    stage.classList.toggle('mood-tired', num(v.sleepDebt, 0) > 3 || num(v.endurance, 70) < 35 || num(v.focus, 70) < 30);
+    stage.classList.toggle('mood-hurt', num(view.pain, 0) >= 45);
   }
 
   function stageHtml(view) {
     const systems = view.systems || [];
     const chips = `<button type="button" data-body-system="" class="${ui.system ? '' : 'on'}">全部</button>` + systems.map(s => `<button type="button" data-body-system="${esc(s.id)}" class="${ui.system === s.id ? 'on' : ''}">${esc(s.name)}</button>`).join('');
-    const nerves = NERVES.map(d => `<path class="bd-nerve-base" d="${d}"/><path class="bd-nerve-signal" d="${d}"/>`).join('');
-    const blood = ARTERIES.map(d => `<path class="bd-artery" d="${d}"/>`).join('') + VEINS.map(d => `<path class="bd-vein" d="${d}"/>`).join('');
+    const nerves = nervePaths().map(d => `<path class="bd-nerve-base" d="${d}"/><path class="bd-nerve-signal" d="${d}"/>`).join('');
+    const blood = arteryPaths().map(d => `<path class="bd-artery" d="${d}"/>`).join('') + veinPaths().map(d => `<path class="bd-vein" d="${d}"/>`).join('');
     // 先画身体部位（大圈），再画器官（小点在上面，好点中）
     const parts = systems.filter(s => s.id === 'parts').flatMap(s => (s.organs || []).map(o => organSvg(o, s.id))).join('');
     const inner = systems.filter(s => s.id !== 'parts').flatMap(s => (s.organs || []).map(o => organSvg(o, s.id))).join('');
+    const bubbles = [[-4, 520, 5, 0], [18, 470, 3, 2.5], [228, 500, 4, 1.2], [210, 420, 2.5, 4], [36, 380, 2, 5.5], [236, 300, 3, 3.2]].map(([x, y, r, d]) => `<circle class="bd-bubble" cx="${x}" cy="${y}" r="${r}" style="animation-delay:-${d}s"/>`).join('');
     return `<div class="bd-stage${ui.layers.nerves ? '' : ' no-nerves'}${ui.layers.blood ? '' : ' no-blood'}${ui.layers.organs ? '' : ' no-organs'}" data-system="${esc(ui.system)}">
-      <div class="bd-stage-top"><span>BODY SYSTEMS · LIVE</span><div class="bd-layers" role="group" aria-label="图层">${[['organs', '器官'], ['nerves', '神经'], ['blood', '血流']].map(([k, t]) => `<button type="button" data-body-layer="${k}" aria-pressed="${ui.layers[k]}">${t}</button>`).join('')}</div></div>
+      <div class="bd-stage-top"><span>HER BODY · LIVE</span><div class="bd-layers" role="group" aria-label="图层">${[['organs', '器官'], ['nerves', '神经'], ['blood', '血流']].map(([k, t]) => `<button type="button" data-body-layer="${k}" aria-pressed="${ui.layers[k]}">${t}</button>`).join('')}</div></div>
       <svg class="bd-figure-svg" viewBox="-14 0 268 566" role="group" aria-label="她的身体示意图：器官、神经和血流跟着真实状态变化">
-        <defs><radialGradient id="bd-fever-grad"><stop offset="0" stop-color="#ff8a5c" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a5c" stop-opacity="0"/></radialGradient><radialGradient id="bd-aura-grad"><stop offset="0" stop-color="#5fd0b4" stop-opacity=".12"/><stop offset="1" stop-color="#5fd0b4" stop-opacity="0"/></radialGradient></defs>
-        <ellipse class="bd-aura" cx="120" cy="280" rx="150" ry="300" fill="url(#bd-aura-grad)"/>
-        <ellipse class="bd-fever" cx="120" cy="250" rx="130" ry="270" fill="url(#bd-fever-grad)"/>
-        <g class="bd-figure">${silhouette()}<g class="bd-blood">${blood}</g><g class="bd-nerves">${nerves}</g><g class="bd-organs">${parts}${inner}</g></g>
+        <defs>${ART().defs}</defs>
+        <g class="bd-bubbles">${bubbles}</g>
+        <ellipse class="bd-fever" cx="120" cy="200" rx="120" ry="220" fill="url(#bd-fever-grad)"/>
+        <g class="bd-figure">${ART().figure()}<g class="bd-xray"><g class="bd-blood">${blood}</g><g class="bd-nerves">${nerves}</g><g class="bd-organs">${parts}${inner}</g></g></g>
       </svg>
       <div class="bd-chips" role="group" aria-label="按系统查看">${chips}</div>
-      <div class="bd-legend"><span><i class="l-1"></i>正常</span><span><i class="l0"></i>有点不适</span><span><i class="l1"></i>明显不适</span><span><i class="l2"></i>很难受</span><span class="bd-legend-note">心跳、呼吸按真实频率；神经亮点越快说明神经系统越不舒服</span></div>
+      <div class="bd-legend"><span><i class="l-1"></i>正常</span><span><i class="l0"></i>有点不适</span><span><i class="l1"></i>明显不适</span><span><i class="l2"></i>很难受</span><span class="bd-legend-note">心跳、呼吸按真实频率；发烧会脸红冒汗，困了眼皮会耷拉，疼的时候会皱眉</span></div>
     </div>`;
   }
 

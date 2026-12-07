@@ -21,9 +21,9 @@ const view = B.bodyView(body, { now });
 let payload = { enabled: true, connected: true, view, notice: '' };
 const modules = ['emotion-life', 'inner-world'].map(id => ({ ...JSON.parse(fs.readFileSync(path.join(base, 'plugins', id, id === 'inner-world' ? 'plugin.json' : 'skill.json'), 'utf8')), enabled: true }));
 const harness = `window.state={skills:[]};window.api=async()=>({skills:${JSON.stringify(modules)}});window.addEventListener('DOMContentLoaded',async()=>{await EmotionPage.load();EmotionDashboard.select('body');});`;
-const files = { '/emotion-page.css': 'ui/emotion-page.css', '/body-dashboard.css': 'ui/body-dashboard.css', '/app/15-emotion-page.js': 'ui/app/15-emotion-page.js', '/app/16-emotion-dashboard.js': 'ui/app/16-emotion-dashboard.js', '/app/17-body-dashboard.js': 'ui/app/17-body-dashboard.js' };
+const files = { '/emotion-page.css': 'ui/emotion-page.css', '/body-dashboard.css': 'ui/body-dashboard.css', '/app/15-emotion-page.js': 'ui/app/15-emotion-page.js', '/app/16-emotion-dashboard.js': 'ui/app/16-emotion-dashboard.js', '/app/17-body-art.js': 'ui/app/17-body-art.js', '/app/17-body-dashboard.js': 'ui/app/17-body-dashboard.js' };
 const server = http.createServer((req, res) => {
-  if (req.url === '/') { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end('<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/emotion-page.css"><link rel="stylesheet" href="/body-dashboard.css"><script defer src="/harness.js"></script><script defer src="/app/16-emotion-dashboard.js"></script><script defer src="/app/17-body-dashboard.js"></script><script defer src="/app/15-emotion-page.js"></script></head><body style="margin:0"><div class="view active"><div id="emotion-page"></div></div></body></html>'); return; }
+  if (req.url === '/') { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end('<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/emotion-page.css"><link rel="stylesheet" href="/body-dashboard.css"><script defer src="/harness.js"></script><script defer src="/app/16-emotion-dashboard.js"></script><script defer src="/app/17-body-art.js"></script><script defer src="/app/17-body-dashboard.js"></script><script defer src="/app/15-emotion-page.js"></script></head><body style="margin:0"><div class="view active"><div id="emotion-page"></div></div></body></html>'); return; }
   if (req.url === '/harness.js') { res.setHeader('content-type', 'application/javascript'); res.end(harness); return; }
   if (req.url.startsWith('/api/remote/body')) { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(payload)); return; }
   if (req.url.startsWith('/api/')) { res.setHeader('content-type', 'application/json'); res.end('{}'); return; }
@@ -37,8 +37,10 @@ try {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForSelector('.bd-organ', { timeout: 8000 });
-  const total = view.organCount + view.partCount;
+  const total = view.organCount + view.partCount - 3; // 乳腺、尿道、肛门只在列表里，不画在人物身上
   assert.equal(await page.locator('.bd-organ').count(), total, '每个器官和部位都画出来了');
+  for (const id of ['mammary', 'urethra', 'anus']) assert.equal(await page.locator(`.bd-organ[data-organ="${id}"]`).count(), 0, id);
+  assert.ok(await page.locator('.bd-eye').count() === 2 && await page.locator('.bd-hair-back').count() === 1, '画出了二次元人物');
   assert.match(await page.textContent('.bd-head'), new RegExp(`${view.organCount} 个器官`));
   // 点脚踝 → 详情显示崴脚
   await page.$eval('[data-organ="ankle"]', e => e.dispatchEvent(new MouseEvent('click', { bubbles: true })));
