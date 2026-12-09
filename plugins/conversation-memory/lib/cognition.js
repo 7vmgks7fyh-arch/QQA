@@ -224,11 +224,26 @@ export function matchScene(triggerText, chatKey, options) {
 /* ── 语义回想：词面粗筛 12 颗 → 模型判断"这句话在回忆哪几条" ──
    人不是按字匹配回忆的；这一步让任何说法都能勾到相关的记忆。 */
 const CFG_FILE = path.join(DATA_DIR, 'config.json');
+/* 2026-11-24：Key 的取法和 src/llm.js 的 resolveApiKey 一致（选了提供商就用 dshProviderKeys 里那把）。
+   原来直接读 api.apiKey —— 那是手动模式遗留字段，早已失效（401），重排每次都失败、退回关键词匹配。 */
+function resolveKey(c) {
+  const pid = String(c?.api?.provider ?? '').trim();
+  if (pid) {
+    const fromDsh = String(c?.dshProviderKeys?.[pid] ?? '').trim();
+    if (fromDsh && fromDsh !== '******') return fromDsh;
+    const p = (c?.providers || []).find((x) => x && x.id === pid);
+    const legacy = String(p?.apiKey ?? '').trim();
+    if (legacy && legacy !== '******') return legacy;
+  }
+  const direct = String(c?.api?.apiKey ?? '').trim();
+  return direct === '******' ? '' : direct;
+}
+
 function loadApi() {
   try {
-    const c = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8'));
+    const c = JSON.parse(fs.readFileSync(CFG_FILE, 'utf8').replace(/^\uFEFF/, ''));
     const a = c.api || {};
-    return { base: a.baseUrl, key: a.apiKey, model: a.model };
+    return { base: a.baseUrl, key: resolveKey(c), model: a.model };
   } catch { return null; }
 }
 
@@ -328,6 +343,38 @@ function nowSense(recent) {
   return lines.join('\n');
 }
 
+/* 2026-11-24：看法按新旧排，注入最新的几条（原来取数组最前面 = 最早的几条，新看法永远轮不上）。 */
+function viewTime(v) {
+  const t = Number(v?.day_ts);
+  if (Number.isFinite(t) && t > 0) return t * 1000;
+  const at = Date.parse(String(v?.at || '').replace(' ', 'T'));
+  return Number.isFinite(at) ? at : 0;
+}
+export function recentViews(cog, n) {
+  return (cog?.views || []).filter(v => v && !v.suspended)
+    .map((v, i) => ({ v, i }))
+    .sort((a, b) => (viewTime(b.v) - viewTime(a.v)) || (b.i - a.i))
+    .slice(0, n).map(x => x.v);
+}
+
+/* 2026-11-24：答应过的事只提最近两周的。没有日期的是老数据（10 月初的承诺一直挂着），不再注入。 */
+const GOAL_FRESH_MS = 14 * 86400000;
+export function freshGoals(cog, n, now = Date.now()) {
+  return (cog?.goals || []).filter((g) => {
+    if (!g || g.status !== 'open') return false;
+    const at = Date.parse(String(g.at || '').replace(' ', 'T'));
+    return Number.isFinite(at) && now - at <= GOAL_FRESH_MS;
+  }).slice(-n);
+}
+
+/* 2026-11-24：话题词去噪 —— 纯英文/数字（reply、markdown 这类是消息格式残留）和虚词不算话题 */
+const TOPIC_NOISE = new Set(['给你', '给我', '你的', '我的', '他的', '她的', '一起', '还有', '可能', '今天', '明天', '昨天', '这里', '那里', '这边', '一样', '不会', '可是', '只是', '感觉', '东西']);
+export function cleanTopics(topics, n) {
+  return Object.entries(topics || {})
+    .filter(([k]) => k && !/^[\x00-\x7f]+$/.test(k) && !TOPIC_NOISE.has(k))
+    .sort((a, b) => b[1] - a[1]).slice(0, n).map(e => e[0]);
+}
+
 export function buildCognitionInject(ctx = {}) {
   const cog = loadCognition();
   if (!cog) return '';
@@ -336,8 +383,8 @@ export function buildCognitionInject(ctx = {}) {
   const trust = Number(cog.trust?.score);
   const dv = desires(now);
   const topDesire = Object.entries(dv).sort((a, b) => b[1] - a[1])[0];
-  const views = (cog.views || []).filter(v => !v.suspended).slice(0, 3);
-  const goals = (cog.goals || []).filter(g => g.status === 'open').slice(0, 3);
+  const views = recentViews(cog, 3);
+  const goals = freshGoals(cog, 3, now.getTime());
   const body = bodySense(now);
 
   const lines = [];
@@ -358,8 +405,7 @@ export function buildCognitionInject(ctx = {}) {
     for (const g of goals) lines.push('  · ' + g.text + (g.due ? '（' + g.due + '）' : ''));
   }
   const interests = cog.interests?.topics || {};
-  const topInterests = Object.entries(interests).sort((a, b) => b[1] - a[1]).slice(0, 3)
-    .map(e => e[0]);
+  const topInterests = cleanTopics(interests, 3);
   if (topInterests.length) lines.push('- 最近在意的话题：' + topInterests.join('、'));
   if (scan.instruction) lines.push('- ' + scan.instruction);
   if (scan.privacy) lines.push('- 本轮消息包含敏感信息：不要在回复里复述，不要建议记录原文。');
@@ -373,18 +419,17 @@ export function cognitionSnapshot() {
   const cog = loadCognition();
   if (!cog) return null;
   const now = new Date();
-  const views = (cog.views || []).filter(v => !v.suspended);
   return {
     at: cog.at || null,
     trust: Number(cog.trust?.score ?? 50),
     bottomLines: (cog.bottomLines || []).length,
-    views: views.slice(0, 6).map(v => ({
+    views: recentViews(cog, 6).map(v => ({
       text: v.text, basis: v.basis || [], suspended: !!v.suspended,
     })),
     suspended: (cog.views || []).filter(v => v.suspended).length,
     desires: desires(now),
     body: bodySense(now),
-    goals: (cog.goals || []).filter(g => g.status === 'open').slice(0, 5)
+    goals: freshGoals(cog, 5, now.getTime())
       .map(g => ({ text: g.text, due: g.due || '' })),
     notes: (cog.notes || []).slice(0, 6),
     interests: cog.interests?.topics || {},
