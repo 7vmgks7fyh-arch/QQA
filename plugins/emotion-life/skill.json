@@ -113,6 +113,7 @@
     "customVoiceModel": "",
     "adultContinuousMode": true,
     "stateSyncEnabled": true,
+    "qzoneAutoPost": true,
     "sceneEnabled": true,
     "sceneIdleMinutes": 90,
     "hypnosisEnabled": true,
@@ -801,6 +802,12 @@
       "type": "boolean",
       "label": "回复后补记身体状态",
       "description": "每轮主人私聊回复后，再用一次小调用按原话补记拥抱亲吻、接触、佩戴、亲密反应、动画和续写状态，不依赖主模型自己调用工具。会多一次模型调用；关闭后只靠主模型自己记录。",
+      "default": true
+    },
+    "qzoneAutoPost": {
+      "type": "boolean",
+      "label": "自动发 QQ 空间说说",
+      "description": "按心情和当天的事自己发 QQ 空间说说（每天有上限，间隔至少 3 小时）。别人能看到，不想要可以关掉。需要已接入 QQ 空间发布插件。",
       "default": true
     },
     "sceneEnabled": {

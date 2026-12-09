@@ -26,6 +26,7 @@ import { currentProviders } from './providers.js';
 import { skillManager } from './skills/manager.js';
 import { getToolAvailability } from './tool-registry.js';
 import { rescueUnsentReply } from './reply-rescue.js';
+import { proactiveAllowedByTier, activeTtlMs } from './tier-slider.js';
 import { parseNamedParamBlock, isContentFiltered } from './tool-markup.js';
 import { isSelfPhotoTool, photoFirst, photoSucceeded, unsentAfterPhotoFailure } from './photo-order.js';
 
@@ -388,6 +389,16 @@ export class Orchestrator {
     if (this.aborted) { if (waitingSessionId) this.#finishWaiting(waitingSessionId, 'aborted'); return; }
     if (this.paused && !proactive) { if (waitingSessionId) this.#finishWaiting(waitingSessionId, 'aborted'); return; }
     if (this.runningChats.has(chatKey)) return;
+
+    // 群里自己开口（冷场开话题、挂着的话题回头接）也按响应档位走：
+    // 1/2 档不开口，3 档按随机概率再抽一次，4 档照旧。私聊/本机对话不受影响。
+    if (proactive && String(chatKey).startsWith('group:')) {
+      const gate = proactiveAllowedByTier(storeConfigForChat(chatKey));
+      if (!gate.ok) {
+        console.log(`[orchestrator] ${chatKey} 跳过主动开口：${gate.reason}`);
+        return;
+      }
+    }
 
     // 模型未设置：不产生报错会话，消息保留为未读；设置模型后（下一条消息或手动唤醒）自动补处理
     if (!String(getConfig().api.model || '').trim()) {
@@ -1426,7 +1437,7 @@ export class Orchestrator {
             const reason = String(session.finishReason ?? '');
             const st = this.#activeState(chatKey);
             if (enabled && topic && eligibleTier) {
-              const ttlMs = Math.max(60000, Number(cfgA.chatActive?.ttlMinutes) || 30) * 60000;
+              const ttlMs = activeTtlMs(cfgA.chatActive?.ttlMinutes);
               this.activeTopics.set(chatKey, { topic: topic.slice(0, 60), until: Date.now() + ttlMs });
               console.log(`[orchestrator] ${chatKey} 进入活跃期（话题：${topic.slice(0, 60)}，${Math.round(ttlMs / 60000)} 分钟）`);
             } else if (st && /话题(结束|终止|偏离)/.test(reason)) {
@@ -1434,7 +1445,7 @@ export class Orchestrator {
               console.log(`[orchestrator] ${chatKey} 活跃期结束（模型判断话题结束）`);
             } else if (st && !topic) {
               // 活跃期内的普通 finish：话题仍在，刷新到期
-              const ttlMs = Math.max(60000, Number(cfgA.chatActive?.ttlMinutes) || 30) * 60000;
+              const ttlMs = activeTtlMs(cfgA.chatActive?.ttlMinutes);
               this.activeTopics.set(chatKey, { ...st, until: Date.now() + ttlMs });
             }
           }

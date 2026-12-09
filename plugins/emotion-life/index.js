@@ -8,7 +8,7 @@ import { chatCompletionWithRetry } from '../../src/llm.js';
 import { isContentFiltered, looksLikeToolMarkup } from '../../src/tool-markup.js';
 import { createHintLedger } from './hint-ledger.mjs';
 import { createCognitiveRuntime } from './cognitive-runtime.mjs';
-import {proactiveStamp,proactiveAvailable,coordinatedSend} from '../../src/proactive-coordinator.mjs';
+import {proactiveStamp,proactiveAvailable,coordinatedSend,PROACTIVE_UNCERTAIN_TTL_MS} from '../../src/proactive-coordinator.mjs';
 import {advancePersonalLife,personalLifeSnapshot,settleSimulatedNeeds,receiveLifeInput} from './personal-life.mjs';
 import {attentionDecision,settleAttention,attentionSnapshot} from './life-attention.mjs';
 import {enqueueLifeShares,nextLifeShare,settleLifeShare,sharingSnapshot,recoverLifeShares} from './life-sharing.mjs';
@@ -264,7 +264,7 @@ async function handleVoiceCommand(cmd, ctx) {
   }
   return '';
 }
-const DEFAULTS = { enabled: true, bodySystemsEnabled: true, bodyIllnessEnabled: true, bodyIllnessFrequency: 'normal', bodyBladderEnabled: true, bodyGroupMention: true, statePromptPlacement: 'system', personalLifeEnabled:true, dailyRoutineEnabled:true, lifeAttentionEnabled:true, lifeAttentionMaxMinutes:10, lifeSharingEnabled:true, cognitionEnabled: true, cognitionContextBudget: 6000, brainHistoryLimit: 40, injectContext: true, age: 24, timezone: 'Asia/Shanghai', privateAdultState: true, adultStateEnabled: false, ownerQQ: '', thresholdAlerts: true, proactiveGreetings: true, proactiveReportDoing: true, proactiveActiveStart: 8, proactiveActiveEnd: 24, proactiveSilentHours: 5, proactiveIntervalHours: 6, tickMinutes: 30, dailyResetHour: 4, allowedUserIds: '', libidoGrowth: true, libidoGrowAfterHours: 12, libidoGrowPerHour: 0.15, libidoMax: 100, libidoAdultWordGain: 1, libidoIntimateGain: 2, libidoHighThreshold: 70, libidoSexResetValue: 0, libidoRecoverPerHour: 0, masturbEnabled: true, masturbTriggerLibido: 70, masturbChance: 0.3, masturbCooldownHours: 10, masturbIdleHours: 18, masturbReliefPerTime: 0, nsfwImageEnabled: true, nsfwImageChance: 0.8, nsfwImageLibido: 60, nsfwImageCooldownMin: 45, nsfwImageApiBase: "", nsfwImageApiKey: "", nsfwImageModel: "gpt-image-2.5,gpt-image-2.5-flare,gpt-image-2.5-sunburst", nsfwImageSize: "1024x1024", nsfwImageTimeoutMs: 180000, lewdEnabled: false, zoneExpPerUse: 1, zoneExpMax: 999, lewdGainPerUse: 1, lewdEmotionFeedback: true, zoneLevelThresholds: '50,150,300,500,750', orgasmTracking: true, afterglowPerAct: 40, afterglowDecayPerHour: 10, toysEnabled: true, toyExciteGain: 8, posesEnabled: true, poseLibidoGate: 50, poseSwitchCooldownSec: 20, playsEnabled: true, playLibidoGate: 50, playSwitchCooldownSec: 30, playTipInReply: true, hiddenEnabled: true, hiddenLibidoGate: 30, hiddenTipInReply: true, playComboCount: 3, galleryEnabled: true, galleryChance: 0.45, galleryLibido: 50, galleryCooldownMin: 12, lewdTriggerLibido: 60, voiceEnabled: true, voiceTtsEngine: "auto", voiceMoanRate: 0.6, ttsApiBase: "", ttsApiKey: "", ttsModel: "tts-1", ttsVoice: "alloy", ttsSpeed: 0.92, edgeVoice: "zh-CN-XiaoxiaoNeural", edgeRate: "-8%", edgePitch: "+18Hz", cycleEnabled: true, cycleLength: 28, periodLength: 5, pmsDays: 5, cycleEmotionImpact: 1, cyclePainImpact: 1, cycleSexBlocked: true, cycleNonInsertAsk: true, cycleConsentBase: 20, cycleConsentJitter: 15, cycleInjectContext: true, cycleAutoAdvance: true, cycleLastStartAt: 0, festivalEnabled: true, botBirthday: '', ownerBirthday: '', bodyFormEnabled: true, bodyFormCooldownSec: 20, adultContinuousMode: true, stateSyncEnabled: true, sceneEnabled: true, sceneIdleMinutes: 90, hypnosisEnabled: true, hypnosisMinutes: 180 };
+const DEFAULTS = { enabled: true, bodySystemsEnabled: true, bodyIllnessEnabled: true, bodyIllnessFrequency: 'normal', bodyBladderEnabled: true, bodyGroupMention: true, statePromptPlacement: 'system', personalLifeEnabled:true, dailyRoutineEnabled:true, lifeAttentionEnabled:true, lifeAttentionMaxMinutes:10, lifeSharingEnabled:true, cognitionEnabled: true, cognitionContextBudget: 6000, brainHistoryLimit: 40, injectContext: true, age: 24, timezone: 'Asia/Shanghai', privateAdultState: true, adultStateEnabled: false, ownerQQ: '', thresholdAlerts: true, proactiveGreetings: true, proactiveReportDoing: true, proactiveActiveStart: 8, proactiveActiveEnd: 24, proactiveSilentHours: 5, proactiveIntervalHours: 6, tickMinutes: 30, dailyResetHour: 4, allowedUserIds: '', libidoGrowth: true, libidoGrowAfterHours: 12, libidoGrowPerHour: 0.15, libidoMax: 100, libidoAdultWordGain: 1, libidoIntimateGain: 2, libidoHighThreshold: 70, libidoSexResetValue: 0, libidoRecoverPerHour: 0, masturbEnabled: true, masturbTriggerLibido: 70, masturbChance: 0.3, masturbCooldownHours: 10, masturbIdleHours: 18, masturbReliefPerTime: 0, nsfwImageEnabled: true, nsfwImageChance: 0.8, nsfwImageLibido: 60, nsfwImageCooldownMin: 45, nsfwImageApiBase: "", nsfwImageApiKey: "", nsfwImageModel: "gpt-image-2.5,gpt-image-2.5-flare,gpt-image-2.5-sunburst", nsfwImageSize: "1024x1024", nsfwImageTimeoutMs: 180000, lewdEnabled: false, zoneExpPerUse: 1, zoneExpMax: 999, lewdGainPerUse: 1, lewdEmotionFeedback: true, zoneLevelThresholds: '50,150,300,500,750', orgasmTracking: true, afterglowPerAct: 40, afterglowDecayPerHour: 10, toysEnabled: true, toyExciteGain: 8, posesEnabled: true, poseLibidoGate: 50, poseSwitchCooldownSec: 20, playsEnabled: true, playLibidoGate: 50, playSwitchCooldownSec: 30, playTipInReply: true, hiddenEnabled: true, hiddenLibidoGate: 30, hiddenTipInReply: true, playComboCount: 3, galleryEnabled: true, galleryChance: 0.45, galleryLibido: 50, galleryCooldownMin: 12, lewdTriggerLibido: 60, voiceEnabled: true, voiceTtsEngine: "auto", voiceMoanRate: 0.6, ttsApiBase: "", ttsApiKey: "", ttsModel: "tts-1", ttsVoice: "alloy", ttsSpeed: 0.92, edgeVoice: "zh-CN-XiaoxiaoNeural", edgeRate: "-8%", edgePitch: "+18Hz", cycleEnabled: true, cycleLength: 28, periodLength: 5, pmsDays: 5, cycleEmotionImpact: 1, cyclePainImpact: 1, cycleSexBlocked: true, cycleNonInsertAsk: true, cycleConsentBase: 20, cycleConsentJitter: 15, cycleInjectContext: true, cycleAutoAdvance: true, cycleLastStartAt: 0, festivalEnabled: true, botBirthday: '', ownerBirthday: '', bodyFormEnabled: true, bodyFormCooldownSec: 20, adultContinuousMode: true, stateSyncEnabled: true, qzoneAutoPost: true, sceneEnabled: true, sceneIdleMinutes: 90, hypnosisEnabled: true, hypnosisMinutes: 180 };
 const INTIMATE_RE = /做爱|做過了|做过了|上床|打炮|爱爱|愛愛|性行为|性行為|啪啪|操我|干我|幹我|插我|舔我|内射|內射|高潮|射了|射进|射進|被操|被干|被幹|亲热|親熱/;
 const GROUPS = {
   emotion: {
@@ -1854,13 +1854,23 @@ function naturalTick(options = {}) {
   // 主动问候只有一个收件人，不能按每个群聊/旧存档分别向主人发一次。
   const greetingOwner = String(settings().ownerQQ || '').trim();
   if (greetingOwner) void maybeProactiveGreeting(`private:${greetingOwner}`);
-  for (const key of Object.keys(root.chats)) maybeAutoPostQzone(key);
+  // QQ 空间只有一个（机器人这个号的），按主人私聊这一份记录限频；以前按每个聊天各算一份，
+  // 群一多每天就能发好几倍。
+  if (greetingOwner) void maybeAutoPostQzone(`private:${greetingOwner}`);
 }
-async function maybeAutoPostQzone(chatKey = activeChatKey) {
+// 自动发布失败后的冷却（只管自动发布，手动发布不受影响）：以前失败了下一分钟接着试，
+// 一晚上刷了一百多条失败日志；"结果未确认"可能其实发出去了，等更久再试，免得重复发。
+const QZONE_AUTO_RETRY_MS = 60 * 60000;
+const QZONE_AUTO_UNSURE_RETRY_MS = 6 * 3600000;
+const qzoneAutoBackoff = new Map();
+async function maybeAutoPostQzone(chatKey = activeChatKey, now = Date.now()) {
+  if (now < (qzoneAutoBackoff.get(chatKey) || 0)) return;
   try {
     const cfg = settings();
     const owner = String(cfg.ownerQQ || '').trim();
     if (!owner) return; // 没有主人配置
+    // 自动发 QQ 空间别人能看到；用户 2026-11-24 选择开启，可在设置里关掉。
+    if (cfg.qzoneAutoPost === false) return;
     
     // 检查能力是否可用。
     // ⚠️ 不能用 capability('qzone.publish', null) 来"探测" —— 那会真的调用一次
@@ -1873,8 +1883,10 @@ async function maybeAutoPostQzone(chatKey = activeChatKey) {
     if (!check.should) return; // 不想发或条件不满足
     
     // 满足条件，自动发布
-    const content = generateQzoneContent(chatKey);
-    if (!content || !content.trim()) {
+    // generateQzoneContent 返回 {content, type, mood…} 对象，不是字符串；以前在这里直接 .trim() 每分钟报错。
+    const draft = generateQzoneContent(chatKey);
+    const content = String(typeof draft === 'string' ? draft : draft?.content || '').trim();
+    if (!content) {
       apiRef?.warn?.(`[qzone自动发布@${chatKey}] 生成内容为空，取消本次发布`);
       return;
     }
@@ -1882,12 +1894,15 @@ async function maybeAutoPostQzone(chatKey = activeChatKey) {
     apiRef?.log?.(`[qzone自动发布@${chatKey}] 触发自动发布: ${check.reason || '条件满足'}`);
     
     // 调用已有的 postQzone 函数（它已经做了并发检查、去重、回执等）
-    const result = await postQzone({ content, images: [], chatKey });
+    const result = await postQzone(draft, chatKey);
     
     if (result.success) {
-      apiRef?.log?.(`[qzone自动发布@${chatKey}] 发布成功: ${result.postId || result.id}`);
+      apiRef?.log?.(`[qzone自动发布@${chatKey}] 发布成功: ${result.post?.id || result.postId || result.id}`);
     } else {
-      apiRef?.warn?.(`[qzone自动发布@${chatKey}] 发布失败: ${result.reason || '未知原因'}`);
+      const unsure = /未确认|回执/.test(String(result.reason || ''));
+      const wait = unsure ? QZONE_AUTO_UNSURE_RETRY_MS : QZONE_AUTO_RETRY_MS;
+      qzoneAutoBackoff.set(chatKey, now + wait);
+      apiRef?.warn?.(`[qzone自动发布@${chatKey}] 发布失败: ${result.reason || '未知原因'}（${Math.round(wait / 3600000)} 小时内不再自动重试）`);
     }
   } catch (error) {
     apiRef?.error?.(`[qzone自动发布] 异常: ${error?.message || error}`);
@@ -1963,7 +1978,7 @@ function libidoIntimateDelta(current, cfg = {}) {
 async function notifyOwner(text,revision) {
  const owner=String(settings().ownerQQ||'').trim(),sender=cachedSender||apiRef?.sender,key='private:'+owner;
  if(!owner||!sender?.sendTextBatch||!settings().enabled)return false;
- try{const iw=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'inner-world','state.json'),'utf8')),c=iw.continuity;if(c&&(c.quietUntil>Date.now()||c.preferences?.filter(p=>p.kind==='global').at(-1)?.mode==='off'||c.opportunities?.some(o=>o.status==='uncertain'||o.status==='sending')))return false;}catch{}
+ try{const iw=JSON.parse(fs.readFileSync(path.join(DATA_DIR,'inner-world','state.json'),'utf8')),c=iw.continuity;if(c&&(c.quietUntil>Date.now()||c.preferences?.filter(p=>p.kind==='global').at(-1)?.mode==='off'||c.opportunities?.some(o=>(o.status==='uncertain'||o.status==='sending')&&Date.now()-Math.max(Number(o.updatedAt)||0,Number(o.createdAt)||0)<PROACTIVE_UNCERTAIN_TTL_MS)))return false;}catch{}
  const result=await coordinatedSend(key,{revision:revision??proactiveStamp(key)},async()=>{const out=await sender.sendTextBatch(key,[text]);if(out?.ok===false){const e=new Error('sender reported failure');e.definiteFailure=true;throw e;}return out;});
  if(result.uncertain){const st=ensureState(key);st.proactiveUncertain={at:Date.now(),text,error:result.error};persist();}
  return result.sent;
@@ -2108,7 +2123,13 @@ async function maybeProactiveGreeting(chatKey = activeChatKey) {
   try {
     const root = ensureRoot();
     s = ensureState(ownerKey);
-    if (s.proactiveUncertain) return false;
+    // 上次问候"发没发出去不确定"：先别再发，免得重复；超过 6 小时仍没确认就按未知放行，不能一直卡住。
+    if (s.proactiveUncertain) {
+      if (Date.now() - Number(s.proactiveUncertain.at || 0) < PROACTIVE_UNCERTAIN_TTL_MS) return false;
+      apiRef?.warn?.(`主动问候：上次那条超过 ${PROACTIVE_UNCERTAIN_TTL_MS / 3600000} 小时没确认是否送达，已按"未知"放行（不重发）`);
+      delete s.proactiveUncertain;
+      persist();
+    }
     const now = Date.now();
     // 迁移旧版各聊天独立的冷却时间，避免更新/重启后立刻补发一轮。
     if (!s.proactiveLedgerReady) {
@@ -8958,7 +8979,7 @@ function syncFestivalFile() {
   } catch (e) { try { apiRef?.warn?.(`festival.json 写入失败：${e?.message ?? e}`); } catch { /* ignore */ } }
 }
 
-export const internals = { afterReplyStateSync, sceneNarrationStatus: key => sceneNarration.get(key)?.status ?? 'idle', setStateSyncComplete: fn => { stateSyncComplete = fn; }, ensureBody, bodyNaturalTick, bodyBeforeContext, bodyCommand, bodyAfterReply, refreshBodyView, mergeBodyIntoDelta, bodyPrefs, lifePromptView,executeLifeProject,lifeReplyGate,lifeShareCapability,settleLifeReply,observeLifeChat, statusText, maybeProactiveGreeting, proactiveSimilar, proactiveIsDuplicate, proactiveReportText, rememberSender, jealousyPromptSection, expressionSection, updateMoodFlow, promiseRecord, promiseResolve, promiseSection, anniversarySection, anniversariesList, MOOD_CHAINS, EMOTION_TIERS, FESTIVAL_CARD_SCRIPT, SOLAR_FESTIVALS, LUNAR_FESTIVALS, normBirthday, festivalCandidates, festivalInfo, festivalPromptSection, festivalCardData, matchesFestivalCardQuery, syncFestivalFile, ACHIEVEMENTS, ACHIEVEMENT_CATS, ACHIEVEMENT_MAP, achievementSnapshot, evaluateAchievements, checkAchievements, achievementSummary, achievementPromptSection, hintLedger, settings, looksLikeDailyValue, sanitizeDaily, dailyForPrompt, recentRepliesSection, DAILY_REPEAT_WINDOW_MS, FOOD_HINT_RE, INTIMATE_HINTS, stripRetiredStamina, normalizeSettings, managementList, senderIdOf, authorized, syncHintStage, DEFAULTS, GROUPS, INITIAL, blankState, normalizeState, ensureState, ensurePoses, moodProfile, clockInfo, extractEvent, updateConversationState, recordDailyFromText, memoryOngoingFromText, refreshStatusForCard, reportMasturbation, resetLibido, publicState, clamp, thresholdStage, HISTORY_LIMIT, CARD_DIR, pruneCards, flushState, compactDelta, voiceMoodTweak, archiveFile, archiveAppend, archiveSearch, archiveSearchText, archiveRead, detectUserMood, recordUserMood, userMoodActive, userIsLow, userMoodSection, ensureWardrobe, pickTodayOutfit, ensureMealPlan, decideMeal, settleReports, noteHeart, heartItems, heartSection, heartTopUnspoken, lifeLinkTargets, lifeLinkDelta, lifeLinkSection, moodStabilityFactor, memTerms, isMemoryNoise, memoryEnsure, memoryTopicLog, memoryPromptSection, applyDelta, sourceOfReason, naturalTick, matchesStatusQuery, matchesStoryStatusQuery, chatKeyFrom, libidoDelta, libidoRhythmFactor, libidoMoodFactor, aftercareCredit, libidoIntimateDelta, INTIMATE_RE, LEWD_CARD_SCRIPT, ZONES, ZONE_PATTERNS, ZONE_LEVEL_TITLES, zoneThresholds, zoneLevelOf, zoneTitleOf, ensureAdult, detectZones, matchesLewdQuery, lewdStats, lewdText, lewdCardData, lewdPromptSection, applyZoneInteractions, reportSexAct, intimacyPhase, intimacyEmotion, intimacyAfterglowEmotion, intimacyPhaseSection, noteIntimacyAction, INTIMACY_PHASES, INTIMACY_CAT_EMO, INTIMACY_PHASE_WEIGHT, afterglowDecayFn, isOwnerChat, libidoGateOpen, lewdAccess, synthVoice, synthVoiceMimo, readHostMimoTts, sendVoice, voicePromptSection, VOICE_DIR, loadVoiceSettings, saveVoiceSettings, voiceSettingsText, parseVoiceCommand, handleVoiceCommand, VOICE_PRESETS, VOICE_TEST_TEXT, STORY_SCENARIOS, storyState, storyScenario, storyOptionsText, storyOptionsCardData, storyCardData, parseStoryCommand, storyCommandText, storyPromptSection, storyAutoAdvance, storyStatusText, updateStoryAffect, memoryEnsure, memoryRecordFromText, memoryConsolidate, memoryPromptSection, masturbGate, shouldAutoMasturbate, applyMasturbRelief, masturbPromptSection, adultContextText, cycleInfo, ensureCycle, toyEmoFlavor, TOY_EMO_FLAVOR, TOY_EMO_TABLE, cycleText, cyclePromptLine, periodSexGate, periodConsent, markPeriodStart, CYCLE_PHASE_LABEL, posePeriodGate, toyPeriodGate, periodBlockLines, periodMoodLines, CYCLE_PROFILE, CYCLE_CONSENT, hasAdultCue, buildSelfiePrompt, generateSelfie, sendSelfie, shouldSendSelfie, selfieNoteSection, TOYS, TOY_CARD_SCRIPT, TOY_LEVEL_TITLES, toyThresholds, toyLevelOf, toyTitleOf, toyStats, toyText, toyCardData, renderToyCard, sendToyCard, matchesToyQuery, useToy, toyPromptSection, libidoStage, libidoPromptSection, libidoDrivesMasturb, proactiveActivityPhrase, proactiveReportText, inProactiveWindow, POSES, POSE_CATEGORIES, POSE_LEVEL_TITLES, poseById, poseByName, poseStats, poseLevelOf, poseTitleOf, poseAvailable, switchPose, endPose, poseCardData, orderedPoseList, pickPoseFromText, matchesPoseQuery, matchesPoseEnd, isPoseEnabled, poseText, posePromptSection, PLAY_COMBO_MAX, playComboOf, buildPlayCombo, setPlayCombo, endPlayCombo,
+export const internals = { afterReplyStateSync, maybeAutoPostQzone, sceneNarrationStatus: key => sceneNarration.get(key)?.status ?? 'idle', setStateSyncComplete: fn => { stateSyncComplete = fn; }, ensureBody, bodyNaturalTick, bodyBeforeContext, bodyCommand, bodyAfterReply, refreshBodyView, mergeBodyIntoDelta, bodyPrefs, lifePromptView,executeLifeProject,lifeReplyGate,lifeShareCapability,settleLifeReply,observeLifeChat, statusText, maybeProactiveGreeting, proactiveSimilar, proactiveIsDuplicate, proactiveReportText, rememberSender, jealousyPromptSection, expressionSection, updateMoodFlow, promiseRecord, promiseResolve, promiseSection, anniversarySection, anniversariesList, MOOD_CHAINS, EMOTION_TIERS, FESTIVAL_CARD_SCRIPT, SOLAR_FESTIVALS, LUNAR_FESTIVALS, normBirthday, festivalCandidates, festivalInfo, festivalPromptSection, festivalCardData, matchesFestivalCardQuery, syncFestivalFile, ACHIEVEMENTS, ACHIEVEMENT_CATS, ACHIEVEMENT_MAP, achievementSnapshot, evaluateAchievements, checkAchievements, achievementSummary, achievementPromptSection, hintLedger, settings, looksLikeDailyValue, sanitizeDaily, dailyForPrompt, recentRepliesSection, DAILY_REPEAT_WINDOW_MS, FOOD_HINT_RE, INTIMATE_HINTS, stripRetiredStamina, normalizeSettings, managementList, senderIdOf, authorized, syncHintStage, DEFAULTS, GROUPS, INITIAL, blankState, normalizeState, ensureState, ensurePoses, moodProfile, clockInfo, extractEvent, updateConversationState, recordDailyFromText, memoryOngoingFromText, refreshStatusForCard, reportMasturbation, resetLibido, publicState, clamp, thresholdStage, HISTORY_LIMIT, CARD_DIR, pruneCards, flushState, compactDelta, voiceMoodTweak, archiveFile, archiveAppend, archiveSearch, archiveSearchText, archiveRead, detectUserMood, recordUserMood, userMoodActive, userIsLow, userMoodSection, ensureWardrobe, pickTodayOutfit, ensureMealPlan, decideMeal, settleReports, noteHeart, heartItems, heartSection, heartTopUnspoken, lifeLinkTargets, lifeLinkDelta, lifeLinkSection, moodStabilityFactor, memTerms, isMemoryNoise, memoryEnsure, memoryTopicLog, memoryPromptSection, applyDelta, sourceOfReason, naturalTick, matchesStatusQuery, matchesStoryStatusQuery, chatKeyFrom, libidoDelta, libidoRhythmFactor, libidoMoodFactor, aftercareCredit, libidoIntimateDelta, INTIMATE_RE, LEWD_CARD_SCRIPT, ZONES, ZONE_PATTERNS, ZONE_LEVEL_TITLES, zoneThresholds, zoneLevelOf, zoneTitleOf, ensureAdult, detectZones, matchesLewdQuery, lewdStats, lewdText, lewdCardData, lewdPromptSection, applyZoneInteractions, reportSexAct, intimacyPhase, intimacyEmotion, intimacyAfterglowEmotion, intimacyPhaseSection, noteIntimacyAction, INTIMACY_PHASES, INTIMACY_CAT_EMO, INTIMACY_PHASE_WEIGHT, afterglowDecayFn, isOwnerChat, libidoGateOpen, lewdAccess, synthVoice, synthVoiceMimo, readHostMimoTts, sendVoice, voicePromptSection, VOICE_DIR, loadVoiceSettings, saveVoiceSettings, voiceSettingsText, parseVoiceCommand, handleVoiceCommand, VOICE_PRESETS, VOICE_TEST_TEXT, STORY_SCENARIOS, storyState, storyScenario, storyOptionsText, storyOptionsCardData, storyCardData, parseStoryCommand, storyCommandText, storyPromptSection, storyAutoAdvance, storyStatusText, updateStoryAffect, memoryEnsure, memoryRecordFromText, memoryConsolidate, memoryPromptSection, masturbGate, shouldAutoMasturbate, applyMasturbRelief, masturbPromptSection, adultContextText, cycleInfo, ensureCycle, toyEmoFlavor, TOY_EMO_FLAVOR, TOY_EMO_TABLE, cycleText, cyclePromptLine, periodSexGate, periodConsent, markPeriodStart, CYCLE_PHASE_LABEL, posePeriodGate, toyPeriodGate, periodBlockLines, periodMoodLines, CYCLE_PROFILE, CYCLE_CONSENT, hasAdultCue, buildSelfiePrompt, generateSelfie, sendSelfie, shouldSendSelfie, selfieNoteSection, TOYS, TOY_CARD_SCRIPT, TOY_LEVEL_TITLES, toyThresholds, toyLevelOf, toyTitleOf, toyStats, toyText, toyCardData, renderToyCard, sendToyCard, matchesToyQuery, useToy, toyPromptSection, libidoStage, libidoPromptSection, libidoDrivesMasturb, proactiveActivityPhrase, proactiveReportText, inProactiveWindow, POSES, POSE_CATEGORIES, POSE_LEVEL_TITLES, poseById, poseByName, poseStats, poseLevelOf, poseTitleOf, poseAvailable, switchPose, endPose, poseCardData, orderedPoseList, pickPoseFromText, matchesPoseQuery, matchesPoseEnd, isPoseEnabled, poseText, posePromptSection, PLAY_COMBO_MAX, playComboOf, buildPlayCombo, setPlayCombo, endPlayCombo,
  matchesComboQuery, pickComboFromText, matchesRandomQuery, randomPickByLastCard,
  HIDDEN_ITEMS, HIDDEN_CATEGORIES, hiddenStats, hiddenById, hiddenByName, orderedHiddenList,
  hiddenLibidoNeed, hiddenAvailable, hiddenRefusalText, useHiddenItem, matchesHiddenQuery, pickHiddenFromText,

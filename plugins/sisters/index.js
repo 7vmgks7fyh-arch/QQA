@@ -694,6 +694,21 @@ export function deactivate() {
   if (timer) { clearInterval(timer); timer = null; }
 }
 
+/**
+ * 这一批触发消息里有没有"必须回"的：
+ *   · 有人 @ 了这个号（atMe 来自 @ 段里的 QQ 号，和群名片叫什么无关）
+ *   · 有人拍了拍它
+ *   · 主人说过话（用户 2026-11-06："我的消息都回"）—— 不只看最后一条
+ */
+export function mustAnswer(entries, owner = '') {
+  const own = String(owner || '').trim();
+  return (Array.isArray(entries) ? entries : []).some((e) => e && !e.self && (
+    e.atMe === true
+    || (e.isPoke && /拍了拍\s*我/.test(String(e.text || '')))
+    || (own && String(e.senderId ?? e.userId ?? '') === own)
+  ));
+}
+
 // ── 钩子 ───────────────────────────────────────────────────────
 export const hooks = {
   /**
@@ -708,6 +723,10 @@ export const hooks = {
       const chatKey = String(ctx.chatKey || '');
       if (!chatKey.startsWith('group:')) return;
       const entries = Array.isArray(ctx.triggerEntries) ? ctx.triggerEntries : [];
+      // 有人 @ 这个号 / 拍了拍它 / 主人在这批里说过话 → 必须回，轮值和判官都不拦。
+      // 2026-11-24：群友 @萝莉妈妈（她的群名片）全被判官判"不接"吞掉；主人的 @ 后面
+      // 紧跟别人一句话时，也因为只看最后一条而被当成别人的消息吞掉。
+      if (mustAnswer(entries, ownerQQ())) return;
       const last = [...entries].reverse().find((e) => e && !e.self);
       if (!last) return;
       const text = String(last.text || '');

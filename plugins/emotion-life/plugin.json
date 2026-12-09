@@ -119,6 +119,7 @@
     "customVoiceModel": "",
     "adultContinuousMode": true,
     "stateSyncEnabled": true,
+    "qzoneAutoPost": true,
     "sceneEnabled": true,
     "sceneIdleMinutes": 90,
     "hypnosisEnabled": true,

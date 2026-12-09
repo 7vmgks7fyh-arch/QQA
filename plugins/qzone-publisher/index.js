@@ -8,6 +8,8 @@
 
 let apiRef = null;
 let onebotRef = null;
+// 用的时候再取：activate 时宿主不传 onebot（以前因此永远是 null，每次发布都报"未连接"）。
+const onebot = () => onebotRef || globalThis.__qqAgentOnebot || null;
 
 export function setup(api) {
   apiRef = api;
@@ -18,8 +20,8 @@ export function activate(context) {
   // 从上下文获取 OneBot 客户端引用
   onebotRef = context?.onebot || null;
   
-  if (!onebotRef) {
-    apiRef?.warn('[qzone-publisher] 警告：未找到 OneBot 客户端，发布功能将不可用');
+  if (!onebot()) {
+    apiRef?.log('[qzone-publisher] OneBot 客户端还没就绪，发布时再取');
   } else {
     apiRef?.log('[qzone-publisher] OneBot 客户端已连接');
   }
@@ -55,11 +57,12 @@ export const providers = {
     }
     
     // 检查 OneBot 客户端
-    if (!onebotRef) {
+    const ob = onebot();
+    if (!ob) {
       throw new Error('OneBot 客户端未连接，无法发布空间');
     }
     
-    if (!onebotRef.connected) {
+    if (!ob.connected) {
       throw new Error('OneBot 客户端未连接到 SnowLuma');
     }
     
@@ -81,7 +84,7 @@ export const providers = {
       //   params.images = images;
       // }
       
-      const result = await onebotRef.call('send_qzone_msg', params);
+      const result = await ob.call('send_qzone_msg', params);
       
       // 验证返回值
       if (!result?.tid) {

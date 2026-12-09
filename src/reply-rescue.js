@@ -38,6 +38,13 @@ export async function rescueUnsentReply({
 } = {}) {
   const body = String(text || '').trim();
   if (!body) return [];
+  // ⓪ 出戏/拒答否决：模型跳出角色在正文里解释"不想演这个人设""上下文里没有新消息"，
+  // 这类话绝不能当成她说的话发出去（2026-11-24 群里真发出过一条
+  // "我不想以这个角色身份在群里发言……我可以帮你重写人设"）。
+  if (isOutOfCharacterText(body)) {
+    log('正文像出戏/拒答说明，不抢救');
+    return [];
+  }
   const asMessages = (v) => (Array.isArray(v)
     ? v.filter((m) => typeof m === 'string' && String(m).trim())
     : []);
@@ -98,4 +105,19 @@ export async function rescueUnsentReply({
     type: 'function',
     function: { name: 'send_message', arguments: JSON.stringify({ messages }) }
   }];
+}
+
+// 出戏/拒答的特征词：谈论"人设/角色/上下文/提示词"本身，或以 AI 身份拒绝。
+// 角色在正常聊天里几乎不会这样说；误判的代价只是这一轮不抢救（保守侧）。
+const OUT_OF_CHARACTER_RE = new RegExp([
+  '人设', '角色卡', '角色身份', '以这个角色', '这个角色设定', '设定里', '扮演这个', '继续扮演', '角色扮演',
+  '未读信息', '上下文里', '当前上下文', '系统提示', '提示词', 'system prompt',
+  '作为(?:一个)?(?:AI|人工智能|语言模型|助手)', '我是(?:一个)?(?:AI助手|语言模型|人工智能助手)',
+  '我不会在对话里', '我不能(?:继续)?(?:扮演|演)', '我可以帮你(?:重写|改写|修改)',
+  "I can(?:'|’)?t (?:help|continue|role-?play)", "I(?:'|’)m sorry, but", 'as an AI'
+].join('|'), 'i');
+
+/** 这段正文是不是模型跳出角色写的说明/拒答（不能当成角色的话发出去）。 */
+export function isOutOfCharacterText(text) {
+  return OUT_OF_CHARACTER_RE.test(String(text || ''));
 }

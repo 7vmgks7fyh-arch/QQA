@@ -55,7 +55,7 @@ import { DATA_DIR, getConfig } from '../../src/config.js';
 import {personalLifeSnapshot} from '../emotion-life/personal-life.mjs';
 import {notePresence,presenceContext,chooseProactiveTopic,commitProactiveTopic} from './proactive-context.mjs';
 import {CONTINUITY_DEFAULTS,continuityConfig,ensureContinuity,receiveContinuity,replyContinuity,rescheduleContinuity,applySemanticThreads,syncLifeThread,nextContinuity,claimContinuity,validContinuity,resultContinuity,recoverContinuity,continuitySnapshot,validateContinuation,parseStructured,cancelOpportunities,reconcileContinuity} from './conversation-continuity.mjs';
-import {proactiveStamp,proactiveAvailable,coordinatedSend,resolveProactiveDelivery} from '../../src/proactive-coordinator.mjs';
+import {proactiveStamp,proactiveAvailable,coordinatedSend,resolveProactiveDelivery,PROACTIVE_UNCERTAIN_TTL_MS} from '../../src/proactive-coordinator.mjs';
 // ⚠️ 用 chatCompletionWithRetry 而不是 chatCompletion：主模型欠费/被限流时前者会
 //    自动切到备选模型，后者直接抛错。这个插件是**后台定时任务**，没人看着，
 //    一旦主模型不可用就彻底静默 —— 实测云端主模型余额不足时，内心世界完全不说话。
@@ -493,9 +493,43 @@ function recentNightContinuation(id, ts = nowMs()) {
     ts >= lastUserAt && ts - lastUserAt <= 10 * 60000 &&
     !(presence && presence.kind !== 'available' && presence.until > ts));
 }
+// 送达不确定的记录超过 PROACTIVE_UNCERTAIN_TTL_MS 仍没人确认，就按"未知"自动放行并写日志。
+// 以前它会一直挡住所有私聊主动消息、也不写日志（2026-10-27 的一条图片记录挡了近一个月）。
+// 放行只登记结果，不会重发原消息。
+function releaseStaleDeliveries(ts = nowMs()) {
+  const owner = ownerUid();
+  if (!owner || !state) return 0;
+  const c = ensureContinuity(state, owner);
+  const released = [];
+  for (const o of c.opportunities.filter(x => ['uncertain', 'sending'].includes(x.status))) {
+    const at = Math.max(Number(o.updatedAt) || 0, Number(o.createdAt) || 0,
+      ...c.receipts.filter(r => r.id === o.id).map(r => Number(r.at) || 0));
+    if (ts - at < PROACTIVE_UNCERTAIN_TTL_MS) continue;
+    if (!reconcileContinuity(c, o.id, 'dismiss-unknown', ts).ok) continue;
+    o.reason = 'auto-dismiss-unknown';
+    for (const r of c.receipts.filter(x => x.id === o.id)) r.reason = o.reason;
+    released.push(o.id);
+  }
+  const key = 'private:' + owner;
+  for (const item of apiRef?.capability?.('life.share', { chatKey: key })?.queue || []) {
+    if (item.status !== 'uncertain' || ts - (Number(item.uncertainAt) || 0) < PROACTIVE_UNCERTAIN_TTL_MS) continue;
+    if (reconcileLifeDelivery({ id: item.id, outcome: 'dismiss-unknown' }).ok) released.push(item.id);
+  }
+  if (state.lastDelivery?.status === 'uncertain' && ts - (Number(state.lastDelivery.at) || 0) >= PROACTIVE_UNCERTAIN_TTL_MS) {
+    state.lastDelivery = { ...state.lastDelivery, status: 'cancelled', reason: 'auto-dismiss-unknown', reconciledAt: ts };
+    released.push(state.lastDelivery.id || 'last-delivery');
+  }
+  if (!released.length) return 0;
+  if (!c.opportunities.some(o => ['uncertain', 'sending'].includes(o.status)) &&
+      !(apiRef?.capability?.('life.share', { chatKey: key })?.queue || []).some(x => ['claimed', 'uncertain'].includes(x.status))) resolveProactiveDelivery(key);
+  persist();
+  warn(`有 ${released.length} 条主动私聊超过 ${PROACTIVE_UNCERTAIN_TTL_MS / 3600000} 小时没确认是否送达，已按"未知"放行（不重发）：${released.join('、')}`);
+  return released.length;
+}
 function canSendNow(ts = nowMs(), opts = {}) {
   const cfg = settings();
   if (!cfg.enabled) return { ok: false, why: 'disabled' };
+  releaseStaleDeliveries(ts);
   rollDay();
   if (!opts.ignoreWindow && !inActiveWindow(ts) && !recentNightContinuation(opts.continuityId, ts)) return { ok: false, why: 'quiet-hours' };
   if (state.count >= Math.max(1, Number(cfg.dailyCap) || 8)) return { ok: false, why: 'daily-cap' };
@@ -2584,7 +2618,7 @@ async function tickLifeShare(){
  const c=ensureContinuity(state,owner),life=apiRef?.capability?.('life.snapshot',{chatKey:key});if(c.awaitingReply||(c.preferences||[]).filter(p=>p.kind==='global').at(-1)?.mode==='off')return false;
  if((c.quietUntil||0)>nowMs()||nowMs()-Number(state.lastUserAt||0)<5*60000||nowMs()-Number(state.lastSendAt||0)<10*60000)return false;
  if(c.threads.some(t=>t.realm==='roleplay'&&!['completed','cancelled','closed','paused'].includes(t.status)))return false;
- if(state.lastDelivery?.status==='uncertain')return false;const stamp=proactiveStamp(key);if(!proactiveAvailable(key,{revision:stamp}).ok||!canSendNow(nowMs(),{ignoreGap:true}).ok)return false;
+ releaseStaleDeliveries();if(state.lastDelivery?.status==='uncertain')return false;const stamp=proactiveStamp(key);if(!proactiveAvailable(key,{revision:stamp}).ok||!canSendNow(nowMs(),{ignoreGap:true}).ok)return false;
  const item=apiRef?.capability?.('life.share',{chatKey:key,action:'claim'});if(!item||typeof item.then==='function')return false;
  continuityRunning=true;const generation=lifecycleRevision;
  const settle=args=>apiRef?.capability?.('life.share',{chatKey:key,action:'settle',id:item.id,...args});

@@ -26,6 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { format } from 'node:util';
+import { logger } from './logger.js';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { registerTool, unregisterTool, unregisterToolsBySkill, getTool, listTools } from './tool-registry.js';
 import { skillManager } from './skills/manager.js';
@@ -125,8 +126,10 @@ function createSkillApi(skillId, permissions = []) {
     //    如果写成 console.log(前缀, ...args)，前缀占掉第一位，插件写的
     //    log('已加载（%s~%s）', a, b) 里的 %s 就永远不会被替换（打印字面 %s）。
     log: (...args) => console.log(`[skill:${skillId}]`, format(...args)),
-    warn: (...args) => console.warn(`[skill:${skillId}]`, format(...args)),
-    error: (...args) => console.error(`[skill:${skillId}]`, format(...args)),
+    // 警告和错误同时写进日志文件（logger 自己也会输出到 console）：以前只进 console，
+    // 插件的告警（例如"主动私聊已自动放行"）在日志里查不到。
+    warn: (...args) => logger.warn(`skill:${skillId}`, format(...args)),
+    error: (...args) => logger.error(`skill:${skillId}`, format(...args)),
     // 只有声明了 web_fetch 权限才拿得到 fetch
     fetch: has('web_fetch')
       ? globalThis.fetch
